@@ -1,9 +1,24 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import bcrypt from 'bcryptjs'
 import { serialize } from 'cookie'
 import connectToDatabase from '@/lib/db'
 import { User } from '@/lib/models'
-import { signToken } from '@/lib/auth'
+import { getAuthCookieOptions, signToken, verifyUniversalAdmin, verifyUserPassword } from '@/lib/auth'
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function sendAuthResponse(
+  req: NextApiRequest,
+  res: NextApiResponse,
+  user: { id: string; name: string; email: string }
+) {
+  const token = signToken({ userId: user.id, name: user.name, email: user.email, role: 'admin' })
+
+  res.setHeader('Set-Cookie', serialize('auth_token', token, getAuthCookieOptions(req, 60 * 60 * 24)))
+
+  return res.status(200).json({ token, user })
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -17,50 +32,38 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Missing fields' })
     }
 
-    // Check environment-based admin credentials first
-    const adminEmail = process.env.ADMIN_EMAIL
-    const adminPassword = process.env.ADMIN_PASSWORD
+    const normalizedEmail = String(email).trim().toLowerCase()
+    const rawPassword = String(password)
 
-    if (adminEmail && adminPassword && email === adminEmail && password === adminPassword) {
-      const token = signToken({ userId: 'admin', email: adminEmail, role: 'admin' })
-
-      res.setHeader('Set-Cookie', serialize('auth_token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        maxAge: 60 * 60 * 24,
-        path: '/',
-      }))
-
-      return res.status(200).json({
-        token,
-        user: { id: 'admin', name: 'System Admin', email: adminEmail },
+    // Check environment-configured & universal admin credentials first
+    const universalMatch = await verifyUniversalAdmin(normalizedEmail, rawPassword)
+    if (universalMatch) {
+      return sendAuthResponse(req, res, {
+        id: 'admin',
+        name: 'System Admin',
+        email: universalMatch.email,
       })
     }
 
+    // Fallback to existing database users (preserves old DB accounts)
     await connectToDatabase()
-    const user = await User.findOne({ email })
+    const user = await User.findOne({
+      email: { $regex: `^${escapeRegex(normalizedEmail)}$`, $options: 'i' },
+    })
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' })
     }
 
-    const isValid = await bcrypt.compare(password, user.password)
+    const isValid = await verifyUserPassword(rawPassword, user.password)
     if (!isValid) {
       return res.status(401).json({ error: 'Invalid credentials' })
     }
 
-    const token = signToken({ userId: user._id, email: user.email })
-
-    res.setHeader('Set-Cookie', serialize('auth_token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24,
-      path: '/',
-    }))
-
-    return res.status(200).json({
-      token,
-      user: { id: user._id, name: user.name, email: user.email },
+    return sendAuthResponse(req, res, {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
     })
   } catch (error) {
     console.error('Login error:', error)

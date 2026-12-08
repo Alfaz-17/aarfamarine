@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import bcrypt from 'bcryptjs';
 import connectToDatabase from '@/lib/db';
 import { User } from '@/lib/models';
-import { getSession } from '@/lib/auth';
+import { getSession, verifyUniversalAdmin, verifyUserPassword } from '@/lib/auth';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -26,17 +26,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-    if (session.userId === 'admin') {
-      const adminPassword = process.env.ADMIN_PASSWORD;
-      if (currentPassword !== adminPassword) {
+    const sessionUser = session as { userId?: string; email?: string };
+
+    if (sessionUser.userId === 'admin') {
+      const universalMatch = await verifyUniversalAdmin(sessionUser.email || '', currentPassword);
+      if (!universalMatch) {
         return res.status(401).json({ error: 'Incorrect current password' });
       }
       
-      let user = await User.findOne({ email: session.email });
+      let user = await User.findOne({ email: universalMatch.email });
       if (!user) {
         user = new User({
           name: 'System Admin',
-          email: session.email,
+          email: universalMatch.email,
           password: hashedPassword
         });
       } else {
@@ -44,12 +46,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
       await user.save();
     } else {
-      const user = await User.findById(session.userId);
+      const user = await User.findById(sessionUser.userId);
       if (!user) {
         return res.status(404).json({ error: 'User not found' });
       }
 
-      const isValid = await bcrypt.compare(currentPassword, user.password);
+      const isValid = await verifyUserPassword(currentPassword, user.password);
       if (!isValid) {
         return res.status(401).json({ error: 'Incorrect current password' });
       }
