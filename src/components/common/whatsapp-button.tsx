@@ -6,6 +6,8 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 import PhoneIcon from '@mui/icons-material/Phone'
 import EmailIcon from '@mui/icons-material/Email'
 import CloseIcon from '@mui/icons-material/Close'
+import { SITE_CONFIG } from '@/lib/site-config'
+import { trackEvent, type ConversionEventName } from '@/lib/analytics'
 
 const WhatsAppButton: React.FC = () => {
   const [open, setOpen] = useState(false)
@@ -21,13 +23,20 @@ const WhatsAppButton: React.FC = () => {
     setOpen(true)
   }
 
-  const phoneNumber = '919081811248'
+  const phoneNumber = SITE_CONFIG.whatsappNumber
   const message = 'Hello! I am interested in your marine equipment and services.'
   
-  const actions = [
-    { icon: <WhatsAppIcon sx={{ fontSize: 28 }} />, name: 'WhatsApp', url: `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, color: '#25D366', target: '_blank' },
-    { icon: <PhoneIcon sx={{ fontSize: 26 }} />, name: 'Call Us', url: `tel:+919081811248`, color: '#00BFA5', target: '_self' },
-    { icon: <EmailIcon sx={{ fontSize: 26 }} />, name: 'Email Us', url: `mailto:info@aarfamarine.com`, color: '#FF5252', target: '_self' },
+  const actions: Array<{
+    icon: React.ReactNode
+    name: string
+    event: ConversionEventName
+    url: string
+    color: string
+    target: string
+  }> = [
+    { icon: <WhatsAppIcon sx={{ fontSize: 28 }} />, name: 'WhatsApp', event: 'whatsapp_click', url: `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, color: '#25D366', target: '_blank' },
+    { icon: <PhoneIcon sx={{ fontSize: 26 }} />, name: 'Call Us', event: 'phone_click', url: `tel:${SITE_CONFIG.primaryPhoneRaw}`, color: '#00BFA5', target: '_self' },
+    { icon: <EmailIcon sx={{ fontSize: 26 }} />, name: 'Email Us', event: 'email_click', url: `mailto:${SITE_CONFIG.primaryEmail}`, color: '#FF5252', target: '_self' },
   ]
 
   return (
@@ -66,7 +75,8 @@ const WhatsAppButton: React.FC = () => {
           tooltipOpen={open}
           onClick={(e) => {
             e.stopPropagation();
-            setOpen(false); // Fixed: call setOpen directly instead of handleClose without args
+            trackEvent(action.event, { location: 'floating_button' });
+            setOpen(false);
             window.open(action.url, action.target);
           }}
           sx={{

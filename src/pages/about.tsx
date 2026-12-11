@@ -17,6 +17,7 @@ import { GetStaticProps } from 'next'
 import { NextPageWithLayout } from '@/interfaces/layout'
 import { MainLayout } from '@/components/layout'
 import { SEO } from '@/components/seo/SEO'
+import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import dynamic from 'next/dynamic'
 const PageHero = dynamic(() => import('@/components/page-hero'))
 import { CtaBand, WhyChoose, BrandsSection } from '@/components/home'
@@ -71,9 +72,15 @@ const AboutUs: NextPageWithLayout<AboutUsProps> = ({ brands, teamMembers }) => {
   return (
     <>
       <SEO 
-        title="About Us"
-        description="Learn about Aarfa Marine, a trusted supplier of marine navigation and automation equipment from the Alang Shipbreaking Yard since 2013."
+        title="About Aarfa Marine — Bhavnagar & Alang Spares Supplier"
+        description="Learn about Aarfa Marine, founded by marine electronics engineer Mr. Afjal Sarvaiya in Bhavnagar near Alang Shipbreaking Yard."
         canonicalUrl="/about"
+      />
+      <BreadcrumbStructuredData
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'About Us', url: '/about' },
+        ]}
       />
 
       <PageHero 

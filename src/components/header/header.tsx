@@ -17,6 +17,8 @@ import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import Typography from '@mui/material/Typography'
+import { trackEvent } from '@/lib/analytics'
+import { SITE_CONFIG } from '@/lib/site-config'
 
 const Header: FC = () => {
   const [visibleMenu, setVisibleMenu] = useState<boolean>(false)
@@ -96,11 +98,13 @@ const Header: FC = () => {
       label: 'Products', 
       path: '/products',
       children: [
-        { label: 'Navigation', path: '/products?category=Navigation' },
-        { label: 'Automation', path: '/products?category=Automation' },
-        { label: 'Communication', path: '/products?category=Communication' },
+        { label: 'Navigation', path: '/products/navigation' },
+        { label: 'Automation', path: '/products/automation' },
+        { label: 'Communication', path: '/products/communication' },
+        { label: 'Brands', path: '/brands' },
       ]
     },
+    { label: 'Blog', path: '/blog' },
     { label: 'New Arrivals', path: '/new-arrivals' },
     { label: 'Gallery', path: '/gallery' },
     { label: 'Contact Us', path: '/contact' },
@@ -217,7 +221,7 @@ const Header: FC = () => {
                             onClick={() => {
                               setShowResults(false)
                               setSearchQuery('')
-                              router.push(`/products/${product._id}`)
+                              router.push(`/products/${product.slug || product._id}`)
                             }}
                             sx={{ 
                               borderBottom: '1px solid', 
@@ -228,15 +232,15 @@ const Header: FC = () => {
                               '&:hover': { backgroundColor: 'action.hover' }
                             }}
                           >
-                            {product.images && product.images.length > 0 ? (
-                              <Box component="img" src={product.images[0]} sx={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 1, mr: 1.5 }} />
+                            {(product.image || (product.images && product.images.length > 0)) ? (
+                              <Box component="img" src={product.image || product.images[0]} alt={product.title || 'Marine equipment'} sx={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 1, mr: 1.5 }} />
                             ) : (
                               <Box sx={{ width: 44, height: 44, backgroundColor: 'grey.100', borderRadius: 1, mr: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 <SearchIcon color="disabled" fontSize="small" />
                               </Box>
                             )}
                             <ListItemText 
-                              primary={product.name} 
+                              primary={product.title || product.name} 
                               secondary={product.category?.name || 'Equipment'}
                               primaryTypographyProps={{ variant: 'body2', fontWeight: 600, noWrap: true }}
                               secondaryTypographyProps={{ variant: 'caption', noWrap: true }}
@@ -257,9 +261,11 @@ const Header: FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <IconButton 
                   component="a" 
-                  href="https://www.ebay.com/usr/aarfa_marine" 
+                  href={SITE_CONFIG.socialLinks.ebay}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('ebay_click', { location: 'header' })}
+                  aria-label="Aarfa Marine eBay Store"
                   size="small"
                   sx={{ '&:hover': { opacity: 0.8 } }}
                 >
@@ -267,9 +273,10 @@ const Header: FC = () => {
                 </IconButton>
                 <IconButton 
                   component="a" 
-                  href="https://www.linkedin.com/in/aarfa-marine-25120b335/" 
+                  href={SITE_CONFIG.socialLinks.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Aarfa Marine LinkedIn"
                   size="small"
                   sx={{ 
                     color: '#0A66C2',
@@ -281,9 +288,11 @@ const Header: FC = () => {
                 </IconButton>
                 <IconButton 
                   component="a" 
-                  href="https://wa.me/918347471248" 
+                  href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('whatsapp_click', { location: 'header' })}
+                  aria-label="Contact Aarfa Marine on WhatsApp"
                   size="small"
                   sx={{ 
                     color: '#25D366',

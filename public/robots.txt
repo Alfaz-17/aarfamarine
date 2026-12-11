@@ -1,5 +1,22 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
 
 Sitemap: https://aarfamarine.com/sitemap.xml
 Sitemap: https://aarfamarine.com/image-sitemap.xml

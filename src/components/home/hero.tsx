@@ -58,8 +58,14 @@ interface HomeHeroProps {
 }
 
 const HomeHero: FC<HomeHeroProps> = ({ data }) => {
-  const headline = data?.heroHeadline || "Marine Navigation & Communication Systems"
-  const subtitle = data?.heroSubtitle || "Trader, distributor, and service provider for reconditioned marine electronics, navigation aids, and automation equipment."
+  const rawHeadline = data?.heroHeadline?.trim()
+  const headline =
+    rawHeadline && rawHeadline.toLowerCase().includes('supplier')
+      ? rawHeadline
+      : 'Marine Navigation Equipment & Ship Spare Parts Supplier'
+  const subtitle =
+    data?.heroSubtitle ||
+    'Used and reconditioned marine radar, ECDIS, GPS, AIS, and automation equipment sourced from Alang Shipyard — bench-tested and dispatched worldwide.'
   const stats = data?.heroStats || defaultExps
 
   return (
@@ -77,13 +83,18 @@ const HomeHero: FC<HomeHeroProps> = ({ data }) => {
         pb: { xs: 2.5, md: 2 },
         overflow: 'hidden',
         backgroundColor: 'primary.dark',
+        backgroundImage: 'url(/videos/hero-poster.jpg)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'left center',
       }}>
-        {/* Background hero video — single compressed MP4, no JS needed */}
+        {/* Background hero video — single compressed MP4 with poster for faster LCP */}
         <video
           autoPlay
           loop
           muted
           playsInline
+          preload="metadata"
+          poster="/videos/hero-poster.jpg"
           src="/videos/hero.mp4"
           style={{
             position: 'absolute',
@@ -195,7 +206,7 @@ const HomeHero: FC<HomeHeroProps> = ({ data }) => {
                       boxShadow: '0 12px 24px rgba(0, 0, 0, 0.3)' 
                     }
                   }}>
-                    Explore
+                    Explore Equipment
                   </StyledButton>
                 </Link>
                 <Link href="/contact" passHref>
@@ -220,7 +231,7 @@ const HomeHero: FC<HomeHeroProps> = ({ data }) => {
                       backgroundColor: 'rgba(255, 255, 255, 0.12)' 
                     }
                   }}>
-                    Contact
+                    Request Quote
                   </StyledButton>
                 </Link>
               </Box>

@@ -97,15 +97,15 @@ const FeaturedProducts: FC<FeaturedProductsProps> = ({ products }) => {
                   gap: { xs: 1.25, sm: 2.5, md: 4 },
                   pr: { xs: 1.25, sm: 2.5, md: 4 },
                   width: 'max-content',
-                  animation: `${scrollAnimation} ${products.length * 2 * 5}s linear infinite`,
+                  animation: `${scrollAnimation} ${products.length * 5}s linear infinite`,
                   '&:hover': {
                     animationPlayState: 'paused',
                   },
                 }}
               >
-                {[...products, ...products, ...products, ...products].map((product, index) => (
+                {products.map((product) => (
                   <Box
-                    key={`${product._id}-${index}`}
+                    key={product._id}
                     sx={{
                       width: { xs: '70vw', sm: 250, md: 340 },
                       maxWidth: { xs: '100%', sm: 250, md: 340 },
@@ -116,6 +116,28 @@ const FeaturedProducts: FC<FeaturedProductsProps> = ({ products }) => {
                     <ProductCard product={product} tone="light" />
                   </Box>
                 ))}
+                {/* Single seamless loop clone hidden from screen readers and crawlers */}
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    display: 'flex',
+                    gap: { xs: 1.25, sm: 2.5, md: 4 },
+                  }}
+                >
+                  {products.map((product) => (
+                    <Box
+                      key={`${product._id}-clone`}
+                      sx={{
+                        width: { xs: '70vw', sm: 250, md: 340 },
+                        maxWidth: { xs: '100%', sm: 250, md: 340 },
+                        minWidth: { xs: '70vw', sm: 250, md: 340 },
+                        flexShrink: 0,
+                      }}
+                    >
+                      <ProductCard product={product} tone="light" />
+                    </Box>
+                  ))}
+                </Box>
               </Box>
             </Box>
           )

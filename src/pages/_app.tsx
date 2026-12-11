@@ -1,5 +1,6 @@
 import React, { FC } from 'react'
 import Head from 'next/head'
+import Script from 'next/script'
 import type { AppProps } from 'next/app'
 import CssBaseline from '@mui/material/CssBaseline'
 import { EmotionCache } from '@emotion/cache'
@@ -14,6 +15,7 @@ import { SEO } from '@/components/seo/SEO'
 import { GlobalStructuredData } from '@/components/seo/structured-data'
 import { NextPageWithLayout } from '@/interfaces/layout'
 import { TopProgressBar } from '@/components/common/top-progress-bar'
+import { SITE_CONFIG } from '@/lib/site-config'
 
 // Client-side cache, shared for the whole session of the user in the browser.
 const clientSideEmotionCache = createEmotionCache()
@@ -35,6 +37,22 @@ const App: FC<AppPropsWithLayout> = (props: AppPropsWithLayout) => {
         <meta name="viewport" content="initial-scale=1, width=device-width" />
         <link rel="icon" type="image/png" href="/aarfa-logo.png" />
       </Head>
+      {SITE_CONFIG.gaMeasurementId && (
+        <>
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.gaMeasurementId}`}
+            strategy="afterInteractive"
+          />
+          <Script id="google-analytics" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${SITE_CONFIG.gaMeasurementId}');
+            `}
+          </Script>
+        </>
+      )}
       <SEO />
       <GlobalStructuredData />
       <MUIProvider>

@@ -1,6 +1,5 @@
 import React from 'react'
 import { GetStaticProps } from 'next'
-import Head from 'next/head'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
@@ -10,6 +9,8 @@ import { NextPageWithLayout } from '@/interfaces/layout'
 import { MainLayout } from '@/components/layout'
 import PageHero from '@/components/page-hero'
 import ProductCard from '@/components/product-card'
+import { SEO } from '@/components/seo/SEO'
+import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import connectToDatabase from '@/lib/db'
 import { Product } from '@/lib/models'
 
@@ -20,10 +21,17 @@ interface NewArrivalsProps {
 const NewArrivals: NextPageWithLayout<NewArrivalsProps> = ({ products }) => {
   return (
     <>
-      <Head>
-        <title>New Arrivals | Aarfa Marine</title>
-        <meta name="description" content="Check out the latest marine navigation and communication equipment arrivals at Aarfa Marine." />
-      </Head>
+      <SEO
+        title="New Marine Equipment Arrivals"
+        description="Check the latest tested used and reconditioned marine navigation, communication, and automation arrivals from Alang Shipyard."
+        canonicalUrl="/new-arrivals"
+      />
+      <BreadcrumbStructuredData
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'New Arrivals', url: '/new-arrivals' },
+        ]}
+      />
 
       <PageHero 
         title="New Arrivals" 

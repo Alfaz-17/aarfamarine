@@ -2,6 +2,7 @@ import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { X, ShoppingCart, Check, Loader2 } from "lucide-react"
 import api from "@/lib/api"
+import { trackEvent } from "@/lib/analytics"
 
 interface OrderFormProps {
   productId: string
@@ -41,6 +42,7 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
         notes: formData.notes
       })
 
+      trackEvent("quote_request_submit", { product: productTitle })
       setSuccess(true)
       setTimeout(() => {
         setIsOpen(false)

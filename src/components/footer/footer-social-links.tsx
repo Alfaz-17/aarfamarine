@@ -3,15 +3,19 @@ import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import LinkedIn from '@mui/icons-material/LinkedIn'
 import WhatsApp from '@mui/icons-material/WhatsApp'
+import { SITE_CONFIG } from '@/lib/site-config'
+import { trackEvent } from '@/lib/analytics'
 
 const SocialLinks: FC = () => {
   return (
     <Box sx={{ ml: -1, display: 'flex', gap: 1 }}>
       <IconButton 
         component="a" 
-        href="https://www.ebay.com/usr/aarfa_marine" 
+        href={SITE_CONFIG.socialLinks.ebay}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackEvent('ebay_click', { location: 'footer' })}
+        aria-label="Aarfa Marine eBay Store"
         size="small"
         sx={{ '&:hover': { opacity: 0.8 }, backgroundColor: 'rgba(255,255,255,0.05)' }}
       >
@@ -20,9 +24,10 @@ const SocialLinks: FC = () => {
 
       <IconButton 
         component="a" 
-        href="https://www.linkedin.com/in/aarfa-marine-25120b335/" 
+        href={SITE_CONFIG.socialLinks.linkedin}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label="Aarfa Marine LinkedIn"
         size="small"
         sx={{ 
           color: '#0A66C2',
@@ -35,9 +40,11 @@ const SocialLinks: FC = () => {
 
       <IconButton 
         component="a" 
-        href="https://wa.me/918347471248" 
+        href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackEvent('whatsapp_click', { location: 'footer' })}
+        aria-label="WhatsApp Aarfa Marine"
         size="small"
         sx={{ 
           color: '#25D366',

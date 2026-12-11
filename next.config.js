@@ -30,6 +30,17 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.aarfamarine.com',
+          },
+        ],
+        destination: 'https://aarfamarine.com/:path*',
+        permanent: true,
+      },
+      {
         source: '/product/:id',
         destination: '/products/:id',
         permanent: true,

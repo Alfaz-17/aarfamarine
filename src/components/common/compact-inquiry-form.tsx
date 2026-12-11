@@ -6,6 +6,7 @@ import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import { Send } from 'lucide-react'
+import { trackEvent } from '@/lib/analytics'
 
 interface CompactInquiryFormProps {
   source: string
@@ -56,6 +57,7 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
         throw new Error('Failed to send inquiry')
       }
 
+      trackEvent('contact_form_submit', { source })
       setSuccess(true)
       setFormData({ name: '', email: '', phone: '', company: '', message: '' })
       if (onSuccess) {

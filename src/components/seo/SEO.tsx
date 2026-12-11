@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import { SITE_CONFIG } from '@/lib/site-config'
 
 interface SEOProps {
   title?: string
@@ -12,14 +13,22 @@ interface SEOProps {
 }
 
 const siteMetadata = {
-  title: 'Aarfa Marine',
-  titleTemplate: '%s | Aarfa Marine',
-  defaultTitle: 'Aarfa Marine | Marine Spare Parts & Marine Services Supplier',
-  description: 'Supplier of high-quality marine spare parts, automation systems, electronics, and reconditioned equipment sourced from Alang Shipyard. Global export available.',
-  siteUrl: 'https://aarfamarine.com', // Replace with actual domain when live
-  defaultImage: '/aarfa-logo.png',
-  twitterHandle: '@aarfamarine',
-  defaultKeywords: ['marine spare parts', 'Alang shipyard', 'ship parts', 'marine automation', 'marine electronics', 'ship engine parts', 'marine equipment supplier'],
+  title: SITE_CONFIG.name,
+  titleTemplate: `%s | ${SITE_CONFIG.name}`,
+  defaultTitle: 'Marine Navigation Equipment Supplier | Aarfa Marine',
+  description:
+    'Used and reconditioned marine radar, ECDIS, GPS, AIS and automation spares from Alang. Tested, worldwide delivery. Request a quote.',
+  siteUrl: SITE_CONFIG.siteUrl,
+  defaultImage: SITE_CONFIG.logoPath,
+  twitterHandle: SITE_CONFIG.twitterHandle,
+  defaultKeywords: [
+    'used marine navigation equipment',
+    'reconditioned marine electronics',
+    'marine navigation spares supplier',
+    'Alang ship breaking marine electronics',
+    'Alang ship spares exporter',
+    'marine automation equipment',
+  ],
 }
 
 export function SEO({
@@ -32,12 +41,25 @@ export function SEO({
   noindex = false,
 }: SEOProps) {
   const router = useRouter()
-  
-  const seoTitle = title ? siteMetadata.titleTemplate.replace('%s', title) : siteMetadata.defaultTitle
+  const cleanAsPath = (router.asPath || '/').split('?')[0].split('#')[0]
+
+  const seoTitle = title
+    ? title.includes(SITE_CONFIG.name)
+      ? title
+      : siteMetadata.titleTemplate.replace('%s', title)
+    : siteMetadata.defaultTitle
   const seoDescription = description || siteMetadata.description
-  const seoUrl = canonicalUrl ? `${siteMetadata.siteUrl}${canonicalUrl}` : `${siteMetadata.siteUrl}${router.asPath === '/' ? '' : router.asPath}`
-  const seoImage = ogImage ? (ogImage.startsWith('http') ? ogImage : `${siteMetadata.siteUrl}${ogImage}`) : `${siteMetadata.siteUrl}${siteMetadata.defaultImage}`
-  const seoKeywords = keywords ? [...keywords, ...siteMetadata.defaultKeywords].join(', ') : siteMetadata.defaultKeywords.join(', ')
+  const seoUrl = canonicalUrl
+    ? `${siteMetadata.siteUrl}${canonicalUrl === '/' ? '' : canonicalUrl}`
+    : `${siteMetadata.siteUrl}${cleanAsPath === '/' ? '' : cleanAsPath}`
+  const seoImage = ogImage
+    ? ogImage.startsWith('http')
+      ? ogImage
+      : `${siteMetadata.siteUrl}${ogImage}`
+    : `${siteMetadata.siteUrl}${siteMetadata.defaultImage}`
+  const seoKeywords = keywords
+    ? [...keywords, ...siteMetadata.defaultKeywords].join(', ')
+    : siteMetadata.defaultKeywords.join(', ')
 
   return (
     <Head>

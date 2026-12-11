@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { GetStaticProps } from 'next'
-import Head from 'next/head'
 import { SEO } from '@/components/seo/SEO'
+import { toSlug } from '@/lib/site-config'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
@@ -115,36 +116,51 @@ const FilterContent: React.FC<FilterContentProps> = ({
           </AccordionSummary>
           
           <AccordionDetails sx={{ p: 0, pt: 1, pl: 2, pb: 1 }}>
-            <Box
-              onClick={() => onSubCategoryClick(null)}
-              sx={{
-                px: 2, py: 1, mb: 0.5, borderRadius: 1, cursor: 'pointer',
-                fontSize: '0.85rem',
-                color: selectedSubCategory === null ? 'primary.main' : 'text.secondary',
-                fontWeight: selectedSubCategory === null ? 700 : 400,
-                bgcolor: selectedSubCategory === null ? '#1E5FA60F' : 'transparent',
-                transition: 'all 0.15s',
-                '&:hover': { bgcolor: 'rgba(10,25,47,0.04)', color: 'text.primary' },
-              }}
-            >
-              All {cat.name}
-            </Box>
-            {catSubCategories.map((sub) => (
+            <Link href={`/products/${toSlug(cat.name)}`} passHref>
               <Box
-                key={sub._id}
-                onClick={() => onSubCategoryClick(sub._id)}
+                component="a"
+                onClick={(e: React.MouseEvent) => {
+                  e.preventDefault()
+                  onSubCategoryClick(null)
+                }}
                 sx={{
+                  display: 'block',
+                  textDecoration: 'none',
                   px: 2, py: 1, mb: 0.5, borderRadius: 1, cursor: 'pointer',
                   fontSize: '0.85rem',
-                  color: selectedSubCategory === sub._id ? 'primary.main' : 'text.secondary',
-                  fontWeight: selectedSubCategory === sub._id ? 700 : 400,
-                  bgcolor: selectedSubCategory === sub._id ? '#1E5FA60F' : 'transparent',
+                  color: selectedSubCategory === null ? 'primary.main' : 'text.secondary',
+                  fontWeight: selectedSubCategory === null ? 700 : 400,
+                  bgcolor: selectedSubCategory === null ? '#1E5FA60F' : 'transparent',
                   transition: 'all 0.15s',
                   '&:hover': { bgcolor: 'rgba(10,25,47,0.04)', color: 'text.primary' },
                 }}
               >
-                {sub.name}
+                All {cat.name}
               </Box>
+            </Link>
+            {catSubCategories.map((sub) => (
+              <Link key={sub._id} href={`/products/${toSlug(cat.name)}/${sub.slug || toSlug(sub.name)}`} passHref>
+                <Box
+                  component="a"
+                  onClick={(e: React.MouseEvent) => {
+                    e.preventDefault()
+                    onSubCategoryClick(sub._id)
+                  }}
+                  sx={{
+                    display: 'block',
+                    textDecoration: 'none',
+                    px: 2, py: 1, mb: 0.5, borderRadius: 1, cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    color: selectedSubCategory === sub._id ? 'primary.main' : 'text.secondary',
+                    fontWeight: selectedSubCategory === sub._id ? 700 : 400,
+                    bgcolor: selectedSubCategory === sub._id ? '#1E5FA60F' : 'transparent',
+                    transition: 'all 0.15s',
+                    '&:hover': { bgcolor: 'rgba(10,25,47,0.04)', color: 'text.primary' },
+                  }}
+                >
+                  {sub.name}
+                </Box>
+              </Link>
             ))}
           </AccordionDetails>
         </Accordion>
@@ -179,12 +195,11 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
       // Toggle off (close dropdown and clear filter)
       setSelectedMainCategory(null)
       setSelectedSubCategory(null)
-      router.push(`/products`, undefined, { shallow: true })
+      router.push('/products', undefined, { shallow: true })
     } else {
-      // Toggle on (open dropdown and apply filter)
+      // Toggle on (open dropdown and apply filter without query-string clutter if preferred, keeping shallow state)
       setSelectedMainCategory(catName)
       setSelectedSubCategory(null)
-      router.push(`/products?category=${catName}`, undefined, { shallow: true })
     }
     setCurrentPage(1)
   }
@@ -255,9 +270,9 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
 
   return (
     <>
-      <SEO 
-        title="Products Catalog"
-        description="Browse our complete catalog of marine electronics, navigation aids, and communication systems from Alang Shipyard."
+      <SEO
+        title="Used & Reconditioned Marine Electronics Catalog"
+        description="Browse tested used and reconditioned marine radar, ECDIS, GPS, AIS, gyro compasses, and automation spares from Alang Shipyard, Bhavnagar."
         canonicalUrl="/products"
       />
 

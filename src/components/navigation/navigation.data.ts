@@ -18,14 +18,19 @@ export const navigations: Navigation[] = [
     label: 'Products',
     path: '/products',
     children: [
-      { label: 'Navigation', path: '/products?category=Navigation' },
-      { label: 'Automation', path: '/products?category=Automation' },
-      { label: 'Communication', path: '/products?category=Communication' },
+      { label: 'Navigation', path: '/products/navigation' },
+      { label: 'Automation', path: '/products/automation' },
+      { label: 'Communication', path: '/products/communication' },
+      { label: 'Brands Directory', path: '/brands' },
     ]
   },
   {
     label: 'Services',
     path: '/services',
+  },
+  {
+    label: 'Blog',
+    path: '/blog',
   },
   {
     label: 'Projects',

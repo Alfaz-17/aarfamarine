@@ -43,7 +43,7 @@ const StatsBand: FC<StatsBandProps> = ({ data }) => {
 
             return (
               <Grid key={idx} item xs={12} md={4} sx={{ textAlign: 'center', borderRight: { md: idx < facts.length - 1 ? '1px solid rgba(255,255,255,0.1)' : 'none' } }}>
-                <Typography variant="h2" sx={{ fontSize: { xs: '3.5rem', md: '4.5rem' }, fontWeight: 800, mb: 1, color: 'common.white' }}>
+                <Typography component="div" sx={{ fontSize: { xs: '3.5rem', md: '4.5rem' }, fontWeight: 800, mb: 1, color: 'common.white', lineHeight: 1.1 }}>
                   {numericPart}
                   {suffix && <Typography component="sup" sx={{ fontSize: '1.8rem', color: 'secondary.main', ml: 0.5 }}>{suffix}</Typography>}
                 </Typography>

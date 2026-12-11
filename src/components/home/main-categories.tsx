@@ -9,23 +9,26 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 const categories = [
   {
     name: 'Navigation',
+    slug: 'navigation',
     image: '/images/categories/Navigation.jpg',
     description: 'Advanced radar systems, GPS, and ECDIS for safe global voyages.',
   },
   {
     name: 'Communication',
+    slug: 'communication',
     image: '/images/categories/Communication.jpg',
     description: 'Reliable VHF, satellite, and internal communication networks.',
   },
   {
     name: 'Automation',
+    slug: 'automation',
     image: '/images/categories/Automation.png',
     description: 'State-of-the-art vessel monitoring and control systems.',
   }
 ]
 
 const CategoryCard = ({ category, isLarge = false }: { category: any, isLarge?: boolean }) => (
-  <Link href={`/products?category=${category.name}`} passHref>
+  <Link href={`/products/${category.slug}`} passHref>
     <Box
       component="a"
       sx={{
