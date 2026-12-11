@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "scrape": "tsx scripts/scrape-and-seed.ts"
+    "scrape": "tsx scripts/scrape-and-seed.ts",
+    "indexnow": "tsx scripts/ping-indexnow.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.7.1",

@@ -5,14 +5,13 @@ import PageHero from '@/components/page-hero'
 import { ProjectsSection, BrandsSection, CtaBand } from '@/components/home'
 import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
-import { CaseStudiesSection } from '@/components/common/case-studies-section'
 
 const Projects: NextPageWithLayout = () => {
   return (
     <>
       <SEO
-        title="Marine Electronics Projects & Vessel Case Studies"
-        description="View Aarfa Marine's bridge navigation refits, radar replacements, ECDIS installations, and gyro compass overhauls across 500+ vessels."
+        title="Marine Electronics Projects & Installations"
+        description="View Aarfa Marine's bridge navigation installations, refits, and commissioning work across commercial vessels."
         canonicalUrl="/projects"
       />
       <BreadcrumbStructuredData
@@ -23,14 +22,12 @@ const Projects: NextPageWithLayout = () => {
       />
 
       <PageHero 
-        title="Trusted Projects & Case Studies" 
+        title="Trusted Projects" 
         subtitle="Explore our recent work where we've supplied, installed, and commissioned navigation and automation systems for global fleets."
         image="/images/bridge-nav.jpg"
       />
 
       <ProjectsSection />
-
-      <CaseStudiesSection bgcolor="background.default" />
 
       <CtaBand tone="dark" />
 

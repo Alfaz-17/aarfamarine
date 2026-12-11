@@ -33,6 +33,7 @@ export const SITE_CONFIG = {
   warrantyStatement:
     'Every reconditioned unit is bench-tested by our marine electronics engineers in Bhavnagar prior to dispatch and backed by a functional testing & startup warranty.',
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_ID || '',
+  indexNowKey: process.env.INDEXNOW_KEY || 'a8f4c2e91b7d40f3a6e59c82d14b7e30',
 } as const
 
 export const MAIN_CATEGORY_SLUGS = ['navigation', 'communication', 'automation'] as const

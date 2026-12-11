@@ -1,4 +1,5 @@
 export interface BlogSection {
+  id: string
   heading: string
   answerLead: string
   paragraphs: string[]
@@ -20,58 +21,64 @@ export interface BlogPost {
   updatedAt: string
   readingTime: string
   author: string
+  authorRole: string
   excerpt: string
   sections: BlogSection[]
   faqs: Array<{ question: string; answer: string }>
   internalLinks: Array<{ label: string; href: string }>
+  externalSources?: Array<{ label: string; url: string }>
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
-    slug: 'alang-ship-breaking-reusable-marine-electronics',
+    slug: 'alang-reusable-marine-electronics',
     title: 'Alang Ship Breaking: What Marine Electronics Can Be Reused',
     metaDescription:
-      'Learn which marine navigation, communication, and automation electronics recovered at Alang Shipbreaking Yard can be safely tested and reused on commercial vessels.',
+      'Alang ship breaking marine electronics guide: which bridge radars, ECDIS, gyro compasses, GMDSS, and automation units can be tested and reused.',
     primaryKeyword: 'Alang ship breaking marine electronics',
     category: 'Alang Sourcing',
     image: '/images/why-choose-us.jpg',
     publishedAt: '2026-11-10',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '6 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'Discover how bridge radars, ECDIS units, gyro compasses, GMDSS consoles, and engine automation modules recovered from Alang vessels keep global fleets running.',
+      'Discover how bridge radars, ECDIS units, gyro compasses, GMDSS consoles, and engine automation modules recovered at Alang keep global fleets running.',
     sections: [
       {
-        heading: 'What marine electronics can be safely reused from Alang Shipyard?',
+        id: 'what-can-be-reused',
+        heading: 'What Alang ship breaking marine electronics can be safely reused?',
         answerLead:
-          'Marine radars, ECDIS displays, gyro compasses, GPS receivers, AIS transponders, VDR modules, GMDSS radios, and engine room alarm panels recovered from Alang ships can be safely reused once cleaned, inspected, and bench-tested.',
+          'Marine radars, ECDIS displays, gyro compasses, GPS receivers, AIS transponders, VDR modules, GMDSS radios, and engine room alarm panels recovered from vessels at Alang can be reused after cleaning, visual PCB inspection, and bench testing.',
         paragraphs: [
-          'Commercial vessels arriving at Alang Shipbreaking Yard in Bhavnagar, Gujarat are frequently operational until their final voyage. Many carry functional bridge and engine-room electronics installed within the last 5 to 15 years, alongside OEM spare boards kept sealed in shipboard lockers.',
-          'Because maritime manufacturers often discontinue models every 7 to 10 years, ship managers face long backorders or costly full-bridge retrofits for older vessels. Sourcing tested OEM assemblies from Alang lets fleets replace failed processor boards, CRT/LCD displays, radar transceivers, or automation I/O cards at a fraction of new replacement cost.',
+          'Commercial vessels arriving at Alang Shipbreaking Yard in Bhavnagar, Gujarat typically sail under their own power until beaching. Many carry bridge navigation suites installed during mid-life refits, as well as unused OEM spare cards stored in shipboard lockers.',
+          'Because marine OEMs routinely discontinue models after 7 to 10 years, technical superintendents often face long factory lead times or costly full-console retrofits. Tested spares from Alang let vessels replace a single failed PCB, power board, or display monitor without changing existing bridge wiring.',
         ],
         bullets: [
-          'Navigation Bridge: X-Band & S-Band Radar displays, processor units, magnetrons, ECDIS, GPS, AIS, Autopilot, Speed Log, Echo Sounder, and Hatteland monitors.',
-          'Heading & Safety: Gyro compass master units, steering repeaters, bearing repeaters, NAVTEX, BNWAS, and VDR/SVDR control panels.',
-          'Communication: Sailor and JRC MF/HF GMDSS consoles, Inmarsat-C terminals, VHF DSC units, and antenna tuning units (ATU).',
+          'Navigation Bridge: X-Band and S-Band Radar displays, processor units, magnetrons, ECDIS, GPS, AIS, Autopilot, Speed Log, Echo Sounder, and Hatteland monitors.',
+          'Heading & Safety: Gyro compass master units, steering repeaters, bearing repeaters, NAVTEX, BNWAS, and VDR/SVDR modules.',
+          'Communication: Sailor and JRC MF/HF GMDSS consoles, Inmarsat-C terminals, VHF DSC radios, and antenna tuning units (ATU).',
           'Engine Room Automation: Kongsberg and Consilium alarm monitoring cards, fire alarm panels, oil mist detectors (OMD), 15 PPM bilge monitors, and tank gauging sensors.',
         ],
       },
       {
-        heading: 'How do engineers decide if an Alang-sourced unit is fit for service?',
+        id: 'triage-process',
+        heading: 'How do engineers separate reusable electronics from scrap?',
         answerLead:
-          'Technicians inspect physical PCB condition for salt corrosion, verify power supply rails under load, test display brightness and keypad response, and confirm sensor or NMEA 0183/2000 communication before listing.',
+          'Technicians inspect PCB condition for salt corrosion, verify AC/DC power supply rails under load, check LCD brightness and keypad input, and confirm sensor/NMEA communication before approving any unit for inventory.',
         paragraphs: [
-          'Not every recovered item is suitable for resale. Water-damaged boards, burnt high-voltage transformers, or degraded radar magnetrons with low emission output are rejected during initial triage in our Bhavnagar workshop.',
-          'Approved units undergo dust removal, connector inspection, firmware verification, and continuous burn-in testing. Buyers can request live power-up photos or bench test videos showing serial numbers prior to air courier dispatch.',
+          'Hardware exposed to moisture, burnt high-voltage transformers, or heavily degraded radar magnetrons is rejected during workshop triage in Bhavnagar.',
+          'Approved modules undergo dust removal, connector inspection, and bench power-up testing. Serial-numbered test photos and videos are provided to buyers upon request before shipping.',
         ],
       },
       {
-        heading: 'Why do fleet technical superintendents source legacy spares from Alang?',
+        id: 'why-superintendents-source',
+        heading: 'When should a fleet source Alang spares instead of a new bridge retrofit?',
         answerLead:
-          'Alang provides immediate access to discontinued OEM modules without rewriting class-approved bridge wiring or purchasing complete new radar and automation suites.',
+          'Sourcing an exact matching OEM module from Alang is practical when the rest of the vessel’s cabling, scanner gearbox, and type approval remain intact and you need rapid restoration to clear Port State Control.',
         paragraphs: [
-          'When a Furuno FAR-2117 processor board or a Raytheon Anschutz Standard 22 repeater fails at port, a ship faces Port State Control detention if navigation equipment is inoperative. Replacing only the matching OEM module avoids bracket fabrication, cable rerouting, and lengthy commissioning.',
+          'If a vessel is due for a scheduled drydock fleet standardization or requires updated software compliance that legacy hardware no longer supports, ordering new OEM equipment is the better long-term option.',
         ],
       },
     ],
@@ -79,61 +86,71 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'Are Alang ship breaking marine electronics genuine OEM parts?',
         answer:
-          'Yes. Equipment recovered from ocean-going vessels at Alang consists of original OEM hardware manufactured by Furuno, JRC, Sailor, Raytheon Anschutz, Kongsberg, Sperry Marine, and other certified brands.',
+          'Yes. Equipment recovered from ocean-going vessels at Alang consists of original OEM hardware manufactured by Furuno, JRC, Sailor, Raytheon Anschutz, Kongsberg, Sperry Marine, and other certified marine makers.',
       },
       {
-        question: 'Do reconditioned parts from Alang come with a test check?',
+        question: 'Do reconditioned parts from Alang come tested?',
         answer:
-          'Yes. Aarfa Marine bench-tests every electronics unit in Bhavnagar before packing and provides a functional startup warranty.',
+          'Yes. Aarfa Marine bench-tests electronics in Bhavnagar prior to dispatch and provides a functional startup warranty.',
       },
     ],
     internalLinks: [
       { label: 'Marine Navigation Equipment', href: '/products/navigation' },
       { label: 'Marine Automation Spares', href: '/products/automation' },
       { label: 'Furuno Marine Spares', href: '/brands/furuno' },
-      { label: 'How We Test Reconditioned Units', href: '/blog/how-reconditioned-marine-electronics-are-tested' },
+      { label: 'How We Test Reconditioned Units', href: '/blog/testing-reconditioned-marine-electronics' },
     ],
   },
   {
-    slug: 'used-vs-new-marine-radar-how-to-choose',
+    slug: 'used-vs-new-marine-radar',
     title: 'Used vs New Marine Radar: How to Choose',
     metaDescription:
-      'Compare used reconditioned marine radar vs new OEM radar systems on cost, IMO SOLAS compliance, installation speed, magnetron life, and warranty.',
+      'Used vs new marine radar comparison: cost, lead time, cablings, SOLAS compliance, and when to choose a brand-new OEM radar instead.',
     primaryKeyword: 'used vs new marine radar',
     category: 'Radar & Navigation',
     image: '/images/marine-bridge.jpg',
     publishedAt: '2026-11-12',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '6 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'A practical guide for fleet managers comparing tested used radars and magnetron spares against new OEM bridge radar installations.',
+      'A practical engineering comparison of tested used marine radars and spare assemblies versus brand-new OEM bridge radar installations.',
     sections: [
       {
-        heading: 'Should you buy a used marine radar or a new radar system?',
+        id: 'used-vs-new-comparison',
+        heading: 'How do used and new marine radars compare?',
         answerLead:
-          'Choose a tested used marine radar when replacing a failed unit on an existing vessel to keep existing cabling, scanner, and class approvals intact, or choose new radar during full bridge newbuilds and mandatory long-term fleet standardization.',
+          'A tested used marine radar restores a failed bridge installation quickly using existing cables and scanner gearboxes, while a brand-new OEM radar makes sense during drydock refits or when multi-year OEM support is required.',
         paragraphs: [
-          'Replacing a defective X-Band or S-Band radar on an operational merchant ship involves more than buying a display. New radar models often require new mast cabling, updated scanner gearboxes, modified wheelhouse cutouts, and updated ECDIS/AIS interfaces.',
-          'By installing a matching reconditioned display, processor unit, or RF transceiver (such as Furuno FAR-2117/2228 or JRC JMA-7122/9122 series), engineering teams restore full ARPA and target tracking within hours instead of waiting weeks for yard fabrication.',
+          'Replacing a defective X-Band or S-Band radar on a trading ship affects mast cabling, console cutouts, gyro/speed interfaces, and class records. Matching the vessel’s installed OEM series avoids yard fabrication delays.',
         ],
         table: {
           headers: ['Factor', 'Tested Used / Reconditioned Radar', 'Brand-New OEM Radar'],
           rows: [
-            ['Lead Time', '24-hour dispatch from Bhavnagar stock', '2 to 6 weeks factory/distributor lead time'],
-            ['Bridge Cabling & Mounting', 'Drop-in match for existing vessel setup', 'Often requires new mast cable and bracket work'],
-            ['Cost Savings', '40% to 70% lower capital expense', 'Full OEM retail pricing'],
-            ['Best Use Case', 'Urgent repair, legacy fleet support, spare units', 'Newbuildings and full bridge refits'],
+            ['Dispatch Speed', '24-hour dispatch from stocked units in Bhavnagar', 'Subject to OEM factory/distributor stock lead time'],
+            ['Bridge Cabling & Mounting', 'Matches existing scanner cable and console cutout', 'Often requires new mast cable and bracket work'],
+            ['Capital Outlay', 'Lower upfront cost (exact savings depend on model)', 'Full new OEM list pricing plus yard retrofit labor'],
+            ['Best Use Case', 'Urgent repair, legacy fleet continuity, spare modules', 'Newbuildings and planned drydock fleet upgrades'],
           ],
         },
       },
       {
-        heading: 'What checks matter most when buying a used marine radar?',
+        id: 'when-to-choose-new',
+        heading: 'When should you choose a brand-new radar instead of used?',
         answerLead:
-          'Always verify exact model and band (X-Band vs S-Band), magnetron hours or RF output, display backlight health, ARPA/AIS interface boards, and power supply voltage before ordering.',
+          'Choose a brand-new OEM radar when your vessel is undergoing a planned full bridge upgrade, when class/flag rules require a new-generation solid-state radar, or when your existing scanner gearbox and mast cable are beyond repair.',
         paragraphs: [
-          'Marine radars operate under 24VDC or 110/220VAC depending on processor and scanner configuration. Confirm whether you need only the processor/keyboard, the display monitor, the RF transceiver inside the scanner, or a complete system.',
-          'At Aarfa Marine, we verify keyboard controls, trackball responsiveness, self-test diagnostics, and video/heading signal inputs before dispatch.',
+          'If both the topside gearbox and below-deck processor have deteriorated simultaneously, or if your fleet standardizes on solid-state Doppler radar technology for multi-year charter contracts, investing in a new OEM installation prevents future part obsolescence.',
+        ],
+      },
+      {
+        id: 'checks-before-buying',
+        heading: 'What checks matter before ordering a used marine radar?',
+        answerLead:
+          'Confirm exact model code, X-Band vs S-Band frequency, input voltage (24VDC vs 110/220VAC), ARPA/AIS interface boards, and test verification photos before dispatch.',
+        paragraphs: [
+          'At Aarfa Marine, engineers verify keyboard controls, trackball response, display clarity, self-test diagnostics, and heading/speed signal inputs before shipping any used radar unit.',
         ],
       },
     ],
@@ -141,111 +158,112 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'Can a used Furuno or JRC marine radar pass PSC inspection?',
         answer:
-          'Yes, provided the installed model meets your vessel size IMO carriage requirement, displays targets clearly, and integrates properly with gyro heading and speed log inputs.',
+          'Yes, provided the installed unit meets IMO MSC.192(79) carriage rules for your vessel tonnage, displays clear targets, and receives valid gyro and speed log inputs.',
       },
       {
         question: 'Do you sell radar magnetrons and scanner parts separately?',
         answer:
-          'Yes. We stock magnetrons, modulators, rotary couplers, and processor PCBs in addition to complete radar consoles.',
+          'Yes. We supply magnetrons, modulators, rotary couplers, and processor PCBs alongside complete radar displays.',
       },
     ],
     internalLinks: [
-      { label: 'Browse Marine Radar Inventory', href: '/products/navigation/marine-radar' },
+      { label: 'Marine Radar Inventory', href: '/products/navigation/marine-radar' },
       { label: 'Radar Magnetrons', href: '/products/navigation/magnetrons' },
       { label: 'Radar Installation Service', href: '/services/radar' },
     ],
+    externalSources: [
+      { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
+    ],
   },
   {
-    slug: 'how-reconditioned-marine-electronics-are-tested',
+    slug: 'testing-reconditioned-marine-electronics',
     title: 'How Reconditioned Marine Electronics Are Tested Before Sale',
     metaDescription:
-      'Step-by-step look inside Aarfa Marine’s Bhavnagar testing workshop: how used radar, ECDIS, gyro compass, GMDSS, and automation spares are inspected and certified.',
+      'Inside Aarfa Marine’s Bhavnagar workshop: our 5-stage bench testing process for reconditioned marine radar, ECDIS, gyro compass, GMDSS, and automation spares.',
     primaryKeyword: 'how to test reconditioned marine electronics',
     category: 'Testing & Quality',
     image: '/images/about-workshop.png',
     publishedAt: '2026-11-14',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '5 min read',
     author: 'Javed Deraiya',
+    authorRole: 'Service Engineer Manager',
     excerpt:
-      'See the exact 5-stage bench inspection, burn-in, NMEA simulation, and visual verification process behind every unit dispatched from Aarfa Marine.',
+      'See the 5-stage bench inspection, power-up testing, NMEA signal simulation, and serial-number verification behind every unit we ship.',
     sections: [
       {
-        heading: 'How are reconditioned marine electronics tested before export?',
+        id: 'five-stage-testing',
+        heading: 'How are reconditioned marine electronics tested before shipping?',
         answerLead:
-          'Every unit undergoes a five-stage inspection: visual and PCB corrosion audit, regulated power-up testing, internal built-in diagnostic self-tests, NMEA/sensor input simulation, and a continuous burn-in run with documented photo or video verification.',
+          'Every unit passes through five workshop checks in Bhavnagar: PCB corrosion inspection, current-limited AC/DC power-up, internal self-test diagnostics, NMEA 0183/sensor input simulation, and burn-in verification with photo or video proof.',
         paragraphs: [
-          'Buying used marine spares fails when suppliers ship unpowered hardware straight from scrap yards. Salt humidity, loose ribbon cables, or dried power-supply capacitors can cause failures immediately after installation on board.',
-          'In our Bhavnagar technical workshop, qualified marine electronics engineers open, clean, and test each assembly on regulated AC/DC marine power benches before approving it for stock.',
+          'Untested surplus hardware pulled directly from vessels often suffers from salt humidity, oxidized connectors, or aged power capacitors. Systematic bench verification catches these faults before the unit ever reaches an air courier.',
         ],
         bullets: [
-          'Stage 1 — Mechanical & PCB Inspection: Check solder joints, electrolytic capacitors, connector pins, cooling fans, and moisture seals.',
-          'Stage 2 — Regulated Power-Up: Test 24VDC and 110/220VAC rails with current limiting to detect short circuits safely.',
-          'Stage 3 — Display & Control Diagnostics: Verify LCD/CRT brightness, button matrix, rotary encoders, and alarm buzzers.',
-          'Stage 4 — Data & Interface Simulation: Inject test NMEA 0183 / heading / GPS sentences to confirm communication ports lock cleanly.',
-          'Stage 5 — Video Proof & Shock-Safe Packing: Record serial-number test proof on request and pack with anti-static and foam protection.',
+          'Stage 1 — Mechanical & PCB Inspection: Check solder joints, capacitors, connector pins, cooling fans, and gaskets.',
+          'Stage 2 — Regulated Power-Up: Test 24VDC and 110/220VAC rails on a bench supply with current limiting.',
+          'Stage 3 — Display & Control Diagnostics: Verify LCD/CRT brightness, button matrix, trackball, and alarm buzzers.',
+          'Stage 4 — Interface Simulation: Feed test NMEA 0183 heading/GPS signals to confirm port communication.',
+          'Stage 5 — Test Proof & Anti-Static Packing: Share serial-numbered test media on request and pack in shock-safe foam.',
         ],
       },
     ],
     faqs: [
       {
-        question: 'Can I see a test video before paying for shipping?',
+        question: 'Can I see a bench test video before shipping?',
         answer:
-          'Yes. Our Bhavnagar engineers can share photos and bench power-up videos showing your unit model and serial number prior to dispatch.',
+          'Yes. Our engineers can send photos and bench power-up videos showing your unit model and serial number prior to dispatch.',
       },
       {
-        question: 'What happens if a unit shows an issue on board?',
+        question: 'Do reconditioned units include warranty support?',
         answer:
-          'All tested reconditioned equipment includes our functional startup warranty plus remote engineering troubleshooting via phone or WhatsApp.',
+          'Yes. Tested units supplied by Aarfa Marine carry a functional startup warranty plus remote engineering troubleshooting.',
       },
     ],
     internalLinks: [
-      { label: 'All Tested Products', href: '/products' },
+      { label: 'All Tested Marine Products', href: '/products' },
       { label: 'Installation & Commissioning Services', href: '/services' },
       { label: 'About Our Workshop', href: '/about' },
     ],
   },
   {
-    slug: 'buying-used-ecdis-what-to-check',
+    slug: 'buying-used-ecdis-checklist',
     title: 'Buying Used ECDIS: What to Check',
     metaDescription:
-      'Essential buyer checklist for purchasing a used or reconditioned marine ECDIS: IHO S-52/S-63 compatibility, OS & chart updates, display health, and dual-station setup.',
+      'Buyer checklist for used ECDIS units and Hatteland monitors: IHO S-52 compatibility, ENC license handling, NMEA ports, and dual-station checks.',
     primaryKeyword: 'buying used ECDIS',
     category: 'ECDIS & Navigation',
     image: '/images/bridge-nav.jpg',
     publishedAt: '2026-11-16',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '6 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'Avoid costly compliance errors when sourcing a replacement ECDIS workstation or marine Hatteland display for commercial vessels.',
+      'Essential compatibility and compliance checks when sourcing a replacement ECDIS workstation or marine display for commercial vessels.',
     sections: [
       {
-        heading: 'What should you check before buying a used ECDIS?',
+        id: 'ecdis-checklist',
+        heading: 'What should you verify before buying a used ECDIS?',
         answerLead:
-          'Before ordering a used ECDIS, check the exact OEM model and hardware revision, verify IHO Presentation Library S-52 Ed 4.0 compatibility, confirm dongle/license requirements, test all NMEA sensor inputs, and inspect the marine display backlight.',
+          'Verify exact OEM model and hardware revision, IHO S-52 Presentation Library compliance for your software build, dongle/ENC license transferability, sensor serial/LAN ports, and certified marine display dimming health.',
         paragraphs: [
-          'ECDIS (Electronic Chart Display and Information System) is mandatory across SOLAS vessels, and Port State Control inspectors routinely check chart presentation standards and backup arrangements. When replacing a damaged Furuno FEA-2107, JRC JAN-901B/701B, Kelvin Hughes MantaDigital, or Transas Navi-Sailor unit, hardware compatibility is only half the story.',
-          'Always confirm whether your ship requires the complete ECDIS processor, only the type-approved Hatteland marine monitor, or the dedicated trackball/keyboard control panel. Reusing your existing licensed HDD/dongle in a tested matching processor unit is often the fastest path back to compliance.',
+          'ECDIS is a primary SOLAS navigation instrument, and Port State Control inspects chart presentation standards closely. Before replacing a faulty Furuno FEA-2107, JRC JAN-901B/701B, Kelvin Hughes MantaDigital, or Transas console, confirm whether you need the full processor or only a certified Hatteland monitor or trackball unit.',
+          'Matching the exact computer hardware often lets you move your vessel’s licensed drive or security dongle directly into the replacement processor.',
         ],
         bullets: [
-          'Exact Model & Part Number: Verify CPU generation, video card output (DVI/RGB), and power supply voltage.',
-          'Chart & Presentation Library Support: Confirm S-57/S-63 ENC support and current IHO S-52 compliance for your fleet software.',
-          'Monitor Certification: If replacing the display, match certified marine LCD sizes (19", 23", 24", 26") and dimming controls.',
-          'Sensor Ports: Confirm working serial/LAN ports for GPS, Gyro, Speed Log, AIS, and Radar overlay.',
+          'Hardware Revision: Match CPU generation, video interface (DVI/VGA), and AC/DC power input.',
+          'IHO S-52 / S-63 Support: Confirm chart software compatibility with your fleet’s ENC provider.',
+          'Marine Monitor Health: Verify backlight uniformity and bridge night-dimming control on 19"–26" panels.',
+          'Sensor Ports: Test NMEA inputs for GPS, Gyro, Speed Log, AIS, and Radar overlay.',
         ],
       },
     ],
     faqs: [
       {
-        question: 'Can I replace just the ECDIS monitor instead of the whole system?',
+        question: 'Can I replace just the ECDIS monitor instead of the whole workstation?',
         answer:
-          'Yes. Many ECDIS faults are caused by aged LCD backlights or power boards inside Hatteland or OEM marine displays. Replacing the monitor preserves your existing chart computer and licenses.',
-      },
-      {
-        question: 'Does Aarfa Marine support ECDIS commissioning?',
-        answer:
-          'Yes. Our service team assists with ECDIS installation, sensor interfacing, and commissioning checks.',
+          'Yes. Many ECDIS display faults are caused by aged LCD backlights or power boards inside Hatteland or OEM panels. Swapping the certified monitor keeps your chart computer and licenses intact.',
       },
     ],
     internalLinks: [
@@ -253,50 +271,58 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Hatteland Marine Displays', href: '/products/navigation/hatteland-display' },
       { label: 'ECDIS Commissioning Service', href: '/services/ecdis' },
     ],
+    externalSources: [
+      { label: 'International Hydrographic Organization (IHO)', url: 'https://iho.int/' },
+    ],
   },
   {
-    slug: 'furuno-vs-jrc-radar-key-differences',
+    slug: 'furuno-vs-jrc-radar',
     title: 'Furuno vs JRC Radar: Key Differences',
     metaDescription:
-      'Compare Furuno and JRC (Japan Radio Co.) marine radars across spare parts availability, interface integration, maintenance, and reconditioned unit sourcing.',
+      'Furuno vs JRC radar comparison for ship managers: modular spares commonality, RF units, interface setup, and when to choose each brand.',
     primaryKeyword: 'Furuno vs JRC radar',
     category: 'Brand Comparison',
     image: '/images/marine-radio.jpg',
     publishedAt: '2026-11-18',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '5 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'An engineering comparison between Furuno and JRC marine radar systems for superintendents sourcing spares or replacement units.',
+      'A practical engineering breakdown of Furuno and JRC marine radars for fleet superintendents sourcing replacement units or spares.',
     sections: [
       {
-        heading: 'How do Furuno and JRC marine radars compare for ship operators?',
+        id: 'furuno-vs-jrc-table',
+        heading: 'How do Furuno and JRC marine radars differ in service and spares?',
         answerLead:
-          'Both Furuno and JRC produce rugged IMO-approved X-Band and S-Band radars, with Furuno offering wide global spare commonality across FAR-21x7/28x7 series while JRC JMA-71xx/91xx radars are prized for crisp target processing and straightforward board-level diagnostics.',
+          'Both Furuno and JRC build rugged IMO-approved X-Band and S-Band radars: Furuno FAR-21x7/28x7 series excels in interchangeable spare-board availability across mixed fleets, while JRC JMA-71xx/91xx consoles feature clean modular chassis diagnostics for integrated bridges.',
         paragraphs: [
-          'Among deep-sea cargo vessels and tankers arriving at Alang, Furuno and JRC represent the two largest shares of marine navigation radars. Understanding their modular architecture makes sourcing replacement spares significantly faster.',
+          'Because both brands are widely installed on commercial bulkers, tankers, and container ships, spares from Alang are consistently accessible across both ecosystems.',
         ],
         table: {
           headers: ['Comparison Area', 'Furuno Marine Radar', 'JRC Marine Radar'],
           rows: [
-            ['Popular Legacy Models', 'FAR-2117, FAR-2127, FAR-2827, FR-1935, 1623', 'JMA-7122, JMA-9122, JMA-5312, JMR-7230'],
-            ['Spares Commonality', 'Very high across FAR-21x7/28x7 sub-assemblies', 'Modular transceiver & processor chassis per series'],
-            ['Magnetron & RF Unit', 'Widely stocked X-Band (12/25kW) & S-Band (30kW)', 'High durability RF sections; model-specific PCBs'],
-            ['Best Choice When', 'Standardizing spares across mixed commercial fleets', 'Maintaining existing JRC integrated bridge consoles'],
+            ['Common Shipboard Series', 'FAR-2117, FAR-2127, FAR-2827, FR-1935, 1623', 'JMA-7122, JMA-9122, JMA-5312, JMR-7230'],
+            ['Spares Interchangeability', 'High sub-assembly commonality across FAR series', 'Modular processor & RF cards matched per series'],
+            ['RF & Magnetron Servicing', 'Widely stocked X-Band (12/25kW) & S-Band (30kW)', 'Durable RF assemblies with model-specific PCBs'],
           ],
         },
+      },
+      {
+        id: 'when-to-choose-either',
+        heading: 'When should you choose Furuno vs when to stick with JRC?',
+        answerLead:
+          'Stick with JRC when maintaining an existing JRC scanner, mast cable, or integrated bridge console to avoid costly rewiring; choose Furuno when equipping a vessel from scratch or standardizing common spares across multiple ships.',
+        paragraphs: [
+          'Always match the processor and display to the scanner already fitted on your radar mast unless you are performing a complete radar refit.',
+        ],
       },
     ],
     faqs: [
       {
         question: 'Can a Furuno radar display work with a JRC scanner?',
         answer:
-          'No. Radar displays, processors, and scanners must match the same OEM series and interface protocol unless using an external radar video processor.',
-      },
-      {
-        question: 'Which brand has easier replacement spares from Alang?',
-        answer:
-          'Both Furuno and JRC spares are heavily available in Bhavnagar/Alang, including processors, keyboards, power units, and magnetrons.',
+          'No. Radar processors, displays, and topside scanners must belong to the same compatible OEM series.',
       },
     ],
     internalLinks: [
@@ -306,45 +332,41 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
   {
-    slug: 'gyro-compass-troubleshooting-basics',
+    slug: 'gyro-compass-troubleshooting',
     title: 'Gyro Compass Troubleshooting Basics',
     metaDescription:
-      'Learn common marine gyro compass faults—heading drift, repeater mismatch, sensitive element oil/power errors—and how to troubleshoot or source tested spares.',
+      'How to test a reconditioned gyro compass and troubleshoot common shipboard faults: heading drift, repeater mismatch, and 24VDC power issues.',
     primaryKeyword: 'how to test a reconditioned gyro compass',
     category: 'Navigation Troubleshooting',
     image: '/images/marine-bridge.jpg',
     publishedAt: '2026-11-20',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '6 min read',
     author: 'Javed Deraiya',
+    authorRole: 'Service Engineer Manager',
     excerpt:
-      'Diagnostic fundamentals for Yokogawa, Tokimec, Raytheon Anschutz, Sperry Marine, and Robertson gyro compasses and steering repeaters.',
+      'Diagnostic fundamentals for Yokogawa, Tokimec, Raytheon Anschutz, Sperry Marine, and Robertson gyro compasses and bearing repeaters.',
     sections: [
       {
-        heading: 'How do you troubleshoot common marine gyro compass faults?',
+        id: 'gyro-fault-checks',
+        heading: 'How do you test and troubleshoot a marine gyro compass?',
         answerLead:
-          'Start by verifying 24VDC main and backup power stability, checking sensitive element spin-up voltage and temperature, confirming speed/latitude correction inputs, and isolating whether heading drift affects only a repeater or the master compass.',
+          'Start by checking 24VDC main/emergency power stability, sensitive element spin-up current and temperature, speed/latitude correction feeds, and verifying whether heading mismatch occurs at the master unit or only on a downstream repeater.',
         paragraphs: [
-          'A malfunctioning gyro compass disrupts autopilot steering, radar north-up stabilization, AIS heading data, and ECDIS vector overlays simultaneously. Separating a master gyro fault from a repeater distribution failure saves hours of unnecessary teardown.',
-          'For older spinning-mass units like Yokogawa CMZ-700, Tokimec TG-5000/ES-110, or Raytheon Anschutz Standard 20/22, common wear points include supporting fluid/gyrosphere age, slip rings, inverter PCBs, and step/NMEA repeater driver boards.',
+          'Because gyro heading feeds radar stabilization, autopilot steering, AIS, and ECDIS simultaneously, isolating whether a fault lives inside the master control box or a bridge-wing repeater prevents unnecessary downtime.',
         ],
         bullets: [
-          'Heading Drift or Slow Settling: Check latitude/speed input from GPS/Speed Log and inspect gyrosphere temperature and inverter output.',
-          'Repeater Out of Sync: Compare master readout with bridge wing bearing repeater; faults limited to one repeater usually indicate a stepper motor or NMEA converter board issue.',
-          'Total Loss of Output: Check 24VDC battery changeover unit, main fuses, and power supply capacitors inside the control box.',
+          'Heading Drift: Confirm GPS/Speed Log speed-latitude input and check gyrosphere temperature and inverter output.',
+          'Single Repeater Mismatch: Compare master readout against bridge-wing repeater; local mismatch typically points to stepper motor or NMEA driver board faults.',
+          'Power-Down Fault: Inspect 24VDC changeover relays, fuses, and power board capacitors.',
         ],
       },
     ],
     faqs: [
       {
-        question: 'Can I replace a single faulty gyro repeater without changing the master compass?',
+        question: 'Can I replace one faulty gyro repeater without changing the master compass?',
         answer:
-          'Yes. As long as the replacement bearing or steering repeater matches your master gyro signal format (NMEA 0183 or step/synchro ratio), it can be swapped independently.',
-      },
-      {
-        question: 'Do you supply tested Yokogawa, Tokimec, and Anschutz gyro spares?',
-        answer:
-          'Yes. Aarfa Marine stocks tested master units, control boxes, inverter PCBs, and repeaters across major gyro brands.',
+          'Yes, provided the replacement steering or bearing repeater matches your master gyro signal format (NMEA 0183 or step/synchro ratio).',
       },
     ],
     internalLinks: [
@@ -354,40 +376,41 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
   {
-    slug: 'marine-automation-spares-buyers-checklist',
+    slug: 'marine-automation-spares-checklist',
     title: "Marine Automation Spares: A Buyer's Checklist",
     metaDescription:
-      'Avoid wrong part orders when buying engine alarm monitoring systems, oil mist detectors, fire alarm modules, and pressure/temperature controllers.',
+      'Checklist for buying marine automation spares: engine alarm monitoring cards, oil mist detectors, fire alarm loops, and temperature/pressure controllers.',
     primaryKeyword: 'marine automation spares',
     category: 'Engine Room Automation',
     image: '/images/categories/Automation.png',
     publishedAt: '2026-11-22',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '5 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'Five essential checks to ensure exact compatibility when ordering engine room automation PCBs, sensors, and safety monitors.',
+      'Four essential nameplate and signal checks to prevent wrong part orders for engine room automation PCBs and safety sensors.',
     sections: [
       {
-        heading: 'What information do you need before ordering marine automation spares?',
+        id: 'automation-checklist',
+        heading: 'What must you confirm before ordering marine automation spares?',
         answerLead:
-          'Always record the exact OEM part number, hardware/firmware revision printed on the PCB label, supply voltage, I/O signal type (4–20mA, PT100, relay, CAN/Modbus), and a clear photo of the terminal strip before ordering.',
+          'Confirm the exact OEM part code, PCB hardware/firmware revision label, supply voltage, and I/O signal type (PT100, 4–20mA, relay, CAN/Modbus) with clear front and terminal photos before shipping.',
         paragraphs: [
-          'Unlike bridge navigation consoles, engine room automation components often exist in multiple hardware revisions under the same family name. A Kongsberg K-Chief I/O module, Consilium fire detector loop card, or Schaller/Graviner OMD sensor head may look identical externally while differing in firmware or voltage rating.',
-          'Sending a sharp photo of both the front faceplate and side/PCB barcode label lets our Bhavnagar team verify an exact match before shipping.',
+          'Engine room modules from Kongsberg, Consilium, Wartsila, or Schaller often share identical outer housings across incompatible firmware revisions. Sending a sharp photo of the PCB sticker lets our Bhavnagar team confirm an exact match before dispatch.',
         ],
         bullets: [
-          'Full Part Number & Revision Code (e.g., PCB code, DIP-switch bank layout).',
-          'Power & Signal Rating (24VDC vs 110/230VAC, PT100 vs 4–20mA).',
-          'System Integration (Fire alarm loop addressability, 15 PPM bilge separator valve output, AVR excitation rating).',
+          'Full OEM Part Code & Revision Sticker.',
+          'Input Supply & Signal Rating (24VDC vs 110/230VAC; PT100 vs 4–20mA).',
+          'Terminal Wiring & Calibration Range (for 15 PPM monitors, pressure switches, OMD sensors).',
         ],
       },
     ],
     faqs: [
       {
-        question: 'Can Aarfa Marine source discontinued Kongsberg or Consilium modules?',
+        question: 'Can Aarfa Marine source obsolete Kongsberg or Consilium boards?',
         answer:
-          'Yes. We regularly recover and bench-test discontinued engine alarm, fire detection, OMD, and tank gauging modules from vessels at Alang.',
+          'Yes. We regularly recover and bench-test discontinued engine alarm, fire alarm, OMD, and tank gauging boards from ships at Alang.',
       },
     ],
     internalLinks: [
@@ -397,27 +420,29 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
   {
-    slug: 'marine-navigation-equipment-suppliers-india',
+    slug: 'marine-navigation-suppliers-india',
     title: 'Marine Navigation Equipment Suppliers in India',
     metaDescription:
-      'How to evaluate marine navigation equipment suppliers in India: Bhavnagar & Alang sourcing advantages, bench testing, export documentation, and port support.',
+      'Guide to evaluating marine navigation equipment suppliers in India: Bhavnagar & Alang sourcing, bench testing, export paperwork, and port attendance.',
     primaryKeyword: 'marine navigation equipment suppliers in India',
     category: 'Industry Guide',
     image: '/images/office-outside.jpeg',
     publishedAt: '2026-11-24',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '5 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'Why Bhavnagar and Alang form India’s primary hub for tested used marine electronics, and what global buyers should look for in a supplier.',
+      'Why Bhavnagar and Alang form India’s primary hub for tested marine electronics, and how fleet managers verify supplier quality.',
     sections: [
       {
-        heading: 'Why is Bhavnagar, Gujarat the hub for marine navigation suppliers in India?',
+        id: 'bhavnagar-alang-hub',
+        heading: 'Why are leading marine navigation equipment suppliers based in Bhavnagar, India?',
         answerLead:
-          'Bhavnagar sits directly beside Alang — the world’s largest ship recycling yard — giving specialized Indian marine electronics suppliers immediate physical access to complete OEM navigation, communication, and engine automation systems for testing and global export.',
+          'Bhavnagar sits next to Alang Shipbreaking Yard, giving specialized suppliers direct physical access to complete OEM bridge navigation, GMDSS, and automation systems for workshop testing and worldwide air export.',
         paragraphs: [
-          'Shipping companies across India, the Middle East, Southeast Asia, Europe, and South America contact Bhavnagar suppliers daily for urgent bridge spares. However, proximity to Alang alone is not enough: buyers should prioritize suppliers with in-house marine electronics engineers, dedicated testing benches, transparent photos/videos, and fast air export logistics.',
-          'Founded in 2018 by marine electronics engineer Mr. Afjal Sarvaiya, Aarfa Marine combines direct Alang sourcing with engineering verification, installation support at Indian ports, and 24-hour global courier dispatch.',
+          'Proximity to Alang is only part of reliability. Ship buyers should verify whether a supplier performs in-house power-up testing, provides serial-numbered test media, and maintains commercial export capability via DHL, FedEx, and air cargo.',
+          'Disclosure: Aarfa Marine operates its office and testing workshop in Bhavnagar, Gujarat, supplying tested spares globally and attending vessels at Gujarat ports.',
         ],
       },
     ],
@@ -425,7 +450,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'Does Aarfa Marine export outside India?',
         answer:
-          'Yes. We regularly export tested marine electronics to ship owners and managers in Vietnam, UAE, Greece, Austria, Venezuela, Singapore, and ports worldwide.',
+          'Yes. We ship tested marine spares worldwide to ship owners, technical managers, and port agents.',
       },
     ],
     internalLinks: [
@@ -435,33 +460,33 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
   {
-    slug: 'fast-marine-spares-delivery-to-port',
+    slug: 'fast-marine-spares-port-delivery',
     title: 'How to Get Marine Spares Delivered Fast to a Port',
     metaDescription:
-      'Practical guide to getting urgent marine electronics dispatched to vessels in port: preparing IMO details, agent coordination, customs packing, and 24hr air courier.',
+      'Step-by-step maritime logistics guide for getting urgent marine navigation spares dispatched to your vessel’s next port of call within 24 hours.',
     primaryKeyword: 'fast marine spares delivery to port',
     category: 'Maritime Logistics',
     image: '/images/why-choose-us.jpg',
     publishedAt: '2026-11-26',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '5 min read',
     author: 'Fejal Gundigara',
+    authorRole: 'Operations Manager',
     excerpt:
-      'Step-by-step logistics checklist to get urgent ship navigation spares cleared and delivered before your vessel sails.',
+      'Preparation checklist to prevent paperwork bottlenecks and clear express marine electronics spares before your ship sails.',
     sections: [
       {
-        heading: 'How can ship managers speed up urgent spare parts delivery to a vessel in port?',
+        id: 'urgent-port-dispatch',
+        heading: 'How can ship managers speed up urgent marine spares delivery to port?',
         answerLead:
-          'Share the exact model/part photo, vessel IMO number, next port of call, ETA/ETD window, and appointed port agent contact up front so your supplier can test, invoice, and ship via express air courier within 24 hours.',
+          'Send a nameplate photo, vessel IMO number, next port of call, ETD window, and appointed port agent details at initial inquiry so your supplier can verify compatibility, test, pack, and ship within 24 hours.',
         paragraphs: [
-          'Every day a vessel waits for bridge equipment costs thousands of dollars in off-hire or charter delay. Most shipping delays happen not during transit, but during incomplete technical confirmation or missing ship-agent consignee paperwork.',
-          'At Aarfa Marine, once you confirm the unit via our test video, our Bhavnagar dispatch team prepares commercial invoices, HS codes, and shock-resistant packaging for immediate handover to DHL, FedEx, or air freight to your port agent.',
+          'Most port delivery delays occur during incomplete part verification or missing consignee paperwork rather than flight transit. Preparing vessel and agent consignee details up front cuts turnaround dramatically.',
         ],
         bullets: [
-          'Step 1: Send nameplate photo and fault symptom via WhatsApp (+91 9081811248).',
-          'Step 2: Confirm bench-test video and serial number before payment.',
-          'Step 3: Provide Ship Name, IMO, Port Agent address, and ETD.',
-          'Step 4: Receive airway bill tracking within 24 hours of order confirmation.',
+          'Send clear nameplate/PCB photos and fault description via WhatsApp (+91 9081811248).',
+          'Confirm workshop bench-test photo or video before dispatch.',
+          'Provide Ship Name, IMO, Port Agent address, phone, and sailing deadline.',
         ],
       },
     ],
@@ -469,7 +494,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'Can you deliver directly to a ship agent at international ports?',
         answer:
-          'Yes. We ship directly to your appointed vessel agent or freight forwarder with complete commercial export documentation.',
+          'Yes. We ship directly to appointed ship agents and freight forwarders worldwide with commercial export invoices.',
       },
     ],
     internalLinks: [
@@ -478,35 +503,37 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
   {
-    slug: 'imo-carriage-requirements-navigation-equipment',
+    slug: 'imo-solas-navigation-requirements',
     title: 'IMO Carriage Requirements: Navigation Equipment Overview',
     metaDescription:
-      'Overview of SOLAS Chapter V IMO carriage requirements for commercial vessels: Gyro Compass, Radar, ECDIS, AIS, VDR/SVDR, BNWAS, Speed Log, and Echo Sounder.',
+      'Summary of IMO SOLAS Chapter V Regulation 19 bridge navigation equipment requirements: Radar, ECDIS, Gyro Compass, AIS, VDR/SVDR, Speed Log, and BNWAS.',
     primaryKeyword: 'IMO carriage requirements for ships',
     category: 'SOLAS Compliance',
     image: '/images/marine-bridge.jpg',
     publishedAt: '2026-11-28',
-    updatedAt: '2026-12-05',
+    updatedAt: '2026-12-11',
     readingTime: '6 min read',
     author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'Summary of mandatory SOLAS Chapter V bridge navigation equipment by vessel gross tonnage and how reconditioned spares maintain compliance.',
+      'Overview of mandatory SOLAS Chapter V navigation instruments on commercial vessels and how tested spares maintain port state readiness.',
     sections: [
       {
-        heading: 'What navigation equipment does IMO SOLAS Chapter V require on ships?',
+        id: 'solas-chapter-v',
+        heading: 'What navigation equipment do IMO carriage requirements mandate on ships?',
         answerLead:
-          'Under SOLAS Chapter V Regulation 19, commercial vessels must carry calibrated magnetic and gyro compasses, AIS, GPS/GNSS receivers, X-Band and S-Band marine radars (by tonnage), ECDIS, Echo Sounder, Speed Log, VDR/SVDR, and BNWAS.',
+          'IMO SOLAS Chapter V Regulation 19 mandates calibrated magnetic and gyro compasses, GNSS/GPS, AIS, X-Band and S-Band marine radars (by tonnage), ECDIS, Echo Sounder, Speed and Distance Measuring Device, VDR or SVDR, and BNWAS.',
         paragraphs: [
-          'Maintaining SOLAS Chapter V compliance is critical for class annual surveys and Port State Control inspections. When any mandatory bridge instrument develops a fault, quick replacement with a type-approved OEM spare restores safe navigation without waiting for drydock.',
+          'Keeping mandatory bridge navigation instruments operational avoids Port State Control deficiencies and vessel detention. When an instrument fails mid-voyage, installing a compatible, tested OEM unit keeps existing class installations intact.',
         ],
         table: {
-          headers: ['Navigation Equipment', 'Primary Compliance Role', 'Available Spares at Aarfa Marine'],
+          headers: ['Navigation Equipment', 'Compliance Function', 'Spares Available'],
           rows: [
             ['Marine Radar (X/S-Band)', 'Collision avoidance & ARPA target tracking', 'Displays, processors, magnetrons, scanners'],
-            ['ECDIS', 'Primary electronic chart navigation', 'Workstations, Hatteland displays, trackballs'],
-            ['Gyro Compass & Repeaters', 'True heading feed to radar, AIS, autopilot', 'Master units, gyrospheres, bearing repeaters'],
-            ['AIS & VDR / SVDR', 'Vessel identification & voyage data recording', 'Transponders, junction boxes, capsules'],
-            ['BNWAS, Echo Sounder, Speed Log', 'Watch alarm, depth under keel, speed through water', 'Displays, transducers, sensor PCBs'],
+            ['ECDIS', 'Electronic chart passage planning & monitoring', 'Workstations, Hatteland displays, trackballs'],
+            ['Gyro Compass & Repeaters', 'True heading feed to radar, AIS & steering', 'Master units, gyrospheres, repeaters'],
+            ['AIS & VDR / SVDR', 'Vessel identification & voyage data capture', 'Transponders, junction boxes, capsules'],
+            ['BNWAS, Echo Sounder, Speed Log', 'Watch alarm, under-keel depth, water speed', 'Displays, transducers, interface PCBs'],
           ],
         },
       },
@@ -515,7 +542,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'Can reconditioned OEM units maintain SOLAS compliance?',
         answer:
-          'Yes, provided the replacement unit matches the vessel’s type-approved installation or updated Radio/Safety Equipment certificate requirements and passes functional testing.',
+          'Yes, when the replacement hardware matches the vessel’s type-approved installation or updated safety equipment certificate requirements and passes functional testing.',
       },
     ],
     internalLinks: [
@@ -523,6 +550,9 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'VDR & SVDR Systems', href: '/products/navigation/vdr-svdr' },
       { label: 'BNWAS Equipment', href: '/products/navigation/bnwas' },
       { label: 'On-Board Commissioning Services', href: '/services' },
+    ],
+    externalSources: [
+      { label: 'IMO SOLAS Chapter V Navigation Overview', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
     ],
   },
 ]

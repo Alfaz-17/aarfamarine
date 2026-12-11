@@ -15,12 +15,21 @@ function escapeXml(value: string) {
     .replace(/'/g, '&apos;')
 }
 
-function generateSiteMap(
-  products: any[],
-  categories: any[],
-  brands: any[],
-  services: any[]
-) {
+function formatLastMod(dateValue: any): string | null {
+  if (!dateValue) return null
+  const d = new Date(dateValue)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().split('T')[0]
+}
+
+function urlNode(loc: string, changefreq: string, priority: string, lastmod?: string | null) {
+  return `<url>
+    <loc>${escapeXml(loc)}</loc>${lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : ''}
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`
+}
+
+function generateSiteMap(products: any[], categories: any[], brands: any[], services: any[]) {
   const staticUrls = [
     { path: '', changefreq: 'weekly', priority: '1.0' },
     { path: '/products', changefreq: 'daily', priority: '0.9' },
@@ -36,64 +45,26 @@ function generateSiteMap(
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${staticUrls
-    .map(
-      (u) => `<url>
-    <loc>${EXTERNAL_DATA_URL}${u.path}</loc>
-    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`
-    )
-    .join('\n  ')}
-  ${MAIN_CATEGORY_SLUGS.map(
-    (slug) => `<url>
-    <loc>${EXTERNAL_DATA_URL}/products/${slug}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>`
-  ).join('\n  ')}
+  ${staticUrls.map((u) => urlNode(`${EXTERNAL_DATA_URL}${u.path}`, u.changefreq, u.priority)).join('\n  ')}
+  ${MAIN_CATEGORY_SLUGS.map((slug) => urlNode(`${EXTERNAL_DATA_URL}/products/${slug}`, 'weekly', '0.9')).join('\n  ')}
   ${categories
     .map((c) => {
       const mainSlug = toSlug(c.mainCategory || 'navigation')
       const subSlug = c.slug || toSlug(c.name)
-      return `<url>
-    <loc>${EXTERNAL_DATA_URL}/products/${escapeXml(mainSlug)}/${escapeXml(subSlug)}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>`
+      return urlNode(`${EXTERNAL_DATA_URL}/products/${mainSlug}/${subSlug}`, 'weekly', '0.85', formatLastMod(c.updatedAt))
     })
     .join('\n  ')}
   ${brands
-    .map((b) => `<url>
-    <loc>${EXTERNAL_DATA_URL}/brands/${escapeXml(toSlug(b.name))}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.82</priority>
-  </url>`)
+    .map((b) => urlNode(`${EXTERNAL_DATA_URL}/brands/${toSlug(b.name)}`, 'weekly', '0.82', formatLastMod(b.updatedAt)))
     .join('\n  ')}
   ${services
-    .map((s) => `<url>
-    <loc>${EXTERNAL_DATA_URL}/services/${escapeXml(toSlug(s.name))}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>`)
+    .map((s) => urlNode(`${EXTERNAL_DATA_URL}/services/${toSlug(s.name)}`, 'monthly', '0.8', formatLastMod(s.updatedAt)))
     .join('\n  ')}
-  ${BLOG_POSTS.map(
-    (post) => `<url>
-    <loc>${EXTERNAL_DATA_URL}/blog/${escapeXml(post.slug)}</loc>
-    <lastmod>${post.updatedAt}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>`
-  ).join('\n  ')}
+  ${BLOG_POSTS.map((post) => urlNode(`${EXTERNAL_DATA_URL}/blog/${post.slug}`, 'monthly', '0.8', post.updatedAt)).join('\n  ')}
   ${products
-    .map(({ _id, slug }) => {
-      const urlIdentifier = slug || _id
-      return `<url>
-    <loc>${EXTERNAL_DATA_URL}/products/${escapeXml(String(urlIdentifier))}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>`
-    })
+    .map(({ _id, slug, updatedAt }) =>
+      urlNode(`${EXTERNAL_DATA_URL}/products/${slug || _id}`, 'weekly', '0.85', formatLastMod(updatedAt))
+    )
     .join('\n  ')}
 </urlset>`
 }
@@ -107,10 +78,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     await connectToDatabase()
 
     const [products, categories, brands, services] = await Promise.all([
-      Product.find({}, '_id slug').lean(),
-      Category.find({}, '_id name slug mainCategory').lean(),
-      Brand.find({}, '_id name').lean(),
-      Service.find({}, '_id name').lean(),
+      Product.find({}, '_id slug updatedAt').lean(),
+      Category.find({}, '_id name slug mainCategory updatedAt').lean(),
+      Brand.find({}, '_id name updatedAt').lean(),
+      Service.find({}, '_id name updatedAt').lean(),
     ])
 
     const sitemap = generateSiteMap(products, categories, brands, services)

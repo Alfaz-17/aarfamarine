@@ -85,10 +85,10 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', color: 'text.secondary', fontSize: '0.88rem' }}>
               <Chip label={post.category} size="small" color="primary" />
               <Typography component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                By {post.author}
+                By {post.author} ({post.authorRole})
               </Typography>
               <Typography component="span">Published: {post.publishedAt}</Typography>
-              <Typography component="span">Updated: {post.updatedAt}</Typography>
+              <Typography component="span">Last Updated: {post.updatedAt}</Typography>
               <Typography component="span">{post.readingTime}</Typography>
             </Box>
           </Box>
@@ -98,8 +98,26 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
               {post.title}
             </Typography>
 
-            {post.sections.map((section, idx) => (
-              <Box key={idx} sx={{ mb: 5 }}>
+            {/* Table of Contents */}
+            {post.sections.length > 1 && (
+              <Box sx={{ p: 2.5, mb: 4, bgcolor: '#F8FAFC', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1.2, color: 'text.secondary', mb: 1 }}>
+                  In This Guide
+                </Typography>
+                <Box component="ul" sx={{ m: 0, pl: 2.5, '& li': { mb: 0.5 } }}>
+                  {post.sections.map((sec) => (
+                    <li key={sec.id}>
+                      <Box component="a" href={`#${sec.id}`} sx={{ color: 'primary.main', textDecoration: 'none', fontWeight: 600, fontSize: '0.92rem', '&:hover': { textDecoration: 'underline' } }}>
+                        {sec.heading}
+                      </Box>
+                    </li>
+                  ))}
+                </Box>
+              </Box>
+            )}
+
+            {post.sections.map((section) => (
+              <Box id={section.id} key={section.id} sx={{ mb: 5 }}>
                 <Typography component="h2" sx={{ fontSize: { xs: '1.3rem', md: '1.55rem' }, fontWeight: 800, color: 'text.primary', mb: 1.5 }}>
                   {section.heading}
                 </Typography>
@@ -182,6 +200,32 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
                 ))}
               </Box>
             )}
+
+            {/* External Sources & Disclosure */}
+            {post.externalSources && post.externalSources.length > 0 && (
+              <Box sx={{ mt: 4, p: 2.5, bgcolor: '#F8FAFC', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, color: 'text.secondary', mb: 1 }}>
+                  Primary Standards &amp; References
+                </Typography>
+                {post.externalSources.map((src) => (
+                  <Box key={src.url}>
+                    <Box
+                      component="a"
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener"
+                      sx={{ color: 'primary.main', fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+                    >
+                      {src.label} ↗
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            )}
+
+            <Typography sx={{ mt: 3, fontSize: '0.82rem', color: 'text.secondary', fontStyle: 'italic' }}>
+              Disclosure: This guide is published by Aarfa Marine, a supplier and service provider of tested used and reconditioned marine electronics in Bhavnagar, India.
+            </Typography>
 
             {/* Internal Links + CTA */}
             <Box sx={{ mt: 5, pt: 4, borderTop: '1px solid', borderColor: 'divider' }}>

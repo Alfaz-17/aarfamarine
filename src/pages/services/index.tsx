@@ -17,7 +17,6 @@ import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { CtaBand, KeyFacts, CustomerReviews } from '@/components/home'
 import { InquiryModal } from '@/components/common/inquiry-modal'
-import { CaseStudiesSection } from '@/components/common/case-studies-section'
 import connectToDatabase from '@/lib/db'
 import { Service } from '@/lib/models'
 import { toSlug } from '@/lib/site-config'
@@ -182,8 +181,6 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
           </Grid>
         </Container>
       </Box>
-
-      <CaseStudiesSection title="Recent Vessel Service & Refit Case Studies" />
 
       <InquiryModal
         open={isModalOpen}
