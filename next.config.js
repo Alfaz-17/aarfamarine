@@ -45,6 +45,16 @@ const nextConfig = {
         destination: '/products/:id',
         permanent: true,
       },
+      {
+        source: '/products/jrc-nnn-31',
+        destination: '/products/JRC-JLR-31-GPS-COMPASS-NNN-31-SENSOR-UNIT-USED',
+        permanent: true,
+      },
+      {
+        source: '/blog/used-vs-new-marine-radar',
+        destination: '/blog/how-to-buy-used-marine-radar',
+        permanent: true,
+      },
     ];
   },
   poweredByHeader: false,

@@ -18,6 +18,7 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
   
   const [formData, setFormData] = useState({
     customerName: "",
+    company: "",
     customerPhone: "",
     customerEmail: "",
     quantity: 1,
@@ -32,6 +33,7 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
     try {
       await api.post("/orders", {
         customerName: formData.customerName,
+        company: formData.company,
         customerPhone: formData.customerPhone,
         customerEmail: formData.customerEmail,
         items: [{
@@ -138,7 +140,21 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
 
                     <div>
                       <label className="block text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-2">
-                        Phone Number *
+                        Company / Vessel Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.company}
+                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                        className="w-full px-4 py-3 border border-slate-200 focus:border-primary-light focus:outline-none text-xs"
+                        placeholder="Company or vessel name"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-2">
+                        Contact Phone / WhatsApp *
                       </label>
                       <input
                         type="tel"
@@ -152,14 +168,15 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
 
                     <div>
                       <label className="block text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-2">
-                        Email (Optional)
+                        Email Address *
                       </label>
                       <input
                         type="email"
+                        required
                         value={formData.customerEmail}
                         onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
                         className="w-full px-4 py-3 border border-slate-200 focus:border-primary-light focus:outline-none text-xs"
-                        placeholder="your@email.com"
+                        placeholder="purchasing@company.com"
                       />
                     </div>
 

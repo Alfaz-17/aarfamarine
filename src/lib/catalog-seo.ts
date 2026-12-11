@@ -1,4 +1,4 @@
-import { MAIN_CATEGORY_MAP, SITE_CONFIG, toSlug, type MainCategorySlug } from '@/lib/site-config'
+import { MAIN_CATEGORY_MAP, SITE_CONFIG, type MainCategorySlug } from '@/lib/site-config'
 
 export interface FAQItem {
   question: string
@@ -36,26 +36,27 @@ export function normalizeSpecifications(rawSpecs: any): Array<[string, string]> 
 }
 
 /**
- * Builds structured description text for a product when raw DB description is brief or missing.
+ * Builds factual description text for a product without inventing specs or claims.
  */
 export function buildProductDescription(product: any): string {
   const raw = typeof product.description === 'string' ? product.description.trim() : ''
   if (raw.length >= 120) return raw
 
   const title = product.title?.trim() || 'Marine Equipment'
-  const brand = product.brand?.name?.trim() || product.brandName?.trim() || 'OEM'
-  const category = product.category?.name?.trim() || 'Marine Electronics'
+  const brand = product.brand?.name?.trim() || product.brandName?.trim() || ''
+  const category = product.category?.name?.trim() || 'marine equipment'
   const mainCat = product.category?.mainCategory?.trim() || 'Navigation'
 
+  const brandClause = brand ? ` (${brand})` : ''
   const base =
-    `${title} is a tested used and reconditioned ${category.toLowerCase()} unit (${brand} series) supplied by Aarfa Marine from Alang Shipyard, Bhavnagar, India. ` +
-    `Designed for commercial ${mainCat.toLowerCase()} operations on merchant vessels, bulk carriers, tankers, and offshore support ships, each unit undergoes visual inspection and workshop bench testing prior to export.`
+    `${title}${brandClause} is available in used / reconditioned condition as ${category.toLowerCase()} for commercial vessel ${mainCat.toLowerCase()} operations. ` +
+    `Supplied by Aarfa Marine from Bhavnagar, Gujarat, India (sourced from Alang shipyard). Request a quote to confirm full technical details, unit photos, inspection notes, and shipping options.`
 
   return raw ? `${raw} ${base}` : base
 }
 
 /**
- * Generates product-level compatibility and buyer FAQs (used both in UI and FAQPage JSON-LD).
+ * Generates honest product-level compatibility and buyer FAQs without invented claims.
  */
 export function buildProductFaqs(product: any): FAQItem[] {
   const title = product.title?.trim() || 'this unit'
@@ -64,20 +65,20 @@ export function buildProductFaqs(product: any): FAQItem[] {
 
   return [
     {
-      question: `Is the ${title} tested before shipping?`,
-      answer: `Yes. Before packing, our marine electronics engineers in Bhavnagar inspect and bench-test the ${title} and can share power-up verification photos or test video upon request.`,
+      question: `What condition is the ${title} supplied in?`,
+      answer: `The ${title} is supplied in used / reconditioned condition, sourced from Alang shipyard via Aarfa Marine in Bhavnagar, Gujarat, India.`,
     },
     {
-      question: `Is this ${brand} ${category} unit compatible with existing vessel systems?`,
-      answer: `Compatibility depends on your vessel's software revision, transducer or interface voltage, and mounting configuration. Share your ship's existing model details or part number with our engineers for a quick compatibility check before ordering.`,
+      question: `How can I confirm compatibility of this ${brand} ${category} unit with my vessel?`,
+      answer: `Share your existing model nameplate, part code, or system setup when you request a quote so our team can confirm compatibility before dispatch.`,
     },
     {
-      question: `Do you provide a warranty on reconditioned ${title}?`,
-      answer: SITE_CONFIG.warrantyStatement,
+      question: `What testing details and warranty terms apply to ${title}?`,
+      answer: `Inspection status, test photos or videos (when available), and applicable warranty or return terms are confirmed in writing on your quotation before payment.`,
     },
     {
-      question: `How fast can you ship ${title} to our vessel or port agent?`,
-      answer: `In-stock items are dispatched within 24 hours via DHL, FedEx, or air cargo from Gujarat, India to port agents and vessel managers worldwide.`,
+      question: `How do I request a price quote and shipping timeline for ${title}?`,
+      answer: `Use the Request Quote form, WhatsApp (+91 9081811248), or email sales@aarfamarine.com with your destination port or shipping address.`,
     },
   ]
 }
@@ -93,28 +94,29 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
 
   if (slug === 'navigation') {
     return {
-      title: meta.title,
-      h1: meta.h1,
-      metaDescription: meta.description,
+      title: 'Used Marine Navigation Equipment | Aarfa Marine',
+      h1: 'Used Marine Navigation Equipment & Ship Bridge Spares',
+      metaDescription:
+        'Used and reconditioned marine navigation equipment from Alang shipyard: marine radar, ECDIS, GPS, gyro compass, AIS, autopilot, VDR. Request a quote.',
       introParagraphs: [
-        'Aarfa Marine supplies tested used and reconditioned marine navigation equipment sourced directly from the Alang Shipbreaking Yard in Bhavnagar, Gujarat, India. Ship owners, technical superintendents, and marine service companies rely on our inventory for urgent spares and legacy bridge replacements across Furuno, JRC, Raytheon Anschutz, Sperry Marine, Tokyo Keiki, Simrad, Koden, and Kelvin Hughes systems.',
-        'Our navigation catalog covers X-Band and S-Band marine radars, magnetrons, ECDIS workstations, gyro compasses and bearing repeaters, GPS receivers, AIS transponders, autopilots, VDR and SVDR capsules, echo sounders, doppler speed logs, NAVTEX, BNWAS, and Hatteland marine displays. Every component is bench-tested by our engineers before dispatch so your vessel stays SOLAS-compliant without OEM lead times.',
+        'Aarfa Marine supplies used and reconditioned marine navigation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India. Ship owners, ship managers, and marine service teams contact us for bridge spares and replacement assemblies across brands including Furuno, JRC, Raytheon Anschutz, Sperry Marine, Tokyo Keiki, Simrad, Koden, and Kelvin Hughes.',
+        'Browse our navigation subcategories below—covering marine radar, ECDIS, gyro compasses, satellite compasses, GPS navigators, AIS, autopilots, VDR and SVDR, echo sounders, speed logs, NAVTEX, BNWAS, magnetrons, and marine displays. Request a quote for stock availability, photos, and dispatch details.',
       ],
       faqs: [
         {
-          question: 'Which used marine navigation systems do you keep in stock?',
+          question: 'Which used marine navigation equipment categories do you supply?',
           answer:
-            'We stock marine radars, ECDIS units, gyro compasses, GPS navigators, AIS transponders, autopilots, VDR/SVDR modules, echo sounders, speed logs, NAVTEX receivers, and bridge spare boards from leading OEMs.',
+            'We supply marine radar, ECDIS, gyro compasses, satellite compasses, GPS receivers, AIS units, autopilots, VDR/SVDR, echo sounders, doppler speed logs, NAVTEX, BNWAS, repeaters, and bridge spare parts.',
         },
         {
-          question: 'Can you help source discontinued bridge spares from Alang?',
+          question: 'Where is Aarfa Marine located?',
           answer:
-            'Yes. Operating next to Alang Shipyard allows us to locate hard-to-find boards, display units, magnetrons, and sensors for older vessels where OEM production has stopped.',
+            'Aarfa Marine is based in Bhavnagar, Gujarat, India, and sources used and reconditioned marine electronics from the nearby Alang shipyard.',
         },
         {
-          question: 'Do you also install and commission navigation equipment?',
+          question: 'Do you also provide installation and service support?',
           answer:
-            'Yes. Our marine electronics engineers handle on-board installation, calibration, and troubleshooting across Indian ports and provide remote technical guidance worldwide.',
+            'Yes. Alongside equipment supply, Aarfa Marine provides installation and service support—contact us with your port and vessel details to confirm attendance.',
         },
       ],
     }
@@ -122,46 +124,48 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
 
   if (slug === 'communication') {
     return {
-      title: meta.title,
-      h1: meta.h1,
-      metaDescription: meta.description,
+      title: 'Marine Communication & GMDSS Equipment | Aarfa Marine',
+      h1: 'Marine Communication, GMDSS & Satellite Equipment',
+      metaDescription:
+        'Used and reconditioned marine communication equipment and navigation spare parts from Aarfa Marine, Bhavnagar. Request a quote for worldwide supply.',
       introParagraphs: [
-        'Reliable bridge communication is mandatory for Sea Area A1 through A4 GMDSS compliance. Aarfa Marine supplies tested reconditioned marine communication equipment and navigation spare parts from Bhavnagar, serving commercial vessels, tugboats, offshore supply ships, and fishing fleets worldwide.',
-        'Our inventory includes Sailor (Cobham), JRC, Furuno, Samyung, Entel, and Jotron communication hardware — covering MF/HF GMDSS consoles, Inmarsat-C and FleetBroadband satellite terminals, VHF DSC radios, antennas, ATUs, and emergency spare modules. All units undergo power-up and RF/interface checks prior to global courier dispatch.',
+        'Aarfa Marine supplies used and reconditioned marine communication equipment and navigation spare parts from Bhavnagar, Gujarat, India, sourced from Alang shipyard.',
+        'Browse available communication equipment and spare assemblies below, or send your OEM part number or model details via our Request Quote form to check current stock availability.',
       ],
       faqs: [
         {
-          question: 'Are your used GMDSS and Inmarsat units tested before sale?',
+          question: 'How can I check availability of a specific marine communication spare part?',
           answer:
-            'Yes. Every GMDSS radio, satellite antenna, ATU, and VHF transceiver is checked in our Bhavnagar workshop for power stability, display clarity, and key interface functions prior to shipping.',
+            'Send the OEM brand, model name, or part number through our Contact page, Request Quote form, or WhatsApp (+91 9081811248).',
         },
         {
-          question: 'How quickly can urgent communication spares reach a vessel?',
+          question: 'Where are your communication spares sourced from?',
           answer:
-            'Stocked items ship within 24 hours via international air courier (DHL/FedEx) to your ship agent or port office.',
+            'Our used and reconditioned equipment is sourced from Alang shipyard in Bhavnagar, Gujarat, India.',
         },
       ],
     }
   }
 
   return {
-    title: meta.title,
-    h1: meta.h1,
-    metaDescription: meta.description,
+    title: 'Marine Automation Spares Supplier | Aarfa Marine',
+    h1: 'Used Marine Automation & Engine Room Spares',
+    metaDescription:
+      'Used and reconditioned marine automation spares from Alang: engine alarm monitoring, fire alarms, OMD, tank gauging, controllers. Request a quote.',
     introParagraphs: [
-      'Minimizing engine room downtime requires dependable automation and safety monitoring hardware. Aarfa Marine supplies tested used and reconditioned marine automation equipment sourced from vessels dismantled at Alang Shipyard, helping fleets replace faulty sensors, controllers, and alarm panels quickly and cost-effectively.',
-      'Our automation inventory spans engine alarm monitoring systems, addressable fire alarm systems, oil mist detectors (OMD), 15 PPM bilge monitors, tank gauging systems, AVR and generator control modules, governor controls, boiler and burner controls, pressure/temperature controllers, flow switches, and MCB/ACB switchgear from Kongsberg, Consilium, Wartsila, and other trusted manufacturers.',
+      'Aarfa Marine supplies used and reconditioned marine automation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India. Engineering superintendents and marine technicians browse our catalog for engine room control modules, safety monitors, and automation spares.',
+      'Categories include engine alarm monitoring systems, fire alarm systems, oil mist detectors (OMD), 15 PPM monitors, tank gauging systems, AVR and generator control modules, governor controls, boiler and burner controls, pressure and temperature controllers, flow switches, and switchgear.',
     ],
     faqs: [
       {
-        question: 'What marine automation spares does Aarfa Marine supply?',
+        question: 'What marine automation categories does Aarfa Marine stock?',
         answer:
-          'We supply engine alarm monitoring modules, fire alarm panels and detectors, oil mist detectors, 15 PPM monitors, tank level gauging hardware, governor controls, and pressure or temperature transmitters.',
+          'Categories include engine alarm monitoring systems, fire alarm systems, oil mist detectors, 15 PPM monitors, tank gauging systems, AVR/generator controls, governor controls, boiler controls, and pressure/temperature sensors and controllers.',
       },
       {
-        question: 'How do I verify part number compatibility before ordering?',
+        question: 'How do I confirm exact PCB or sensor compatibility before ordering?',
         answer:
-          'Send a photo of your existing module nameplate or part code via WhatsApp or our quote form, and our technicians will verify exact model and revision match before dispatch.',
+          'Share a photo of the nameplate, part number, and terminal strip when requesting a quote so our team can confirm exact match availability.',
       },
     ],
   }
@@ -178,24 +182,24 @@ export function buildSubCategoryCopy(category: any): {
   const mainCat = category?.mainCategory || 'Navigation'
 
   return {
-    title: `Used & Reconditioned ${name} | Marine ${mainCat} Spares`,
+    title: `Used ${name} – ${mainCat} | Aarfa Marine`,
     h1: `Used & Reconditioned ${name}`,
-    metaDescription: `Buy tested used and reconditioned ${name} marine equipment and spare parts from Aarfa Marine, Alang Shipyard. Global dispatch available. Request a quote.`,
+    metaDescription: `Used and reconditioned ${name} (${mainCat.toLowerCase()}) sourced from Alang shipyard by Aarfa Marine, Bhavnagar. Request a quote for stock and pricing.`,
     introParagraphs: [
-      `Aarfa Marine supplies tested used and reconditioned ${name} equipment and genuine OEM spare parts sourced from Alang Shipbreaking Yard in Bhavnagar, Gujarat, India. Whether your vessel requires a complete replacement unit or hard-to-find PCBs, displays, sensors, or power modules, our workshop keeps ready stock for urgent global dispatch.`,
-      `Every ${name.toLowerCase()} unit is inspected and bench-tested by experienced marine electronics engineers prior to shipment and backed by a functional startup warranty. Request a quote with your vessel IMO, port of call, or OEM part number for fast pricing and availability.`,
+      `Aarfa Marine supplies used and reconditioned ${name} equipment and spare parts from Bhavnagar, Gujarat, India, sourced directly from Alang shipyard. Browse listed ${name.toLowerCase()} models below or submit your part number if you need a specific unit.`,
+      `Because stock from Alang updates regularly, pricing, physical condition, inspection details, and dispatch timelines are confirmed directly on your quotation.`,
     ],
     faqs: [
       {
-        question: `Are your ${name} spares tested before shipping?`,
-        answer: `Yes. Every reconditioned ${name.toLowerCase()} unit and spare module is inspected and tested in our Bhavnagar facility, with test verification media available on request.`,
+        question: `How can I order used ${name} equipment from Aarfa Marine?`,
+        answer: `Select a product below and click Request Quote, or send your required model and port details to sales@aarfamarine.com or WhatsApp (+91 9081811248).`,
       },
       {
-        question: `Can you ship ${name} parts to international ports within 24–48 hours?`,
-        answer: `In-stock ${name.toLowerCase()} items are packed and dispatched within 24 hours via DHL, FedEx, or air freight to ship agents worldwide.`,
+        question: `What if the specific ${name} model I need is not listed online?`,
+        answer: `Send us the brand, model number, or nameplate photo—we regularly source additional ${name.toLowerCase()} units from Alang shipyard.`,
       },
       {
-        question: `Do you supply warranty and technical support for ${name}?`,
+        question: `What condition and warranty terms apply to ${name}?`,
         answer: SITE_CONFIG.warrantyStatement,
       },
     ],
@@ -211,21 +215,21 @@ export function buildBrandCopy(brandName: string): {
 } {
   const cleanName = brandName.trim()
   return {
-    title: `Used & Reconditioned ${cleanName} Marine Equipment Supplier`,
-    h1: `Used & Reconditioned ${cleanName} Marine Electronics & Spares`,
-    metaDescription: `Shop tested used and reconditioned ${cleanName} marine radar, navigation, communication, and automation spares from Aarfa Marine, Alang Shipyard.`,
+    title: `Used ${cleanName} Marine Equipment | Aarfa Marine`,
+    h1: `Used & Reconditioned ${cleanName} Marine Equipment`,
+    metaDescription: `Used and reconditioned ${cleanName} marine navigation, communication, and automation spares at Aarfa Marine, Bhavnagar. Request a quote.`,
     introParagraphs: [
-      `Aarfa Marine is a specialized supplier of tested used and reconditioned ${cleanName} marine equipment sourced directly from ships at Alang Shipyard in Bhavnagar, India. Ship managers and marine engineers rely on us for genuine ${cleanName} bridge systems, complete assemblies, PCBs, displays, and discontinued spares.`,
-      `Before leaving our Bhavnagar workshop, every ${cleanName} unit is cleaned, inspected, and bench-tested for operational reliability and backed by our functional testing warranty. Contact our sales team with your ${cleanName} model number or part code for immediate stock confirmation and worldwide shipping.`,
+      `Aarfa Marine supplies used and reconditioned ${cleanName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard. Browse listed ${cleanName} models below for vessel repair, refit, and shipboard spare parts.`,
+      `Contact our sales team with your ${cleanName} model name or OEM part number to confirm stock availability, unit photos, inspection details, and shipping terms.`,
     ],
     faqs: [
       {
-        question: `Do you stock genuine used ${cleanName} marine spare parts?`,
-        answer: `Yes. We source original ${cleanName} equipment directly from commercial vessels at Alang Shipyard, providing an economical alternative when OEM lead times are long or models are discontinued.`,
+        question: `Do you supply used ${cleanName} marine spare parts?`,
+        answer: `Yes. Aarfa Marine lists available used and reconditioned ${cleanName} units sourced from Alang shipyard and also handles sourcing inquiries by model number.`,
       },
       {
-        question: `How can I request a quote for a specific ${cleanName} model?`,
-        answer: `Click any product below or send your ${cleanName} part number via our Contact page or WhatsApp (+91 9081811248) for rapid stock confirmation and proforma pricing.`,
+        question: `How do I request a quote for a ${cleanName} product?`,
+        answer: `Open any product below and click Request Quote, or message us via WhatsApp (+91 9081811248) or sales@aarfamarine.com.`,
       },
     ],
   }

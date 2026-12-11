@@ -31,7 +31,7 @@ export const SITE_CONFIG = {
     ebay: 'https://www.ebay.com/usr/aarfa_marine',
   },
   warrantyStatement:
-    'Every reconditioned unit is bench-tested by our marine electronics engineers in Bhavnagar prior to dispatch and backed by a functional testing & startup warranty.',
+    'Used and reconditioned marine equipment sourced from Alang shipyard in Bhavnagar, Gujarat. Inspection details, condition notes, and warranty or return terms are confirmed in writing on each quotation.',
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_ID || '',
   indexNowKey: process.env.INDEXNOW_KEY || 'a8f4c2e91b7d40f3a6e59c82d14b7e30',
 } as const

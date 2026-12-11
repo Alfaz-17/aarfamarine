@@ -62,10 +62,10 @@ const HomeHero: FC<HomeHeroProps> = ({ data }) => {
   const headline =
     rawHeadline && rawHeadline.toLowerCase().includes('supplier')
       ? rawHeadline
-      : 'Marine Navigation Equipment & Ship Spare Parts Supplier'
+      : 'Marine Navigation Equipment & Ship Spares Supplier'
   const subtitle =
     data?.heroSubtitle ||
-    'Used and reconditioned marine radar, ECDIS, GPS, AIS, and automation equipment sourced from Alang Shipyard — bench-tested and dispatched worldwide.'
+    'Used and reconditioned marine navigation, communication, and automation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India.'
   const stats = data?.heroStats || defaultExps
 
   return (

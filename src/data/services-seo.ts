@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from '@/lib/site-config'
+
 export interface ServiceSEOProfile {
   scope: string[]
   compliance: string
@@ -6,23 +8,22 @@ export interface ServiceSEOProfile {
 
 const DEFAULT_PROFILE: ServiceSEOProfile = {
   scope: [
-    'On-board fault diagnostics and root-cause inspection',
-    'Replacement with bench-tested OEM modules or assemblies',
-    'Power supply, grounding, and NMEA 0183/2000 signal verification',
-    'Operational sea-trial or dockside testing with crew handover',
+    'On-board fault inspection and system diagnostics',
+    'Replacement with compatible used or reconditioned OEM assemblies',
+    'Power supply and bridge interface signal verification',
+    'Operational handover and quotation-confirmed service terms',
   ],
   compliance:
-    'Installation and testing procedures follow IMO SOLAS Chapter V guidelines and manufacturer calibration tolerances.',
+    'Service scope, port attendance availability, and applicable terms are confirmed in writing on quotation.',
   faqs: [
     {
-      question: 'Which ports do Aarfa Marine service engineers attend?',
-      answer:
-        'Our Bhavnagar engineering team attends vessels across Gujarat and Indian ports (including Alang, Bhavnagar, Pipavav, Hazira, Kandla, Mundra, and Mumbai) and provides remote troubleshooting alongside tested spares worldwide.',
+      question: 'How do I book installation or troubleshooting support?',
+      answer: `Share your equipment model, vessel name, and current or next port via our Contact page, WhatsApp (${SITE_CONFIG.primaryPhone}), or ${SITE_CONFIG.primaryEmail} so our team can confirm attendance availability.`,
     },
     {
-      question: 'Can you supply both the spare part and installation support?',
+      question: 'Can you supply replacement spares alongside service support?',
       answer:
-        'Yes. We supply bench-tested bridge and automation spares alongside experienced marine electronics engineers.',
+        'Yes. Aarfa Marine trades in used and reconditioned marine navigation, communication, and automation equipment sourced from Alang shipyard and supports installation and troubleshooting.',
     },
   ],
 }
@@ -30,34 +31,36 @@ const DEFAULT_PROFILE: ServiceSEOProfile = {
 export const SERVICE_SEO_PROFILES: Record<string, ServiceSEOProfile> = {
   radar: {
     scope: [
-      'X-Band and S-Band scanner gearbox, rotary coupler, and magnetron replacement',
-      'Display, keyboard, and processor board diagnostics',
-      'Heading line alignment, range calibration, and ARPA/AIS target overlay setup',
-      'Performance monitor verification for PSC and annual survey readiness',
+      'Marine radar display, processor, keyboard, and topside unit diagnostics',
+      'Replacement of matching radar assemblies sourced from Alang shipyard',
+      'Heading, speed, and bridge peripheral interface checks',
+      'Post-installation operational check with vessel crew',
     ],
-    compliance: 'Tested in alignment with IMO MSC.192(79) radar performance and ARPA target tracking requirements.',
+    compliance:
+      'Equipment compatibility, port attendance schedule, and service terms are confirmed in writing on quotation.',
     faqs: [
       {
-        question: 'Do you repair both X-Band and S-Band marine radars?',
+        question: 'Which marine radar brands do you supply spares and service for?',
         answer:
-          'Yes. Our engineers service Furuno, JRC, Kelvin Hughes, Sperry Marine, and Tokyo Keiki X-Band and S-Band radar installations.',
+          'We trade in used and reconditioned marine radar assemblies and parts across brands in our catalog including Furuno, JRC, Kelvin Hughes, Sperry Marine, and Tokyo Keiki.',
       },
       ...DEFAULT_PROFILE.faqs,
     ],
   },
   ecdis: {
     scope: [
-      'ECDIS processor, Hatteland monitor, and trackball panel replacement',
-      'NMEA interfacing for GPS, Gyro, Speed Log, AIS, and Radar overlay',
-      'Backup arrangement checks and alarm management testing',
-      'Hardware readiness checks for IHO S-52 and ENC chart loading',
+      'ECDIS display, processor, and trackball hardware diagnostics',
+      'Replacement with compatible marine monitor or processor hardware',
+      'NMEA sensor interfacing checks for GPS, gyro compass, AIS, and speed log',
+      'Operational verification with shipboard bridge officers',
     ],
-    compliance: 'Configured in alignment with SOLAS Chapter V ECDIS carriage and backup rules.',
+    compliance:
+      'Hardware compatibility and service terms are confirmed in writing on quotation.',
     faqs: [
       {
-        question: 'Can you swap an ECDIS unit without losing chart licenses?',
+        question: 'Can I inquire about replacing only a faulty ECDIS monitor?',
         answer:
-          'In many cases we match the processor hardware or replace only the faulty power/display assembly so your vessel retains its existing ENC license setup.',
+          'Yes. Share the exact model and serial number of your existing ECDIS monitor or processor when requesting a quote.',
       },
       ...DEFAULT_PROFILE.faqs,
     ],

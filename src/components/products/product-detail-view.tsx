@@ -6,8 +6,9 @@ import Grid from '@mui/material/Grid'
 import Button from '@mui/material/Button'
 import Breadcrumbs from '@mui/material/Breadcrumbs'
 import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
-import { X as CloseIcon, ShieldCheck, CheckCircle2, Truck, Phone, Mail, MessageCircle } from 'lucide-react'
+import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import Chip from '@mui/material/Chip'
@@ -24,7 +25,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 
 import PageHero from '@/components/page-hero'
 import ProductCard from '@/components/product-card'
-import { InquiryModal } from '@/components/common/inquiry-modal'
+import { ProductInquiryCard } from '@/components/common/product-inquiry-card'
 import { SEO } from '@/components/seo/SEO'
 import { FAQStructuredData, ProductStructuredData } from '@/components/seo/structured-data'
 import {
@@ -32,6 +33,7 @@ import {
   buildProductFaqs,
   normalizeSpecifications,
 } from '@/lib/catalog-seo'
+import { getProductSEOOverride } from '@/data/product-seo-overrides'
 import { SITE_CONFIG, toSlug } from '@/lib/site-config'
 import { trackEvent } from '@/lib/analytics'
 
@@ -40,8 +42,17 @@ interface ProductDetailViewProps {
   relatedProducts: any[]
 }
 
+function fitSeoTitle(rawTitle: string): string {
+  const clean = rawTitle.replace(/\s*\|\s*Aarfa Marine\s*$/i, '').trim()
+  const suffix = ' | Aarfa Marine'
+  if (clean.length + suffix.length <= 60) {
+    return `${clean}${suffix}`
+  }
+  const maxPrefix = 60 - suffix.length - 1
+  return `${clean.slice(0, maxPrefix).trim()}…${suffix}`
+}
+
 export default function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
-  const [inquiryMessage, setInquiryMessage] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [lightboxImage, setLightboxImage] = useState<string | null>(null)
 
@@ -50,50 +61,54 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
   )
   const [selectedImage, setSelectedImage] = useState<string>(allImages[0] || '/images/marine-bridge.jpg')
 
+  const override = getProductSEOOverride(product)
   const brandName = product.brand?.name?.trim() || product.brandName?.trim() || ''
   const categoryName = product.category?.name?.trim() || ''
   const mainCatName = product.category?.mainCategory?.trim() || 'Navigation'
   const mainCatSlug = toSlug(mainCatName)
   const subCatSlug = product.category?.slug || toSlug(categoryName)
 
-  const descriptionText = buildProductDescription(product)
+  const introParagraphs = override ? override.introParagraphs : [buildProductDescription(product)]
   const customSpecRows = normalizeSpecifications(product.specifications)
-  const faqs = buildProductFaqs(product)
+  const faqs = override ? override.faqs : buildProductFaqs(product)
 
   const availabilityLabel =
     product.availability === 'out-of-stock'
       ? 'Available on Sourcing Request'
       : product.availability === 'on-demand'
-        ? 'On Demand (Fast Dispatch)'
-        : 'In Stock — Ready to Ship'
+        ? 'On Demand'
+        : 'In Stock'
 
-  const coreSpecRows: Array<[string, string]> = [
-    ...(brandName ? [['Brand / Manufacturer', brandName] as [string, string]] : []),
-    ...(categoryName ? [['Category', `${mainCatName} — ${categoryName}`] as [string, string]] : []),
-    ['Model / Reference', product.sku || product.title],
-    ['Condition', 'Used / Reconditioned (Original OEM)'],
-    ['Testing Status', 'Bench-Tested by Marine Engineers in Bhavnagar'],
-    ['Warranty', 'Functional Testing & Startup Warranty Included'],
-    ['Availability', availabilityLabel],
-    ['Origin', 'Alang Shipyard, Bhavnagar, Gujarat, India'],
-  ]
+  const coreSpecRows: Array<[string, string]> = override
+    ? override.specRows
+    : [
+        ...(brandName ? [['Brand', brandName] as [string, string]] : []),
+        ...(categoryName ? [['Category', `${mainCatName} — ${categoryName}`] as [string, string]] : []),
+        ['Model / Reference', product.sku || product.title],
+        ['Condition', 'Used / Reconditioned'],
+        ['Availability', availabilityLabel],
+        ['Supplier Location', 'Bhavnagar, Gujarat, India (Alang shipyard sourcing)'],
+        ['Testing & Warranty Terms', 'Confirmed on quotation'],
+      ]
 
   const allSpecRows = [...coreSpecRows, ...customSpecRows]
 
   const handleRequestQuoteClick = () => {
-    setInquiryMessage(
-      `I would like to request a quote for: ${product.title}${brandName ? ` (${brandName})` : ''}. Please share availability, condition details, and shipping timeline.`
-    )
     setIsModalOpen(true)
   }
 
-  const seoTitle = product.metaTitle || `${product.title} – Used / Reconditioned`
-  const seoDesc =
+  const seoTitle = override
+    ? override.seoTitle
+    : fitSeoTitle(product.metaTitle || `${product.title} – Used`)
+  const rawMetaDesc =
+    override?.metaDescription ||
     product.metaDescription ||
-    `Buy tested used and reconditioned ${product.title}${brandName ? ` by ${brandName}` : ''} from Aarfa Marine, Alang Shipyard. Bench-tested with worldwide dispatch. Request a quote.`
+    `Used and reconditioned ${product.title}${brandName ? ` by ${brandName}` : ''} available from Aarfa Marine, Bhavnagar (Alang shipyard). Request a quote.`
+  const seoDesc = rawMetaDesc.length <= 160 ? rawMetaDesc : `${rawMetaDesc.slice(0, 157).trim()}...`
+  const h1Text = override ? override.h1 : product.title
 
   const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Aarfa Marine, I need a quote for ${product.title}.`
+    `Hello Aarfa Marine, I would like a quote for ${product.title}.`
   )}`
 
   return (
@@ -116,7 +131,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
       <ProductStructuredData product={product} />
       <FAQStructuredData faqs={faqs} />
 
-      <PageHero title={product.title} image={selectedImage} compact />
+      <PageHero title={h1Text} image={selectedImage} compact />
 
       <Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.paper' }}>
         <Container maxWidth="lg">
@@ -157,7 +172,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                   </Box>
                 </Link>
               )}
-              <Typography sx={{ color: 'text.primary', fontWeight: 600 }}>{product.title}</Typography>
+              <Typography sx={{ color: 'text.primary', fontWeight: 600 }}>{h1Text}</Typography>
             </Breadcrumbs>
 
             <Link href={categoryName ? `/products/${mainCatSlug}/${subCatSlug}` : '/products'} passHref>
@@ -213,7 +228,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 {selectedImage ? (
                   <img
                     src={selectedImage}
-                    alt={`${product.title}${brandName ? ` by ${brandName}` : ''} - Used & Reconditioned Marine Spare Part from Alang`}
+                    alt={`${h1Text}${brandName ? ` - ${brandName}` : ''} used marine equipment`}
                     style={{ width: '100%', height: '100%', objectFit: 'contain', maxHeight: 500 }}
                   />
                 ) : (
@@ -258,7 +273,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     >
                       <img
                         src={img}
-                        alt={`${product.title} - View ${idx + 1}`}
+                        alt={`${h1Text} photo ${idx + 1}`}
                         loading="lazy"
                         style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                       />
@@ -295,18 +310,24 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 />
               </Box>
 
-              <Typography variant="h1" sx={{ fontSize: { xs: '1.85rem', md: '2.4rem' }, fontWeight: 800, mb: 2.5, color: 'text.primary' }}>
-                {product.title}
+              <Typography variant="h1" sx={{ fontSize: { xs: '1.8rem', md: '2.3rem' }, fontWeight: 800, mb: 2.5, color: 'text.primary' }}>
+                {h1Text}
               </Typography>
 
-              <Typography sx={{ color: 'text.secondary', lineHeight: 1.8, fontSize: { xs: '1rem', md: '1.05rem' }, mb: 4 }}>
-                {descriptionText}
-              </Typography>
+              {introParagraphs.map((para, idx) => (
+                <Typography
+                  key={idx}
+                  sx={{ color: 'text.secondary', lineHeight: 1.8, fontSize: { xs: '1rem', md: '1.05rem' }, mb: 2.5 }}
+                >
+                  {para}
+                </Typography>
+              ))}
 
-              {/* Warranty & Bench-Testing Assurance */}
+              {/* Sourcing & Quotation Transparency Block */}
               <Box
                 sx={{
                   p: 2.5,
+                  mt: 2,
                   mb: 4,
                   borderRadius: 1.5,
                   bgcolor: '#F8FAFC',
@@ -320,19 +341,13 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'primary.main', fontWeight: 700 }}>
                   <ShieldCheck size={20} />
                   <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                    Tested Quality &amp; Warranty Assurance
+                    Alang Sourcing &amp; Quotation Details
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                   <CheckCircle2 size={16} color="#059669" style={{ marginTop: 3, flexShrink: 0 }} />
                   <Typography sx={{ fontSize: '0.88rem', color: 'text.secondary' }}>
                     {SITE_CONFIG.warrantyStatement}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-                  <Truck size={16} color="#1E5FA6" style={{ marginTop: 3, flexShrink: 0 }} />
-                  <Typography sx={{ fontSize: '0.88rem', color: 'text.secondary' }}>
-                    24-hour dispatch from Bhavnagar (Alang) via DHL / FedEx / Air Freight to vessels and port agents worldwide.
                   </Typography>
                 </Box>
               </Box>
@@ -392,7 +407,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
           {/* Technical Specifications Table */}
           <Box sx={{ mt: 7 }}>
             <Typography variant="h2" sx={{ fontSize: '1.5rem', fontWeight: 800, mb: 3, color: 'text.primary' }}>
-              Technical Specifications &amp; Supply Details
+              Specifications &amp; Supply Details
             </Typography>
             <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'grey.200' }}>
               <Table>
@@ -413,7 +428,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
           {/* Compatibility & Buyer FAQ */}
           <Box sx={{ mt: 7 }}>
             <Typography variant="h2" sx={{ fontSize: '1.5rem', fontWeight: 800, mb: 3, color: 'text.primary' }}>
-              Compatibility &amp; Buying FAQs
+              Frequently Asked Questions
             </Typography>
             {faqs.map((faq, idx) => (
               <Accordion key={idx} disableGutters elevation={0} sx={{ border: '1px solid', borderColor: 'divider', mb: 1.5, borderRadius: '6px !important', '&:before': { display: 'none' } }}>
@@ -429,6 +444,92 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 </AccordionDetails>
               </Accordion>
             ))}
+          </Box>
+
+          {/* Inline Product Inquiry & Order Card Section */}
+          <Box
+            id="product-inquiry-card"
+            sx={{
+              mt: 7,
+              p: { xs: 2.5, md: 4 },
+              bgcolor: '#F8FAFC',
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 2,
+            }}
+          >
+            <Grid container spacing={4} alignItems="stretch">
+              <Grid item xs={12} md={5}>
+                <Box
+                  sx={{
+                    height: '100%',
+                    p: { xs: 3, md: 4 },
+                    bgcolor: '#0A192F',
+                    color: 'common.white',
+                    borderRadius: 2,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 3,
+                  }}
+                >
+                  <Box>
+                    <Typography
+                      variant="overline"
+                      sx={{ color: 'rgba(255,255,255,0.7)', letterSpacing: 1.5, fontWeight: 700, display: 'block', mb: 1 }}
+                    >
+                      Order &amp; Quotation Desk
+                    </Typography>
+                    <Typography variant="h3" sx={{ fontSize: '1.45rem', fontWeight: 800, color: 'common.white', mb: 1.5 }}>
+                      Inquire or Order {h1Text}
+                    </Typography>
+                    <Typography sx={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.95rem', lineHeight: 1.75, mb: 2.5 }}>
+                      Share your company or vessel name, email address, and direct phone or WhatsApp contact info. Our Bhavnagar team confirms stock, inspection photos, and port dispatch options.
+                    </Typography>
+                    <Typography sx={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.88rem', lineHeight: 1.65 }}>
+                      {SITE_CONFIG.warrantyStatement}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+                    <Button
+                      component="a"
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('whatsapp_click', { location: 'product_bottom_cta', product: product.title })}
+                      variant="contained"
+                      size="large"
+                      startIcon={<MessageCircle size={18} />}
+                      sx={{
+                        bgcolor: '#16A34A',
+                        '&:hover': { bgcolor: '#15803D' },
+                        fontWeight: 700,
+                      }}
+                    >
+                      WhatsApp Sales
+                    </Button>
+                    <Button
+                      component="a"
+                      href={`tel:${SITE_CONFIG.phoneRaw}`}
+                      onClick={() => trackEvent('phone_click', { location: 'product_bottom_cta', product: product.title })}
+                      variant="outlined"
+                      size="large"
+                      sx={{ color: 'common.white', borderColor: 'rgba(255,255,255,0.35)', fontWeight: 700 }}
+                    >
+                      Call Dispatch
+                    </Button>
+                  </Box>
+                </Box>
+              </Grid>
+              <Grid item xs={12} md={7}>
+                <ProductInquiryCard
+                  productId={String(product._id || '')}
+                  productTitle={product.title}
+                  brandName={brandName}
+                  availabilityLabel={availabilityLabel}
+                />
+              </Grid>
+            </Grid>
           </Box>
 
           {/* Related Products Section */}
@@ -449,14 +550,39 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
         </Container>
       </Box>
 
-      <InquiryModal
+      <Dialog
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        source={`Product Page: ${product.title}`}
-        title={`Request Quote — ${product.title}`}
-        subtitle="Include your vessel IMO number, delivery port, or part code for faster confirmation."
-        defaultMessage={inquiryMessage}
-      />
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 2, overflow: 'hidden', position: 'relative' } }}
+      >
+        <IconButton
+          onClick={() => setIsModalOpen(false)}
+          aria-label="Close inquiry form"
+          sx={{
+            position: 'absolute',
+            right: 10,
+            top: 10,
+            color: 'common.white',
+            bgcolor: 'rgba(255,255,255,0.12)',
+            zIndex: 10,
+            '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' },
+          }}
+        >
+          <CloseIcon size={18} />
+        </IconButton>
+        <DialogContent sx={{ p: 0 }}>
+          <ProductInquiryCard
+            productId={String(product._id || '')}
+            productTitle={product.title}
+            brandName={brandName}
+            availabilityLabel={availabilityLabel}
+            variant="modal"
+            onSuccess={() => setIsModalOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
 
       {/* Image Lightbox */}
       <Dialog
@@ -490,7 +616,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
         {lightboxImage && (
           <img
             src={lightboxImage}
-            alt={`${product.title} - High Resolution View`}
+            alt={`${h1Text} - Full View`}
             style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain' }}
           />
         )}

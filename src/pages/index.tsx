@@ -33,22 +33,22 @@ const HOME_FAQS = [
   {
     question: 'Where does Aarfa Marine source its used and reconditioned marine electronics?',
     answer:
-      'Aarfa Marine sources used and reconditioned navigation, communication, and automation equipment directly from vessels at the Alang Shipbreaking Yard in Bhavnagar, Gujarat, India, allowing ship owners to obtain genuine OEM spares at competitive pricing.',
+      'Aarfa Marine is based in Bhavnagar, Gujarat, India and sources used and reconditioned marine navigation, communication, and automation equipment from the nearby Alang shipyard.',
   },
   {
-    question: 'Are reconditioned marine radars, ECDIS, and gyro compasses tested before dispatch?',
+    question: 'How can I check condition and testing details before ordering?',
     answer:
-      'Yes. Every unit is inspected and bench-tested by our marine electronics engineers in Bhavnagar before packing. Test photos or power-up verification videos can be shared prior to dispatch, and equipment is covered by a functional startup and testing warranty.',
+      'Request a quote with the model or part number you need. Our team in Bhavnagar confirms physical condition, available photos, inspection details, and warranty or return terms in writing on your quotation.',
   },
   {
-    question: 'How fast can you ship marine spare parts worldwide?',
+    question: 'Which types of marine navigation and automation equipment do you supply?',
     answer:
-      'In-stock marine spares are typically packed and dispatched within 24 hours via DHL, FedEx, or air cargo to ship owners, ship managers, and port agents worldwide.',
+      'We supply marine radars, ECDIS, gyro compasses, satellite compasses, GPS navigators, AIS transponders, autopilots, VDR/SVDR, echo sounders, speed logs, GMDSS communication units, and engine-room automation spares.',
   },
   {
-    question: 'Which marine navigation and automation brands do you supply?',
+    question: 'Which marine electronics brands are available in your catalog?',
     answer:
-      'We supply tested spares and complete units across 25+ marine brands including Furuno, JRC, Sailor (Cobham), Raytheon Anschutz, Kongsberg, Sperry Marine, Koden, Tokyo Keiki, Simrad, Garmin, Samyung, and Kelvin Hughes.',
+      'Our catalog covers brands including Furuno, JRC, Sailor, Raytheon Anschutz, Kongsberg, Sperry Marine, Koden, Tokyo Keiki, Simrad, Garmin, Samyung, and Kelvin Hughes.',
   },
 ]
 
@@ -63,7 +63,7 @@ const Home: NextPageWithLayout<HomeProps> = ({ featuredProducts, brands, homePag
     <>
       <SEO
         title="Marine Navigation Equipment Supplier"
-        description="Used and reconditioned marine radar, ECDIS, GPS, AIS and automation spares from Alang. Tested, worldwide delivery. Request a quote."
+        description="Used and reconditioned marine navigation, communication and automation equipment sourced from Alang, Bhavnagar. Request a quote for worldwide supply."
         canonicalUrl="/"
       />
       <FAQStructuredData faqs={HOME_FAQS} />
@@ -84,10 +84,10 @@ const Home: NextPageWithLayout<HomeProps> = ({ featuredProducts, brands, homePag
                 Alang Shipyard Sourcing &amp; Quality Assurance
               </Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.2rem' }, fontWeight: 800, color: 'primary.main', mb: 2 }}>
-                Tested Marine Electronics Ready for Global Dispatch
+                Used &amp; Reconditioned Marine Electronics from Alang
               </Typography>
               <Typography sx={{ color: 'text.secondary', lineHeight: 1.75, mb: 2 }}>
-                {SITE_CONFIG.warrantyStatement} Whether you are replacing a legacy Furuno or JRC marine radar magnetron, sourcing a Raytheon Anschutz gyro compass repeater, or commissioning an ECDIS or GMDSS console, our Bhavnagar technical workshop verifies hardware integrity before shipping.
+                {SITE_CONFIG.warrantyStatement} Whether you are sourcing a Furuno or JRC marine radar component, a Raytheon Anschutz gyro compass repeater, an ECDIS display, or engine-room automation spares, contact our Bhavnagar sales desk to confirm current stock and condition.
               </Typography>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 3 }}>
                 <Link href="/products/navigation" passHref>

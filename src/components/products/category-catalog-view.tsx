@@ -199,9 +199,9 @@ export default function CategoryCatalogView({
             ))}
 
             <Box sx={{ mt: 4, display: 'flex', gap: 2.5, flexWrap: 'wrap' }}>
-              <Link href="/blog/testing-reconditioned-marine-electronics" passHref>
+              <Link href="/blog/how-to-buy-used-marine-radar" passHref>
                 <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
-                  How We Test Reconditioned Marine Electronics →
+                  Guide: How to Buy Used Marine Radar →
                 </Box>
               </Link>
               <Link href="/services" passHref>

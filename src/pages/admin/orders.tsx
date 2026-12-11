@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Package, Phone, Mail, Calendar, Loader2, Trash2, CheckCircle, Clock, XCircle, AlertCircle } from "lucide-react"
+import { ArrowLeft, Package, Phone, Mail, Calendar, Loader2, Trash2, CheckCircle, Clock, XCircle, AlertCircle, Building2 } from "lucide-react"
 import api from "@/lib/api"
 import { useAdminCache } from '@/hooks/use-admin-cache';
 import AdminLayout from '@/components/admin/admin-layout';
@@ -16,6 +16,7 @@ interface Order {
   customerName: string
   customerPhone: string
   customerEmail?: string
+  company?: string
   items: OrderItem[]
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
   notes?: string
@@ -128,7 +129,15 @@ export default function AdminOrdersPage() {
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-white mb-2 font-syne uppercase tracking-tight">{order.customerName}</h3>
+                    <div className="flex flex-wrap items-center gap-3 mb-2">
+                      <h3 className="text-lg font-bold text-white font-syne uppercase tracking-tight">{order.customerName}</h3>
+                      {order.company && (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-300 bg-sky-950/50 border border-sky-700/50 px-2.5 py-0.5 rounded-sm">
+                          <Building2 className="w-3.5 h-3.5" />
+                          {order.company}
+                        </span>
+                      )}
+                    </div>
                     
                     <div className="flex flex-wrap gap-6 text-xs font-mono text-slate-350 mb-4">
                       <a href={`tel:${order.customerPhone}`} className="flex items-center gap-1.5 hover:text-white text-primary-light no-underline">

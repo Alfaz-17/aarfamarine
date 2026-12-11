@@ -13,12 +13,12 @@ const TermsPage: NextPageWithLayout = () => {
     <>
       <SEO
         title="Terms of Service"
-        description="Terms of Service for purchasing tested used and reconditioned marine equipment and commissioning services from Aarfa Marine."
+        description="Terms of Service for purchasing used and reconditioned marine equipment and service support from Aarfa Marine."
         canonicalUrl="/terms"
       />
       <PageHero
         title="Terms of Service"
-        subtitle="Commercial supply, testing, warranty, and dispatch terms for Aarfa Marine."
+        subtitle="Commercial supply, inspection, quotation, and dispatch terms for Aarfa Marine."
         image="/images/marine-bridge.jpg"
         compact
       />
@@ -26,22 +26,22 @@ const TermsPage: NextPageWithLayout = () => {
         <Container maxWidth="md">
           <Box sx={{ bgcolor: 'common.white', p: { xs: 3, md: 5 }, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
             <Typography variant="h4" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
-              Equipment Condition & Testing
+              Equipment Condition &amp; Inspection
             </Typography>
             <Typography sx={{ color: 'text.secondary', mb: 3, lineHeight: 1.8 }}>
-              {SITE_CONFIG.warrantyStatement} Specific warranty coverage, condition notes, and test videos or inspection reports are confirmed in writing on each proforma invoice.
+              {SITE_CONFIG.warrantyStatement}
             </Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
-              Quotations & Availability
+              Quotations &amp; Availability
             </Typography>
             <Typography sx={{ color: 'text.secondary', mb: 3, lineHeight: 1.8 }}>
-              Stock availability of reconditioned marine electronics sourced from Alang Shipyard is subject to prior sale. Quotations specify part numbers, included accessories, Incoterms, and dispatch timelines.
+              Stock availability of used and reconditioned marine electronics sourced from Alang shipyard is subject to prior sale. Quotations specify exact item scope, condition, pricing, and shipping terms.
             </Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
-              Shipping & Support
+              Contact &amp; Support
             </Typography>
             <Typography sx={{ color: 'text.secondary', lineHeight: 1.8 }}>
-              In-stock items are typically dispatched within 24 hours via DHL, FedEx, or air freight to vessel agents worldwide. Contact {SITE_CONFIG.primaryEmail} or {SITE_CONFIG.primaryPhone} for order support.
+              Contact {SITE_CONFIG.primaryEmail} or {SITE_CONFIG.primaryPhone} for order inquiries and dispatch coordination.
             </Typography>
           </Box>
         </Container>

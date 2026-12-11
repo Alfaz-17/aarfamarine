@@ -124,20 +124,24 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
         />
         <TextField
           fullWidth
-          label="Phone Number"
+          label="Contact Phone / WhatsApp"
           name="phone"
           value={formData.phone}
           onChange={handleChange}
+          required
+          placeholder="+91 or international number"
           variant="outlined"
           size="small"
           sx={{ mb: 2 }}
         />
         <TextField
           fullWidth
-          label="Company / Vessel (Optional)"
+          label="Company / Vessel Name"
           name="company"
           value={formData.company}
           onChange={handleChange}
+          required
+          placeholder="Company or vessel name"
           variant="outlined"
           size="small"
           sx={{ mb: 2 }}
