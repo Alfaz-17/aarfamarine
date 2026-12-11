@@ -355,26 +355,26 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', color: 'text.secondary' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
             <Building2 size={15} />
-            <span>{SITE_CONFIG.address.city}, {SITE_CONFIG.address.state}</span>
+            <span>{SITE_CONFIG.address.city}, {SITE_CONFIG.address.region}</span>
           </Box>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
             <Box
               component="a"
-              href={`tel:${SITE_CONFIG.phoneRaw}`}
+              href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
               onClick={() => trackEvent('phone_click', { location: 'product_inquiry_card', product: productTitle })}
               sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'primary.main', fontWeight: 600, textDecoration: 'none' }}
             >
               <Phone size={14} />
-              <span>{SITE_CONFIG.phoneDisplay}</span>
+              <span>{SITE_CONFIG.primaryPhone}</span>
             </Box>
             <Box
               component="a"
-              href={`mailto:${SITE_CONFIG.email}`}
+              href={`mailto:${SITE_CONFIG.primaryEmail}`}
               onClick={() => trackEvent('email_click', { location: 'product_inquiry_card', product: productTitle })}
               sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'primary.main', fontWeight: 600, textDecoration: 'none' }}
             >
               <Mail size={14} />
-              <span>{SITE_CONFIG.email}</span>
+              <span>{SITE_CONFIG.primaryEmail}</span>
             </Box>
             <Box
               component="a"

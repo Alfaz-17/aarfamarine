@@ -27,10 +27,16 @@ const Navigation: FC<NavigationProps> = ({ isScrolled, items, onNavigate }) => {
     alignItems: 'center',
     justifyContent: 'center',
     width: { xs: '100%', md: 'auto' },
-    px: { xs: 2, md: 3 },
-    py: { xs: 1, md: 1 },
+    px: { xs: 1.5, md: 1.1, lg: 1.4, xl: 1.85 },
+    py: { xs: 0.9, md: 0.75 },
     mb: { xs: 0.25, md: 0 },
-    fontSize: { xs: '1rem', md: isScrolled ? '1rem' : '1.1rem' },
+    fontSize: {
+      xs: '0.94rem',
+      md: isScrolled ? '0.82rem' : '0.84rem',
+      lg: isScrolled ? '0.88rem' : '0.91rem',
+    },
+    lineHeight: 1.3,
+    whiteSpace: 'nowrap',
     textDecoration: 'none',
     transition: 'color 0.3s ease-in-out',
     '&:hover': {
@@ -57,7 +63,7 @@ const Navigation: FC<NavigationProps> = ({ isScrolled, items, onNavigate }) => {
         lineHeight: 0,
         pointerEvents: 'none',
         display: showByDefault ? 'block' : 'none',
-        '& img': { width: 36, height: 'auto' },
+        '& img': { width: 28, height: 'auto' },
       }}
     >
       <img src="/images/headline-curve.svg" alt="Headline curve" />
@@ -79,7 +85,7 @@ const Navigation: FC<NavigationProps> = ({ isScrolled, items, onNavigate }) => {
               >
                 {renderCurve(isActive)}
                 {label}
-                {children && <Box component="span" sx={{ ml: 0.5, fontSize: '0.7rem', opacity: 0.7 }}>▼</Box>}
+                {children && <Box component="span" sx={{ ml: 0.4, fontSize: '0.6rem', opacity: 0.7 }}>▼</Box>}
               </Box>
             </NextLink>
 
@@ -117,7 +123,7 @@ const Navigation: FC<NavigationProps> = ({ isScrolled, items, onNavigate }) => {
                         py: { xs: 1, md: 1.5 },
                         color: 'text.secondary',
                         textDecoration: 'none',
-                        fontSize: { xs: '0.86rem', md: '0.95rem' },
+                        fontSize: { xs: '0.84rem', md: '0.875rem' },
                         fontWeight: 600,
                         transition: 'all 0.2s',
                         '&:hover': {

@@ -510,7 +510,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     </Button>
                     <Button
                       component="a"
-                      href={`tel:${SITE_CONFIG.phoneRaw}`}
+                      href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
                       onClick={() => trackEvent('phone_click', { location: 'product_bottom_cta', product: product.title })}
                       variant="outlined"
                       size="large"

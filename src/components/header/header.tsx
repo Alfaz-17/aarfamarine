@@ -118,7 +118,7 @@ const Header: FC = () => {
       right: 0,
       zIndex: 999,
       transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-      px: { xs: 1, sm: 1.5, md: 4 },
+      px: { xs: 1, sm: 1.5, md: 2.5, lg: 4 },
       display: 'flex',
       justifyContent: 'center',
     }}>
@@ -132,19 +132,19 @@ const Header: FC = () => {
         borderRadius: isScrolled ? { xs: 2, md: 50 } : 0,
         boxShadow: isScrolled ? '0 12px 40px rgba(30, 95, 166, 0.15)' : 'none',
         transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-        py: { xs: 0.75, md: isScrolled ? 1.5 : 2 },
-        px: { xs: 1, sm: 1.5, md: 4 },
+        py: { xs: 0.75, md: isScrolled ? 1.25 : 1.75 },
+        px: { xs: 1, sm: 1.5, md: 2, lg: 3 },
       }}>
         {/* Desktop Navigation */}
         {!matchMobileView ? (
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: { md: 1, lg: 1.5 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
               <Logo isScrolled={isScrolled} />
             </Box>
-            <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center' }}>
               <Navigation isScrolled={isScrolled} items={links} />
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { md: 1.5, lg: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { md: 0.75, lg: 1.25 }, flexShrink: 0 }}>
               
               {/* Compact Search Bar with Fast Typeahead */}
               <Box 
@@ -178,12 +178,12 @@ const Header: FC = () => {
                   onFocus={() => { if (searchQuery.trim()) setShowResults(true) }}
                   onKeyDown={handleSearch}
                   sx={{ 
-                    ml: 1, 
-                    width: { md: 80, lg: 100 }, 
+                    ml: 0.75, 
+                    width: { md: 65, lg: 90 }, 
                     transition: 'width 0.3s ease', 
-                    '&:focus-within': { width: { md: 160, lg: 220 } }, 
+                    '&:focus-within': { width: { md: 130, lg: 180 } }, 
                     color: isScrolled ? 'text.primary' : 'white', 
-                    fontSize: '0.85rem',
+                    fontSize: '0.8rem',
                     '& input::placeholder': {
                       color: isScrolled ? 'text.secondary' : 'rgba(255,255,255,0.7)',
                       opacity: 1

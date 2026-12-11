@@ -51,6 +51,7 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
         setSuccess(false)
         setFormData({
           customerName: "",
+          company: "",
           customerPhone: "",
           customerEmail: "",
           quantity: 1,
