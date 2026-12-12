@@ -1,6 +1,7 @@
 import { GetServerSideProps } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product } from '@/lib/models'
+import { buildProductSeoMeta, inferProductBrand } from '@/lib/catalog-seo'
 
 const EXTERNAL_DATA_URL = 'https://aarfamarine.com'
 
@@ -26,10 +27,11 @@ function generateImageSiteMap(products: any[]) {
 
          if (rawImages.length === 0) return ''
 
-         const cleanTitle = escapeXml(product.title)
-         const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand
-         const cleanBrand = escapeXml(brandName || '')
-         const cleanCaption = escapeXml(`Reconditioned ${product.title} sourced from Alang Shipyard`)
+         const { h1 } = buildProductSeoMeta(product)
+         const cleanTitle = escapeXml(h1)
+         const brandName = inferProductBrand(product)
+         const cleanBrand = escapeXml(brandName)
+         const cleanCaption = escapeXml(`Used and reconditioned ${h1} supplied by Aarfa Marine, Bhavnagar (Alang Shipyard)`)
 
          const imageXmlEntries = rawImages
            .map((img: string) => {
@@ -37,9 +39,9 @@ function generateImageSiteMap(products: any[]) {
              return `
             <image:image>
                 <image:loc>${escapeXml(loc)}</image:loc>
-                <image:title>${cleanTitle}${cleanBrand ? ` by ${cleanBrand}` : ''} | Marine Spare Parts</image:title>
+                <image:title>${cleanTitle}${cleanBrand ? ` by ${cleanBrand}` : ''} | Aarfa Marine</image:title>
                 <image:caption>${cleanCaption}</image:caption>
-                <image:geo_location>Alang, Gujarat, India</image:geo_location>
+                <image:geo_location>Alang, Bhavnagar, Gujarat, India</image:geo_location>
             </image:image>`
            })
            .join('')
@@ -63,8 +65,11 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
     await connectToDatabase()
     
-    // Fetch products with images, slug, title, and brand
-    const products = await Product.find({}, '_id slug image images title brand category').lean()
+    // Fetch products with images, slug, title, brand, and category
+    const products = await Product.find({}, '_id slug image images title brand brandName category')
+      .populate('brand', 'name')
+      .populate('category', 'name')
+      .lean()
 
     const sitemap = generateImageSiteMap(products)
 

@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product } from '@/lib/models'
 import { getSession } from '@/lib/auth'
+import { pingIndexNow } from '@/lib/indexnow'
+import { SITE_CONFIG } from '@/lib/site-config'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   await connectToDatabase()
@@ -31,6 +33,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           { title: { $regex: search, $options: 'i' } },
           { description: { $regex: search, $options: 'i' } },
           { brandName: { $regex: search, $options: 'i' } },
+          { sku: { $regex: search, $options: 'i' } },
+          { keywords: { $regex: search, $options: 'i' } },
         ]
         
         if (catIds.length > 0) {
@@ -55,6 +59,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!session) return res.status(401).json({ error: 'Unauthorized' })
 
       const product = await Product.create(req.body)
+      if (process.env.NODE_ENV === 'production') {
+        const productUrl = `${SITE_CONFIG.siteUrl}/products/${product.slug || product._id}`
+        pingIndexNow([productUrl, `${SITE_CONFIG.siteUrl}/sitemap.xml`]).catch(() => {})
+      }
       return res.status(201).json(product)
     } catch (error) {
       return res.status(500).json({ error: 'Failed to create product' })

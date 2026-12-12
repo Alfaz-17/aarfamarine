@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  staticPageGenerationTimeout: 180,
   reactStrictMode: false,
   images: {
     domains: ['res.cloudinary.com', 'cdn.sanity.io'],

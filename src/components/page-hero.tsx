@@ -8,10 +8,18 @@ interface PageHeroProps {
   subtitle?: string
   image?: string
   compact?: boolean
+  headingComponent?: 'h1' | 'h2' | 'p' | 'div'
   children?: React.ReactNode
 }
 
-const PageHero: FC<PageHeroProps> = ({ title, subtitle, image = '/images/marine-bridge.jpg', compact = false, children }) => {
+const PageHero: FC<PageHeroProps> = ({
+  title,
+  subtitle,
+  image = '/images/marine-bridge.jpg',
+  compact = false,
+  headingComponent = 'h1',
+  children,
+}) => {
   return (
     <Box
       sx={{
@@ -37,7 +45,7 @@ const PageHero: FC<PageHeroProps> = ({ title, subtitle, image = '/images/marine-
       }}
     >
       <Container maxWidth="md" sx={{ position: 'relative', zIndex: 2 }}>
-        <Typography variant="h1" sx={{ fontSize: compact ? { xs: '1.75rem', md: '2.75rem' } : { xs: '2.35rem', md: '4rem' }, fontWeight: 800, mb: compact ? 3 : 4, letterSpacing: 0 }}>
+        <Typography component={headingComponent} variant="h1" sx={{ fontSize: compact ? { xs: '1.75rem', md: '2.75rem' } : { xs: '2.35rem', md: '4rem' }, fontWeight: 800, mb: compact ? 3 : 4, letterSpacing: 0 }}>
           <Box component="span" sx={{ position: 'relative', display: 'inline-block', pb: { xs: 2, md: 3 } }}>
             {title}
             <Box sx={{ position: 'absolute', bottom: '0px', left: '50%', transform: 'translateX(-50%) rotate(-1.5deg)', '& img': { width: '90%', minWidth: 120, opacity: 0.9 }, zIndex: -1 }}>

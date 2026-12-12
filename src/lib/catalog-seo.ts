@@ -5,6 +5,153 @@ export interface FAQItem {
   answer: string
 }
 
+const KNOWN_BRANDS: Array<{ name: string; aliases: string[] }> = [
+  { name: 'Raytheon Anschütz', aliases: ['RAYTHEON ANSCHUTZ', 'RAYTHEON ANSCHÜTZ', 'ANSCHUTZ', 'ANSCHÜTZ', 'RAYTHEON'] },
+  { name: 'Tokyo Keiki', aliases: ['TOKYO KEIKI'] },
+  { name: 'Sperry Marine', aliases: ['SPERRY MARINE', 'SPERRY'] },
+  { name: 'Kelvin Hughes', aliases: ['KELVIN HUGHES'] },
+  { name: 'Sailor', aliases: ['SAILOR COBHAM', 'SAILOR', 'SAILLOR'] },
+  { name: 'Furuno', aliases: ['FURUNO'] },
+  { name: 'JRC', aliases: ['JRC'] },
+  { name: 'Koden', aliases: ['KODEN'] },
+  { name: 'Simrad', aliases: ['SIMRAD'] },
+  { name: 'Robertson', aliases: ['ROBERTSON'] },
+  { name: 'Yokogawa', aliases: ['YOKOGAWA'] },
+  { name: 'Tokimec', aliases: ['TOKIMEC'] },
+  { name: 'Kongsberg', aliases: ['KONGSBERG'] },
+  { name: 'Samyung', aliases: ['SAMYUNG'] },
+  { name: 'NSR', aliases: ['NSR'] },
+  { name: 'Garmin', aliases: ['GARMIN'] },
+  { name: 'Intellian', aliases: ['INTELLIAN'] },
+  { name: 'McMurdo', aliases: ['MCMURDO'] },
+  { name: 'Consilium', aliases: ['CONSILIUM', 'CONSILLIUM'] },
+  { name: 'Danelec', aliases: ['DANELEC'] },
+  { name: 'Transas', aliases: ['TRANSAS'] },
+  { name: 'Jotron', aliases: ['JOTRON'] },
+  { name: 'Entel', aliases: ['ENTEL'] },
+  { name: 'Wärtsilä', aliases: ['WARTSILA', 'WÄRTSILÄ'] },
+  { name: 'Marinelite', aliases: ['MARINELITE'] },
+  { name: 'Young', aliases: ['R.M. YOUNG', 'RM YOUNG', 'YOUNG'] },
+  { name: 'Saracom', aliases: ['SARACOM'] },
+  { name: 'Skipper', aliases: ['SKIPPER'] },
+  { name: 'Hatteland', aliases: ['HATTELAND'] },
+  { name: 'Raymarine', aliases: ['RAYMARINE', 'RAY MARINE'] },
+  { name: 'FTGMDC', aliases: ['FTGMDC'] },
+]
+
+const UPPERCASE_TOKENS = new Set([
+  'JRC',
+  'NSR',
+  'GPS',
+  'AIS',
+  'ECDIS',
+  'VDR',
+  'SVDR',
+  'SSAS',
+  'GMDSS',
+  'BNWAS',
+  'NAVTEX',
+  'ATU',
+  'VHF',
+  'UHF',
+  'MF',
+  'HF',
+  'OMD',
+  'AVR',
+  'PPM',
+  'SOG',
+  'COG',
+  'ROT',
+  'LCD',
+  'CRT',
+  'TFT',
+  'IMO',
+  'SOLAS',
+  'FTGMDC',
+  'OEM',
+  'AC',
+  'DC',
+  'II',
+  'III',
+  'IV',
+])
+
+const SINGULAR_CATEGORY_LABELS: Record<string, string> = {
+  'gyro compass': 'Gyro Compass',
+  'marine ecdis': 'Marine ECDIS',
+  autopilots: 'Marine Autopilot',
+  'vdr svdr': 'VDR / SVDR',
+  'satellite compass': 'Satellite Compass',
+  'echo sounders': 'Echo Sounder',
+  'doppler speedlog': 'Doppler Speed Log',
+  gps: 'GPS Navigator',
+  ais: 'AIS System',
+  navtex: 'NAVTEX Receiver',
+  printer: 'Marine Printer',
+  'd fax': 'Weather Fax',
+  antenna: 'Marine Antenna',
+  anemometer: 'Marine Anemometer',
+  'bearing repeater': 'Bearing Repeater',
+  bnwas: 'BNWAS System',
+  'magnetic compass': 'Magnetic Compass',
+  atu: 'Antenna Tuning Unit',
+  'marine radar': 'Marine Radar',
+  'hatteland display': 'Marine Display',
+  'control equipment': 'Marine Control Equipment',
+}
+
+const CATEGORY_CHECKLIST_NOTES: Record<string, { role: string; verifyPoints: string[]; blogHref: string; blogLabel: string }> = {
+  'gyro compass': {
+    role: 'Heading reference systems used to stabilize radar, ECDIS, AIS, and autopilot equipment on commercial vessels.',
+    verifyPoints: [
+      'Confirm whether you require the master compass, sensitive element / gyrosphere, control box, or repeater unit.',
+      'Check heading signal format compatibility (stepper, synchro, or NMEA 0183) with your bridge peripherals.',
+      'Confirm power input and mounting configuration with our team before ordering.',
+    ],
+    blogHref: '/blog/gyro-compass-troubleshooting',
+    blogLabel: 'Gyro Compass Maintenance & Sourcing Guide',
+  },
+  'marine ecdis': {
+    role: 'Electronic chart display and information hardware for commercial bridge navigation and route monitoring.',
+    verifyPoints: [
+      'Verify whether the quote covers the complete workstation, display monitor only, processor chassis, or trackball unit.',
+      'Confirm serial interfacing (GPS, gyro compass, AIS, speed log) and existing bridge console cutout dimensions.',
+      'Chart permits, type approvals, and vessel compliance requirements remain the vessel operator’s responsibility.',
+    ],
+    blogHref: '/blog/buying-used-ecdis-checklist',
+    blogLabel: 'Buying Used ECDIS: Buyer Checklist',
+  },
+  'marine radar': {
+    role: 'Bridge target detection and collision avoidance equipment across X-Band and S-Band commercial installations.',
+    verifyPoints: [
+      'Verify exact OEM series code, radar band (X-Band or S-Band), and whether you need a display, processor, keyboard, or scanner.',
+      'Check heading, speed, and AIS interface board compatibility with your bridge navigation network.',
+      'Request clear front, rear connector, and nameplate photographs on your formal quotation.',
+    ],
+    blogHref: '/blog/how-to-buy-used-marine-radar',
+    blogLabel: 'How to Buy Used Marine Radar',
+  },
+  'vdr svdr': {
+    role: 'Voyage Data Recorder and Simplified VDR hardware designed to capture bridge audio, radar, and sensor data.',
+    verifyPoints: [
+      'Specify whether you need the data acquisition unit, protective capsule, bridge audio unit, or power supply module.',
+      'Confirm exact OEM part number and software/hardware series matching your vessel’s fitted VDR installation.',
+      'All inspection notes and quotation terms are confirmed in writing prior to dispatch.',
+    ],
+    blogHref: '/blog/imo-solas-navigation-requirements',
+    blogLabel: 'IMO SOLAS Navigation Equipment Overview',
+  },
+  ais: {
+    role: 'Automatic Identification System units and displays used to exchange vessel static, dynamic, and voyage data.',
+    verifyPoints: [
+      'Check whether the listing supplies a display/control unit only or includes the transponder and antenna assemblies.',
+      'Match exact model and connector pinout against your ship’s existing AIS junction box or transponder.',
+    ],
+    blogHref: '/blog/imo-solas-navigation-requirements',
+    blogLabel: 'IMO SOLAS Navigation Equipment Overview',
+  },
+}
+
 /**
  * Extracts key-value specification rows whether stored as an object or HTML table string.
  */
@@ -36,32 +183,276 @@ export function normalizeSpecifications(rawSpecs: any): Array<[string, string]> 
 }
 
 /**
+ * Infers manufacturer brand from DB fields or explicitly named brand tokens inside the product title.
+ */
+export function inferProductBrand(product: any): string {
+  const dbBrand = product?.brand?.name?.trim() || product?.brandName?.trim()
+  if (dbBrand) {
+    return formatBrandDisplay(dbBrand)
+  }
+
+  const upperTitle = String(product?.title || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+
+  for (const entry of KNOWN_BRANDS) {
+    for (const alias of entry.aliases) {
+      const normalizedAlias = alias.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      const regex = new RegExp(`(^|[^A-Z0-9])${normalizedAlias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`, 'i')
+      if (regex.test(upperTitle)) {
+        return entry.name
+      }
+    }
+  }
+
+  return ''
+}
+
+function formatBrandDisplay(raw: string): string {
+  const clean = raw.trim()
+  if (!clean) return ''
+  const upper = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+  const found = KNOWN_BRANDS.find(
+    (b) =>
+      b.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() === upper ||
+      b.aliases.includes(upper)
+  )
+  if (found) return found.name
+  return toReadableTitle(clean)
+}
+
+/**
+ * Extracts a genuine model or part code from sku, model, or product title without falling back to DB ObjectIds.
+ */
+export function extractModelCode(product: any): string {
+  const explicit = String(product?.sku || product?.model || '').trim()
+  if (explicit) return explicit
+
+  const title = String(product?.title || '').trim()
+  const matches = title.match(/\b[A-Z0-9]{1,8}(?:[-/.][A-Z0-9]{1,8})+\b|\b[A-Z]{1,5}\d{2,5}[A-Z]?\b|\b\d{3,5}\b/gi) || []
+  return matches.join(' / ').slice(0, 60)
+}
+
+/**
+ * Converts shouting ALL-CAPS product titles or descriptions into natural casing while preserving acronyms and model numbers.
+ */
+export function toReadableTitle(text: string): string {
+  const trimmed = String(text || '').replace(/\s+/g, ' ').trim()
+  if (!trimmed) return ''
+
+  const letters = trimmed.replace(/[^a-zA-Z]/g, '')
+  const isAllCaps = letters.length > 4 && letters === letters.toUpperCase()
+  if (!isAllCaps) return trimmed
+
+  return trimmed
+    .split(' ')
+    .map((word) => {
+      const cleanToken = word.replace(/[^A-Za-z0-9-]/g, '')
+      if (UPPERCASE_TOKENS.has(cleanToken.toUpperCase())) return word.toUpperCase()
+      if (/[0-9]/.test(cleanToken) && cleanToken.length <= 16) return word.toUpperCase()
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    })
+    .join(' ')
+}
+
+/**
+ * Strips raw Markdown tokens (#, **, bullets) from CMS/DB text into plain clean sentences or paragraphs.
+ */
+export function cleanProductTextBlocks(raw: string): string[] {
+  const normalized = String(raw || '').replace(/\r\n/g, '\n').trim()
+  if (!normalized) return []
+
+  const blocks = normalized
+    .split(/\n{2,}/)
+    .map((block) =>
+      block
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/^\s*[-*]\s+/gm, '• ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    )
+    .filter(Boolean)
+
+  // Drop a redundant first heading line that simply repeats the product title
+  if (blocks.length > 1 && blocks[0].length < 95 && /used\s*\/?\s*reconditioned|–\s*used$/i.test(blocks[0])) {
+    blocks.shift()
+  }
+
+  return blocks.map((b) => {
+    const letters = b.replace(/[^a-zA-Z]/g, '')
+    if (letters.length > 20 && letters === letters.toUpperCase()) {
+      const lower = b.toLowerCase()
+      return lower.charAt(0).toUpperCase() + lower.slice(1)
+    }
+    return b
+  })
+}
+
+export function getSingularCategoryLabel(categoryName: string): string {
+  const key = String(categoryName || '').trim().toLowerCase()
+  if (!key) return 'Marine Equipment'
+  return SINGULAR_CATEGORY_LABELS[key] || toReadableTitle(categoryName)
+}
+
+function fitWithinChars(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= maxLen) return clean
+  const sliced = clean.slice(0, maxLen - 1)
+  const lastSpace = sliced.lastIndexOf(' ')
+  return `${(lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced).trim()}.`
+}
+
+/**
+ * Computes SEO title (<60 chars), meta description (<160 chars), and enriched H1 using verified product facts.
+ */
+export function buildProductSeoMeta(
+  product: any,
+  override?: { seoTitle?: string; metaDescription?: string; h1?: string } | null
+): { seoTitle: string; seoDesc: string; h1: string } {
+  const readableTitle = toReadableTitle(product?.title || 'Marine Equipment')
+  const categoryName = product?.category?.name?.trim() || ''
+  const singularCat = getSingularCategoryLabel(categoryName)
+  const brandName = inferProductBrand(product)
+
+  const titleLower = readableTitle.toLowerCase()
+  const catKeywords = singularCat
+    .toLowerCase()
+    .split(/[\s/]+/)
+    .filter((w) => w.length >= 3 && w !== 'marine' && w !== 'system' && w !== 'equipment' && w !== 'unit')
+  const hasCatKeyword = !categoryName || catKeywords.some((kw) => titleLower.includes(kw))
+
+  const enrichedH1 = override?.h1
+    ? override.h1
+    : hasCatKeyword
+      ? readableTitle
+      : `${readableTitle} ${singularCat}`
+
+  let seoTitle = override?.seoTitle || ''
+  if (!seoTitle) {
+    const suffix = ' | Aarfa Marine'
+    const baseCandidate = product?.metaTitle
+      ? toReadableTitle(String(product.metaTitle).replace(/\s*\|\s*(Aarfa Marine|Used & Tested)\s*$/gi, '').trim())
+      : enrichedH1
+
+    if (`${baseCandidate} – Used${suffix}`.length <= 60) {
+      seoTitle = `${baseCandidate} – Used${suffix}`
+    } else if (`${baseCandidate}${suffix}`.length <= 60) {
+      seoTitle = `${baseCandidate}${suffix}`
+    } else if (`${readableTitle} – Used${suffix}`.length <= 60) {
+      seoTitle = `${readableTitle} – Used${suffix}`
+    } else if (`${readableTitle}${suffix}`.length <= 60) {
+      seoTitle = `${readableTitle}${suffix}`
+    } else {
+      const maxLen = 60 - suffix.length - 1
+      const truncated = readableTitle.slice(0, maxLen)
+      const sp = truncated.lastIndexOf(' ')
+      seoTitle = `${(sp > 18 ? truncated.slice(0, sp) : truncated).trim()}…${suffix}`
+    }
+  }
+
+  let seoDesc = override?.metaDescription || ''
+  if (!seoDesc) {
+    if (product?.metaDescription) {
+      const cleanedMeta = cleanProductTextBlocks(String(product.metaDescription))[0] || ''
+      seoDesc = fitWithinChars(cleanedMeta, 160)
+    } else {
+      const brandPhrase = brandName && !titleLower.includes(brandName.toLowerCase()) ? ` by ${brandName}` : ''
+      const catPhrase = hasCatKeyword ? '' : ` ${singularCat.toLowerCase()}`
+      const stockWord = product?.availability === 'out-of-stock' ? 'available on request' : 'in stock'
+      const fullCandidate = `Used ${readableTitle}${catPhrase}${brandPhrase} ${stockWord} at Aarfa Marine, Bhavnagar (Alang shipyard). Request a quote for photos & shipping.`
+      if (fullCandidate.length <= 160) {
+        seoDesc = fullCandidate
+      } else {
+        const shortCandidate = `Used ${readableTitle}${catPhrase} at Aarfa Marine, Bhavnagar (Alang). Request a quote for availability, photos & dispatch.`
+        seoDesc = fitWithinChars(shortCandidate, 160)
+      }
+    }
+  } else {
+    seoDesc = fitWithinChars(seoDesc, 160)
+  }
+
+  return { seoTitle, seoDesc, h1: enrichedH1 }
+}
+
+/**
  * Builds factual description text for a product without inventing specs or claims.
  */
 export function buildProductDescription(product: any): string {
-  const raw = typeof product.description === 'string' ? product.description.trim() : ''
-  if (raw.length >= 120) return raw
+  const cleanedBlocks = cleanProductTextBlocks(product?.description || '')
+  const joinedClean = cleanedBlocks.join(' ').trim()
+  if (joinedClean.length >= 120) return joinedClean
 
-  const title = product.title?.trim() || 'Marine Equipment'
-  const brand = product.brand?.name?.trim() || product.brandName?.trim() || ''
-  const category = product.category?.name?.trim() || 'marine equipment'
-  const mainCat = product.category?.mainCategory?.trim() || 'Navigation'
+  const title = toReadableTitle(product?.title || 'Marine Equipment')
+  const brand = inferProductBrand(product)
+  const category = getSingularCategoryLabel(product?.category?.name || '')
+  const mainCat = product?.category?.mainCategory?.trim() || 'Navigation'
+  const catProfile = CATEGORY_CHECKLIST_NOTES[String(product?.category?.name || '').trim().toLowerCase()]
 
-  const brandClause = brand ? ` (${brand})` : ''
-  const base =
-    `${title}${brandClause} is available in used / reconditioned condition as ${category.toLowerCase()} for commercial vessel ${mainCat.toLowerCase()} operations. ` +
-    `Supplied by Aarfa Marine from Bhavnagar, Gujarat, India (sourced from Alang shipyard). Request a quote to confirm full technical details, unit photos, inspection notes, and shipping options.`
+  const brandClause = brand && !title.toLowerCase().includes(brand.toLowerCase()) ? ` by ${brand}` : ''
+  const roleSentence = catProfile?.role || `Designed for commercial shipboard ${mainCat.toLowerCase()} installations and marine maintenance.`
 
-  return raw ? `${raw} ${base}` : base
+  return (
+    `The ${title}${brandClause} is available from Aarfa Marine in used / reconditioned condition within our ${category} inventory. ` +
+    `${roleSentence} Sourced from Alang shipyard in Bhavnagar, Gujarat, India, with condition notes, photos, and shipping options confirmed directly on quotation.`
+  )
+}
+
+export function buildProductOverviewContent(
+  product: any,
+  override?: { introParagraphs?: string[] } | null
+): {
+  introParagraphs: string[]
+  verificationTitle: string
+  verificationPoints: string[]
+  guideLink: { label: string; href: string }
+} {
+  const categoryKey = String(product?.category?.name || '').trim().toLowerCase()
+  const mainCat = String(product?.category?.mainCategory || 'Navigation').trim().toLowerCase()
+  const catProfile = CATEGORY_CHECKLIST_NOTES[categoryKey]
+
+  let introParagraphs: string[] = []
+  if (override?.introParagraphs && override.introParagraphs.length > 0) {
+    introParagraphs = override.introParagraphs
+  } else {
+    const cleaned = cleanProductTextBlocks(product?.description || '')
+    const totalLen = cleaned.join(' ').length
+    if (totalLen >= 120) {
+      introParagraphs = cleaned.slice(0, 4)
+    } else {
+      introParagraphs = [buildProductDescription(product)]
+    }
+  }
+
+  const defaultGuide =
+    mainCat === 'automation'
+      ? { label: 'Marine Automation Spares Buyer Checklist', href: '/blog/marine-automation-spares-checklist' }
+      : { label: 'Alang Ship Breaking Reusable Marine Electronics Guide', href: '/blog/alang-reusable-marine-electronics' }
+
+  const verificationPoints = catProfile?.verifyPoints || [
+    `Confirm the exact model code, part number, and voltage rating shown on your ship's existing ${getSingularCategoryLabel(product?.category?.name || '')} installation.`,
+    'Request current shelf photographs, connector views, and unit condition notes via our Product Inquiry Card before confirming your order.',
+    'Confirm delivery port, vessel IMO number (if delivering to vessel/agent), and quotation warranty terms prior to dispatch.',
+  ]
+
+  return {
+    introParagraphs,
+    verificationTitle: `Ordering & Compatibility Checks for ${getSingularCategoryLabel(product?.category?.name || '')}`,
+    verificationPoints,
+    guideLink: catProfile
+      ? { label: catProfile.blogLabel, href: catProfile.blogHref }
+      : defaultGuide,
+  }
 }
 
 /**
  * Generates honest product-level compatibility and buyer FAQs without invented claims.
  */
 export function buildProductFaqs(product: any): FAQItem[] {
-  const title = product.title?.trim() || 'this unit'
-  const brand = product.brand?.name?.trim() || product.brandName?.trim() || 'OEM'
-  const category = product.category?.name?.trim() || 'marine equipment'
+  const title = toReadableTitle(product?.title || 'this unit')
+  const brand = inferProductBrand(product) || 'OEM'
+  const category = getSingularCategoryLabel(product?.category?.name || 'marine equipment')
 
   return [
     {
@@ -70,15 +461,15 @@ export function buildProductFaqs(product: any): FAQItem[] {
     },
     {
       question: `How can I confirm compatibility of this ${brand} ${category} unit with my vessel?`,
-      answer: `Share your existing model nameplate, part code, or system setup when you request a quote so our team can confirm compatibility before dispatch.`,
+      answer: `Share your existing model nameplate, part code, or system setup when submitting your product inquiry so our team can confirm compatibility before dispatch.`,
     },
     {
       question: `What testing details and warranty terms apply to ${title}?`,
-      answer: `Inspection status, test photos or videos (when available), and applicable warranty or return terms are confirmed in writing on your quotation before payment.`,
+      answer: `Inspection status, unit photographs or test videos (when available), and applicable warranty or return terms are confirmed in writing on your quotation before payment.`,
     },
     {
       question: `How do I request a price quote and shipping timeline for ${title}?`,
-      answer: `Use the Request Quote form, WhatsApp (+91 9081811248), or email sales@aarfamarine.com with your destination port or shipping address.`,
+      answer: `Use the Product Inquiry & Order Card on this page, WhatsApp (${SITE_CONFIG.primaryPhone}), or email ${SITE_CONFIG.primaryEmail} with your company name, email, and destination port.`,
     },
   ]
 }
@@ -90,8 +481,6 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
   introParagraphs: string[]
   faqs: FAQItem[]
 } {
-  const meta = MAIN_CATEGORY_MAP[slug]
-
   if (slug === 'navigation') {
     return {
       title: 'Used Marine Navigation Equipment | Aarfa Marine',
@@ -135,8 +524,7 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
       faqs: [
         {
           question: 'How can I check availability of a specific marine communication spare part?',
-          answer:
-            'Send the OEM brand, model name, or part number through our Contact page, Request Quote form, or WhatsApp (+91 9081811248).',
+          answer: `Send the OEM brand, model name, or part number through our Contact page, Request Quote form, or WhatsApp (${SITE_CONFIG.primaryPhone}).`,
         },
         {
           question: 'Where are your communication spares sourced from?',
@@ -192,7 +580,7 @@ export function buildSubCategoryCopy(category: any): {
     faqs: [
       {
         question: `How can I order used ${name} equipment from Aarfa Marine?`,
-        answer: `Select a product below and click Request Quote, or send your required model and port details to sales@aarfamarine.com or WhatsApp (+91 9081811248).`,
+        answer: `Select a product below and submit the Product Inquiry & Order Card, or send your required model and port details to ${SITE_CONFIG.primaryEmail} or WhatsApp (${SITE_CONFIG.primaryPhone}).`,
       },
       {
         question: `What if the specific ${name} model I need is not listed online?`,
@@ -229,7 +617,7 @@ export function buildBrandCopy(brandName: string): {
       },
       {
         question: `How do I request a quote for a ${cleanName} product?`,
-        answer: `Open any product below and click Request Quote, or message us via WhatsApp (+91 9081811248) or sales@aarfamarine.com.`,
+        answer: `Open any product below and submit the Product Inquiry & Order Card, or message us via WhatsApp (${SITE_CONFIG.primaryPhone}) or ${SITE_CONFIG.primaryEmail}.`,
       },
     ],
   }

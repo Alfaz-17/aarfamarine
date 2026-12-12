@@ -5,12 +5,13 @@ import { MainLayout } from '@/components/layout'
 import ProductDetailView from '@/components/products/product-detail-view'
 import CategoryCatalogView from '@/components/products/category-catalog-view'
 import connectToDatabase from '@/lib/db'
-import { Product, Category, Brand } from '@/lib/models'
-import { buildMainCategoryCopy } from '@/lib/catalog-seo'
+import { Product, Category, Brand, Service } from '@/lib/models'
+import { buildMainCategoryCopy, inferProductBrand } from '@/lib/catalog-seo'
 import {
   isMainCategorySlug,
   MAIN_CATEGORY_MAP,
   MAIN_CATEGORY_SLUGS,
+  toSlug,
   type MainCategorySlug,
 } from '@/lib/site-config'
 
@@ -18,6 +19,8 @@ interface DynamicProductOrCategoryProps {
   mode: 'product' | 'mainCategory'
   product?: any
   relatedProducts?: any[]
+  matchedBrandSlug?: string | null
+  matchedServiceSlug?: string | null
   mainSlug?: MainCategorySlug
   products?: any[]
   subCategories?: any[]
@@ -53,7 +56,14 @@ const DynamicProductOrCategoryPage: NextPageWithLayout<DynamicProductOrCategoryP
     )
   }
 
-  return <ProductDetailView product={props.product} relatedProducts={props.relatedProducts || []} />
+  return (
+    <ProductDetailView
+      product={props.product}
+      relatedProducts={props.relatedProducts || []}
+      matchedBrandSlug={props.matchedBrandSlug || null}
+      matchedServiceSlug={props.matchedServiceSlug || null}
+    />
+  )
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -132,11 +142,58 @@ export const getStaticProps: GetStaticProps = async (context) => {
         .lean()
     }
 
+    const inferredBrand = inferProductBrand(product)
+    const [allBrands, allServices] = await Promise.all([
+      Brand.find({}).select('name').lean(),
+      Service.find({}).select('name').lean(),
+    ])
+
+    const normalizedInferred = toSlug(inferredBrand)
+    const matchedBrand = allBrands.find((b: any) => {
+      const bSlug = toSlug(b.name)
+      return bSlug === normalizedInferred || (bSlug === 'consillium' && normalizedInferred === 'consilium')
+    })
+    const matchedBrandSlug = matchedBrand ? toSlug(matchedBrand.name) : null
+
+    const catTokens = toSlug(product.category?.name || '').split('-').filter((t) => t.length >= 3)
+    const matchedService = allServices.find((s: any) => {
+      const sSlug = toSlug(s.name)
+      return (
+        sSlug === toSlug(product.category?.name || '') ||
+        catTokens.some((token) => sSlug.includes(token)) ||
+        (sSlug === 'radar' && catTokens.includes('radar')) ||
+        (sSlug === 'ecdis' && catTokens.includes('ecdis'))
+      )
+    })
+    const matchedServiceSlug = matchedService ? toSlug(matchedService.name) : null
+
+    // Backfill up to 4 related items via inferred brand or sibling main category if subcategory has < 4 items
+    if (relatedProducts.length < 4) {
+      const existingIds = [product._id, ...relatedProducts.map((rp: any) => rp._id)]
+      const fallbackFilter: any = { _id: { $nin: existingIds } }
+      if (inferredBrand) {
+        const escapedBrand = inferredBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        fallbackFilter.$or = [
+          ...(matchedBrand ? [{ brand: matchedBrand._id }] : []),
+          { brandName: { $regex: escapedBrand, $options: 'i' } },
+          { title: { $regex: escapedBrand, $options: 'i' } },
+        ]
+      }
+      const extras = await Product.find(fallbackFilter)
+        .populate('category', 'name slug mainCategory')
+        .populate('brand', 'name')
+        .limit(4 - relatedProducts.length)
+        .lean()
+      relatedProducts = [...relatedProducts, ...extras]
+    }
+
     return {
       props: {
         mode: 'product',
         product: JSON.parse(JSON.stringify(product)),
         relatedProducts: JSON.parse(JSON.stringify(relatedProducts)),
+        matchedBrandSlug,
+        matchedServiceSlug,
       },
       revalidate: 86400,
     }

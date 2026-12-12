@@ -1,5 +1,5 @@
 import React from 'react'
-import { SITE_CONFIG, toSlug } from '@/lib/site-config'
+import { SITE_CONFIG } from '@/lib/site-config'
 
 export function GlobalStructuredData() {
   const logoUrl = `${SITE_CONFIG.siteUrl}${SITE_CONFIG.logoPath}`
@@ -213,96 +213,5 @@ export function ArticleStructuredData({
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
     />
-  )
-}
-
-export function ProductStructuredData({ product }: { product: any }) {
-  if (!product) return null
-
-  const baseUrl = SITE_CONFIG.siteUrl
-  const productUrl = `${baseUrl}/products/${product.slug || product._id}`
-  const mainImage = product.image || (product.images && product.images[0]) || '/images/marine-bridge.jpg'
-  const mainImageUrl = mainImage.startsWith('http') ? mainImage : `${baseUrl}${mainImage}`
-
-  const allImages = [
-    mainImageUrl,
-    ...(product.images || []).map((img: string) => (img.startsWith('http') ? img : `${baseUrl}${img}`)),
-  ].filter((v, i, a) => a.indexOf(v) === i)
-
-  const brandName = product.brand?.name || product.brandName || 'Marine Equipment'
-  const categoryName = product.category?.name || product.categoryName || 'Marine Spare Parts'
-  const mainCatSlug = toSlug(product.category?.mainCategory || 'navigation')
-  const subCatSlug = product.category?.slug || toSlug(categoryName)
-
-  const offer: Record<string, any> = {
-    '@type': 'Offer',
-    url: productUrl,
-    availability:
-      product.availability === 'out-of-stock'
-        ? 'https://schema.org/OutOfStock'
-        : 'https://schema.org/InStock',
-    itemCondition: 'https://schema.org/RefurbishedCondition',
-    seller: {
-      '@type': 'Organization',
-      name: SITE_CONFIG.name,
-      url: baseUrl,
-    },
-  }
-
-  // Only include price when a genuine price exists (never output fake 0)
-  if (typeof product.price === 'number' && product.price > 0) {
-    offer.price = String(product.price)
-    offer.priceCurrency = 'USD'
-  }
-
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.title,
-    image: allImages,
-    description:
-      product.metaDescription ||
-      product.description ||
-      `Tested used and reconditioned ${product.title} marine spare part sourced from Alang Shipyard, Bhavnagar, Gujarat, India.`,
-    sku: product.sku || product._id?.toString(),
-    mpn: product.model || product.sku || product._id?.toString(),
-    brand: {
-      '@type': 'Brand',
-      name: brandName,
-    },
-    category: categoryName,
-    itemCondition: 'https://schema.org/RefurbishedCondition',
-    offers: offer,
-  }
-
-  const breadcrumbItems = [
-    { name: 'Home', url: '/' },
-    { name: 'Products', url: '/products' },
-    {
-      name: product.category?.mainCategory || 'Navigation',
-      url: `/products/${mainCatSlug}`,
-    },
-  ]
-
-  if (product.category?.name) {
-    breadcrumbItems.push({
-      name: product.category.name,
-      url: `/products/${mainCatSlug}/${subCatSlug}`,
-    })
-  }
-
-  breadcrumbItems.push({
-    name: product.title,
-    url: `/products/${product.slug || product._id}`,
-  })
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
-      <BreadcrumbStructuredData items={breadcrumbItems} />
-    </>
   )
 }

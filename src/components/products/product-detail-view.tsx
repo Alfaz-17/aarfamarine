@@ -27,10 +27,15 @@ import PageHero from '@/components/page-hero'
 import ProductCard from '@/components/product-card'
 import { ProductInquiryCard } from '@/components/common/product-inquiry-card'
 import { SEO } from '@/components/seo/SEO'
-import { FAQStructuredData, ProductStructuredData } from '@/components/seo/structured-data'
+import { FAQStructuredData } from '@/components/seo/structured-data'
+import { ProductStructuredData } from '@/components/seo/product-structured-data'
 import {
-  buildProductDescription,
   buildProductFaqs,
+  buildProductOverviewContent,
+  buildProductSeoMeta,
+  extractModelCode,
+  getSingularCategoryLabel,
+  inferProductBrand,
   normalizeSpecifications,
 } from '@/lib/catalog-seo'
 import { getProductSEOOverride } from '@/data/product-seo-overrides'
@@ -40,19 +45,16 @@ import { trackEvent } from '@/lib/analytics'
 interface ProductDetailViewProps {
   product: any
   relatedProducts: any[]
+  matchedBrandSlug?: string | null
+  matchedServiceSlug?: string | null
 }
 
-function fitSeoTitle(rawTitle: string): string {
-  const clean = rawTitle.replace(/\s*\|\s*Aarfa Marine\s*$/i, '').trim()
-  const suffix = ' | Aarfa Marine'
-  if (clean.length + suffix.length <= 60) {
-    return `${clean}${suffix}`
-  }
-  const maxPrefix = 60 - suffix.length - 1
-  return `${clean.slice(0, maxPrefix).trim()}…${suffix}`
-}
-
-export default function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
+export default function ProductDetailView({
+  product,
+  relatedProducts,
+  matchedBrandSlug = null,
+  matchedServiceSlug = null,
+}: ProductDetailViewProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [lightboxImage, setLightboxImage] = useState<string | null>(null)
 
@@ -62,13 +64,17 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
   const [selectedImage, setSelectedImage] = useState<string>(allImages[0] || '/images/marine-bridge.jpg')
 
   const override = getProductSEOOverride(product)
-  const brandName = product.brand?.name?.trim() || product.brandName?.trim() || ''
+  const brandName = inferProductBrand(product)
+  const modelCode = extractModelCode(product)
   const categoryName = product.category?.name?.trim() || ''
+  const singularCategory = getSingularCategoryLabel(categoryName)
   const mainCatName = product.category?.mainCategory?.trim() || 'Navigation'
   const mainCatSlug = toSlug(mainCatName)
   const subCatSlug = product.category?.slug || toSlug(categoryName)
 
-  const introParagraphs = override ? override.introParagraphs : [buildProductDescription(product)]
+  const { seoTitle, seoDesc, h1: h1Text } = buildProductSeoMeta(product, override)
+  const overviewContent = buildProductOverviewContent(product, override)
+  const introParagraphs = overviewContent.introParagraphs
   const customSpecRows = normalizeSpecifications(product.specifications)
   const faqs = override ? override.faqs : buildProductFaqs(product)
 
@@ -82,13 +88,13 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
   const coreSpecRows: Array<[string, string]> = override
     ? override.specRows
     : [
-        ...(brandName ? [['Brand', brandName] as [string, string]] : []),
-        ...(categoryName ? [['Category', `${mainCatName} — ${categoryName}`] as [string, string]] : []),
-        ['Model / Reference', product.sku || product.title],
+        ...(brandName ? [['Brand / Manufacturer', brandName] as [string, string]] : []),
+        ...(categoryName ? [['Equipment Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
+        ['Model / Reference Code', modelCode || h1Text],
         ['Condition', 'Used / Reconditioned'],
-        ['Availability', availabilityLabel],
-        ['Supplier Location', 'Bhavnagar, Gujarat, India (Alang shipyard sourcing)'],
-        ['Testing & Warranty Terms', 'Confirmed on quotation'],
+        ['Stock Status', availabilityLabel],
+        ['Supplier & Origin', 'Aarfa Marine, Bhavnagar, Gujarat, India (Alang shipyard sourcing)'],
+        ['Testing & Warranty Terms', 'Confirmed in writing on quotation'],
       ]
 
   const allSpecRows = [...coreSpecRows, ...customSpecRows]
@@ -96,16 +102,6 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
   const handleRequestQuoteClick = () => {
     setIsModalOpen(true)
   }
-
-  const seoTitle = override
-    ? override.seoTitle
-    : fitSeoTitle(product.metaTitle || `${product.title} – Used`)
-  const rawMetaDesc =
-    override?.metaDescription ||
-    product.metaDescription ||
-    `Used and reconditioned ${product.title}${brandName ? ` by ${brandName}` : ''} available from Aarfa Marine, Bhavnagar (Alang shipyard). Request a quote.`
-  const seoDesc = rawMetaDesc.length <= 160 ? rawMetaDesc : `${rawMetaDesc.slice(0, 157).trim()}...`
-  const h1Text = override ? override.h1 : product.title
 
   const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     `Hello Aarfa Marine, I would like a quote for ${product.title}.`
@@ -120,9 +116,11 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
         ogImage={selectedImage || product.image}
         ogType="product"
         keywords={[
+          h1Text,
           product.title,
+          modelCode,
           brandName,
-          categoryName,
+          singularCategory,
           'used marine navigation equipment',
           'reconditioned marine electronics',
           'Alang ship spares',
@@ -131,7 +129,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
       <ProductStructuredData product={product} />
       <FAQStructuredData faqs={faqs} />
 
-      <PageHero title={h1Text} image={selectedImage} compact />
+      <PageHero title={h1Text} image={selectedImage} compact headingComponent="div" />
 
       <Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.paper' }}>
         <Container maxWidth="lg">
@@ -273,7 +271,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     >
                       <img
                         src={img}
-                        alt={`${h1Text} photo ${idx + 1}`}
+                        alt={`${h1Text}${brandName ? ` by ${brandName}` : ''} inspection view ${idx + 1}`}
                         loading="lazy"
                         style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                       />
@@ -286,19 +284,28 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
             {/* Right: Details & CTAs */}
             <Grid item xs={12} md={6}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 1.5 }}>
-                {brandName && (
-                  <Link href={`/brands/${toSlug(brandName)}`} passHref>
+                {brandName &&
+                  (matchedBrandSlug ? (
+                    <Link href={`/brands/${matchedBrandSlug}`} passHref>
+                      <Chip
+                        component="a"
+                        clickable
+                        label={brandName}
+                        size="small"
+                        color="primary"
+                        variant="outlined"
+                        sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1 }}
+                      />
+                    </Link>
+                  ) : (
                     <Chip
-                      component="a"
-                      clickable
                       label={brandName}
                       size="small"
                       color="primary"
                       variant="outlined"
                       sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1 }}
                     />
-                  </Link>
-                )}
+                  ))}
                 <Chip
                   label={availabilityLabel}
                   size="small"
@@ -403,6 +410,46 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               </Box>
             </Grid>
           </Grid>
+
+          {/* Ordering & Compatibility Guidance + Internal Cluster Links */}
+          <Box sx={{ mt: 7, p: { xs: 2.5, md: 3.5 }, bgcolor: '#F8FAFC', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Typography variant="h2" sx={{ fontSize: '1.35rem', fontWeight: 800, mb: 1.5, color: 'text.primary' }}>
+              {overviewContent.verificationTitle}
+            </Typography>
+            <Box component="ul" sx={{ pl: 2.5, m: 0, mb: 2.5, color: 'text.secondary', '& li': { mb: 1, lineHeight: 1.65, fontSize: '0.95rem' } }}>
+              {overviewContent.verificationPoints.map((pt, i) => (
+                <li key={i}>{pt}</li>
+              ))}
+            </Box>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+              {categoryName && (
+                <Link href={`/products/${mainCatSlug}/${subCatSlug}`} passHref>
+                  <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                    More {categoryName}
+                  </Button>
+                </Link>
+              )}
+              {matchedBrandSlug && brandName && (
+                <Link href={`/brands/${matchedBrandSlug}`} passHref>
+                  <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                    All {brandName} Spares
+                  </Button>
+                </Link>
+              )}
+              {matchedServiceSlug && (
+                <Link href={`/services/${matchedServiceSlug}`} passHref>
+                  <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                    Installation &amp; Service
+                  </Button>
+                </Link>
+              )}
+              <Link href={overviewContent.guideLink.href} passHref>
+                <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                  {overviewContent.guideLink.label}
+                </Button>
+              </Link>
+            </Box>
+          </Box>
 
           {/* Technical Specifications Table */}
           <Box sx={{ mt: 7 }}>

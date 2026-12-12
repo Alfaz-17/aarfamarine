@@ -3,6 +3,8 @@ import mongoose from 'mongoose'
 import connectToDatabase from '@/lib/db'
 import { Product } from '@/lib/models'
 import { getSession } from '@/lib/auth'
+import { pingIndexNow } from '@/lib/indexnow'
+import { SITE_CONFIG } from '@/lib/site-config'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   await connectToDatabase()
@@ -31,6 +33,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       const product = await Product.findByIdAndUpdate(id, req.body, { new: true })
       if (!product) return res.status(404).json({ error: 'Product not found' })
+      if (process.env.NODE_ENV === 'production') {
+        const productUrl = `${SITE_CONFIG.siteUrl}/products/${product.slug || product._id}`
+        pingIndexNow([productUrl]).catch(() => {})
+      }
       return res.status(200).json(product)
     } catch (error) {
       return res.status(500).json({ error: 'Failed to update product' })
