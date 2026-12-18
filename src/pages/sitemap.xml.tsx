@@ -62,8 +62,9 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
     .join('\n  ')}
   ${BLOG_POSTS.map((post) => urlNode(`${EXTERNAL_DATA_URL}/blog/${post.slug}`, 'monthly', '0.8', post.updatedAt)).join('\n  ')}
   ${products
+    .filter((p) => !p.canonicalSlug || p.canonicalSlug === p.slug)
     .map(({ _id, slug, updatedAt }) =>
-      urlNode(`${EXTERNAL_DATA_URL}/products/${slug || _id}`, 'weekly', '0.85', formatLastMod(updatedAt))
+      urlNode(`${EXTERNAL_DATA_URL}/products/${encodeURI(slug || _id)}`, 'weekly', '0.85', formatLastMod(updatedAt))
     )
     .join('\n  ')}
 </urlset>`
@@ -78,7 +79,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     await connectToDatabase()
 
     const [products, categories, brands, services] = await Promise.all([
-      Product.find({}, '_id slug updatedAt').lean(),
+      Product.find({}, '_id slug canonicalSlug updatedAt').lean(),
       Category.find({}, '_id name slug mainCategory updatedAt').lean(),
       Brand.find({}, '_id name updatedAt').lean(),
       Service.find({}, '_id name updatedAt').lean(),

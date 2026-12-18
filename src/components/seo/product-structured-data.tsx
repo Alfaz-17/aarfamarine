@@ -14,7 +14,8 @@ export function ProductStructuredData({ product }: { product: any }) {
   if (!product) return null
 
   const baseUrl = SITE_CONFIG.siteUrl
-  const productUrl = `${baseUrl}/products/${product.slug || product._id}`
+  const canonicalId = encodeURI(product.canonicalSlug || product.slug || product._id)
+  const productUrl = `${baseUrl}/products/${canonicalId}`
   const mainImage = product.image || (product.images && product.images[0]) || '/images/marine-bridge.jpg'
   const mainImageUrl = mainImage.startsWith('http') ? mainImage : `${baseUrl}${mainImage}`
 
@@ -95,7 +96,7 @@ export function ProductStructuredData({ product }: { product: any }) {
 
   breadcrumbItems.push({
     name: h1,
-    url: `/products/${product.slug || product._id}`,
+    url: `/products/${canonicalId}`,
   })
 
   return (

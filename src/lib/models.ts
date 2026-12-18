@@ -33,6 +33,8 @@ const ProductSchema = new Schema({
   specifications: { type: Schema.Types.Mixed },
   keywords: [{ type: String }],
   sku: { type: String },
+  canonicalSlug: { type: String },
+  includedItems: { type: String },
   price: { type: Number, default: 0 },
   availability: { type: String, enum: ['in-stock', 'out-of-stock', 'on-demand'], default: 'in-stock' },
   image: { type: String },

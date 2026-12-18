@@ -11,79 +11,73 @@ export interface ProductSEOOverride {
 
 export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
   'JRC-JLR-31-GPS-COMPASS-NNN-31-SENSOR-UNIT-USED': {
-    seoTitle: 'JRC JLR-31 GPS Compass (NNN-31) | Aarfa Marine',
+    seoTitle: 'Used JRC JLR-31 GPS Compass Full Set (NNN-31) | Aarfa Marine',
     metaDescription:
-      'Used JRC JLR-31 GPS Satellite Compass set with NNN-31 sensor unit & NWZ-4701 display at Aarfa Marine, Bhavnagar. Outputs heading, SOG, COG. Request quote.',
-    h1: 'JRC JLR-31 GPS Compass with NNN-31 Sensor Unit',
+      'Used JRC JLR-31 GPS compass full set with NNN-31 sensor unit. Heading, position and ship-motion data. Worldwide supply. Get a quote.',
+    h1: 'Used JRC JLR-31 GPS Compass Full Set (NNN-31)',
     introParagraphs: [
-      'The JRC JLR-31 is a marine GPS satellite compass full set supplied with the JRC NNN-31 sensor unit and NWZ-4701 display. Designed as a 3D dynamic sensor system for commercial vessels, it provides heading, position, speed over ground (SOG), course over ground (COG), rate of turn (ROT), roll, pitch, and heave data.',
-      'This used JRC JLR-31 and NNN-31 system is available from Aarfa Marine in Bhavnagar, Gujarat, India (sourced from Alang shipyard) for ship repair, vessel refit, navigation system replacement, and shipboard spares. It supports navigation data output to compatible Radar, ECDIS, AIS, Autopilot, and GPS Plotter systems.',
+      'The JRC JLR-31 GPS compass, also known as a 3D dynamic sensor, provides heading, position, SOG, COG, rate of turn, roll, pitch and heave to equipment such as radar, ECDIS, AIS and autopilot. This used full set includes the NNN-31 sensor unit and NWZ-4701 display.',
+      'Supplied by Aarfa Marine from Bhavnagar / Alang, Gujarat, India for ship repair, navigation system replacement, and shipboard spare needs, subject to system compatibility confirmation on quotation.',
     ],
     specRows: [
       ['Brand', 'JRC'],
-      ['Model', 'JRC JLR-31'],
-      ['Sensor Unit', 'NNN-31 GPS Compass Sensor Unit'],
-      ['Display Unit', 'NWZ-4701 Display'],
-      ['System Type', 'GPS Compass / 3D Dynamic Sensor System'],
+      ['Model', 'JLR-31 (NNN-31 Sensor Unit / NWZ-4701 Display)'],
+      ['Condition', 'Used / Reconditioned'],
+      ['Included items', 'Full set with NNN-31 sensor unit and NWZ-4701 display (confirm cables on quotation)'],
+      ['Supply', 'Worldwide'],
       ['Navigation Outputs', 'Heading, Position, SOG, COG, ROT, Roll, Pitch, Heave'],
-      ['Compatible Shipboard Systems', 'Radar, ECDIS, AIS, Autopilot, GPS Plotter'],
-      ['Condition', 'Used'],
-      ['Availability', 'In Stock'],
-      ['Supplier Location', 'Bhavnagar, Gujarat, India (Alang shipyard sourcing)'],
-      ['Testing & Warranty Terms', 'Confirmed on quotation'],
+      ['Compatibility', 'Radar, ECDIS, AIS, Autopilot, GPS Plotter (subject to system interface confirmation)'],
     ],
     faqs: [
       {
-        question: 'What is included in this JRC JLR-31 / NNN-31 listing?',
+        question: 'How can I confirm compatibility of this JRC JLR-31 / NNN-31 GPS compass with my bridge?',
         answer:
-          'This listing is for the used JRC JLR-31 GPS compass full set including the NNN-31 sensor unit and NWZ-4701 display. Request a quote to confirm exact cabling and included accessories.',
+          'It provides heading, position, SOG, COG, rate of turn, roll, pitch, and heave to compatible Radar, ECDIS, AIS, and Autopilot systems. Share your existing unit nameplate and interface setup when requesting a quote so our team can confirm compatibility.',
       },
       {
-        question: 'What navigation data does the JRC JLR-31 with NNN-31 provide?',
+        question: 'What is included with this JRC JLR-31 / NNN-31 listing?',
         answer:
-          'The JRC JLR-31 system provides heading, position, speed over ground (SOG), course over ground (COG), rate of turn (ROT), roll, pitch, and heave information.',
+          'This used full set listing includes the NNN-31 sensor unit and NWZ-4701 display. Exact cabling, brackets, and accessories are confirmed in writing on your quotation prior to dispatch.',
       },
       {
-        question: 'Which bridge equipment can connect to the JRC JLR-31?',
+        question: 'Do you ship the JRC JLR-31 GPS compass worldwide?',
         answer:
-          'It can supply navigation data to compatible marine equipment including Radar, ECDIS, AIS, Autopilot, and GPS Plotter systems.',
-      },
-      {
-        question: 'How can I verify unit condition and request a quote for the JRC NNN-31?',
-        answer:
-          'Use the Request Quote button, WhatsApp, or email sales@aarfamarine.com to confirm current stock status, inspection details, shipping terms, and pricing.',
+          'Yes. Aarfa Marine dispatches worldwide from Bhavnagar / Alang, India. Request a quote or message us on WhatsApp (+91 9081811248) with your destination port for stock, photos, and freight timing.',
       },
     ],
   },
   'FTGMDC-FT-8800-CLASS-A-AIS-DISPLAY-CONTROL-UNIT-USED': {
-    seoTitle: 'FTGMDC FT-8800 Class-A AIS Display | Aarfa Marine',
+    seoTitle: 'Used FT-8800 Class A AIS Display Control Unit | Aarfa Marine',
     metaDescription:
-      'Used FTGMDC FT-8800 Class-A AIS display control unit (display only, 6-inch screen) from Aarfa Marine, Bhavnagar. Request a quote for availability and pricing.',
-    h1: 'FTGMDC FT-8800 Class-A AIS Display Control Unit',
+      'Used FT-8800 Class A AIS display control unit (display only) for replacement and spares. Shipped worldwide from Alang. Get a quote.',
+    h1: 'Used FTGMDC FT-8800 Class A AIS Display Control Unit',
     introParagraphs: [
-      'The FTGMDC FT-8800 Class-A AIS Display Control Unit is a 6-inch high-brightness marine AIS display and control component used to show ship dynamic, static, and voyage data. This listing is for the display control unit only and does not include the transceiver unit, VHF antenna, or GPS antenna.',
-      'Available in used condition from Aarfa Marine in Bhavnagar, Gujarat, India for AIS maintenance, replacement, and vessel refit requirements. Buyers should confirm compatibility with their existing FT-8800 transceiver system before ordering.',
+      'This is the display and control unit for the FT-8800 Class A AIS, supplied as a display only. It presents AIS target and navigation data on a 6-inch high-brightness screen.',
+      'The transceiver, antennas and accessories of the full system are not part of this listing, so please verify compatibility with your existing FT-8800 installation before ordering.',
     ],
     specRows: [
-      ['Brand / Series', 'FTGMDC'],
+      ['Brand', 'FTGMDC'],
       ['Model', 'FT-8800 Class-A AIS Display Control Unit'],
-      ['Scope of Supply', 'Display Control Unit Only (no transceiver or antennas)'],
-      ['Screen Size', '6-inch high-brightness display'],
-      ['Condition', 'Used'],
-      ['Availability', 'In Stock'],
-      ['Supplier Location', 'Bhavnagar, Gujarat, India (Alang shipyard sourcing)'],
-      ['Testing & Warranty Terms', 'Confirmed on quotation'],
+      ['Condition', 'Used / Reconditioned'],
+      ['Included items', 'Display control unit only (transceiver, VHF/GPS antennas and cables excluded)'],
+      ['Supply', 'Worldwide'],
+      ['Display Size', '6-inch high-brightness marine screen'],
     ],
     faqs: [
       {
-        question: 'Does this FTGMDC FT-8800 listing include a complete AIS system?',
+        question: 'How do I verify compatibility with my existing FT-8800 AIS installation?',
         answer:
-          'No. This item is the FT-8800 Class-A AIS display control unit only and does not include the transceiver unit, VHF antenna, or GPS antenna.',
+          'Share photos or model details of your fitted FT-8800 transceiver unit when submitting your inquiry so we can confirm match and pinout compatibility before dispatch.',
       },
       {
-        question: 'How do I confirm compatibility with my existing FT-8800 installation?',
+        question: 'What is included with this FT-8800 listing?',
         answer:
-          'Send photos or model details of your existing FT-8800 transceiver when requesting a quote so our team can verify compatibility prior to dispatch.',
+          'This listing covers the FT-8800 Class A AIS display control unit only. Transceiver unit, VHF antenna, GPS antenna, and connection accessories are excluded unless quoted separately.',
+      },
+      {
+        question: 'Do you offer worldwide shipping for the FT-8800 display unit?',
+        answer:
+          'Yes. Aarfa Marine ships worldwide from Bhavnagar / Alang, India. Contact our sales team with your port or shipping address for pricing and dispatch timelines.',
       },
     ],
   },

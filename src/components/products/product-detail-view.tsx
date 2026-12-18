@@ -34,6 +34,7 @@ import {
   buildProductOverviewContent,
   buildProductSeoMeta,
   extractModelCode,
+  getIncludedItemsSummary,
   getSingularCategoryLabel,
   inferProductBrand,
   normalizeSpecifications,
@@ -85,15 +86,19 @@ export default function ProductDetailView({
         ? 'On Demand'
         : 'In Stock'
 
+  const includedSummary = getIncludedItemsSummary(product)
+  const canonicalSlugValue = encodeURI(product.canonicalSlug || product.slug || product._id)
+
   const coreSpecRows: Array<[string, string]> = override
     ? override.specRows
     : [
-        ...(brandName ? [['Brand / Manufacturer', brandName] as [string, string]] : []),
-        ...(categoryName ? [['Equipment Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
-        ['Model / Reference Code', modelCode || h1Text],
+        ['Brand', brandName || 'OEM'],
+        ['Model', modelCode || h1Text.replace(/^Used\s+/i, '')],
+        ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
         ['Condition', 'Used / Reconditioned'],
-        ['Stock Status', availabilityLabel],
-        ['Supplier & Origin', 'Aarfa Marine, Bhavnagar, Gujarat, India (Alang shipyard sourcing)'],
+        ['Included items', includedSummary],
+        ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
+        ['Availability', availabilityLabel],
         ['Testing & Warranty Terms', 'Confirmed in writing on quotation'],
       ]
 
@@ -112,7 +117,7 @@ export default function ProductDetailView({
       <SEO
         title={seoTitle}
         description={seoDesc}
-        canonicalUrl={`/products/${product.slug || product._id}`}
+        canonicalUrl={`/products/${canonicalSlugValue}`}
         ogImage={selectedImage || product.image}
         ogType="product"
         keywords={[
@@ -226,7 +231,7 @@ export default function ProductDetailView({
                 {selectedImage ? (
                   <img
                     src={selectedImage}
-                    alt={`${h1Text}${brandName ? ` - ${brandName}` : ''} used marine equipment`}
+                    alt={`${h1Text} unit`}
                     style={{ width: '100%', height: '100%', objectFit: 'contain', maxHeight: 500 }}
                   />
                 ) : (

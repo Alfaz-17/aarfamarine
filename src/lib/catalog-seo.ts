@@ -37,6 +37,24 @@ const KNOWN_BRANDS: Array<{ name: string; aliases: string[] }> = [
   { name: 'Hatteland', aliases: ['HATTELAND'] },
   { name: 'Raymarine', aliases: ['RAYMARINE', 'RAY MARINE'] },
   { name: 'FTGMDC', aliases: ['FTGMDC'] },
+  { name: 'Navitron', aliases: ['NAVITRON'] },
+  { name: 'Netwave', aliases: ['NETWAVE'] },
+  { name: 'AMI', aliases: ['AMI'] },
+  { name: 'Headway', aliases: ['HEADWAY'] },
+  { name: 'Samsung', aliases: ['SAMSUNG'] },
+  { name: 'Ocean Voyager', aliases: ['OCEAN VOYAGER'] },
+  { name: 'DEIF', aliases: ['DEIF'] },
+  { name: 'Walker', aliases: ['WALKER'] },
+  { name: 'Skanti', aliases: ['SKANTI'] },
+  { name: 'OKI', aliases: ['OKI'] },
+  { name: 'Cassens & Plath', aliases: ['CASSENS & PLATH', 'CASSENS PLATH'] },
+  { name: 'Goldsea', aliases: ['GOLDSEA'] },
+  { name: 'C-Plath', aliases: ['C-PLATH', 'C. PLATH'] },
+  { name: 'ComNav', aliases: ['COMNAV'] },
+  { name: 'MX Marine', aliases: ['MX MARINE'] },
+  { name: 'Jung-A Marine', aliases: ['JUNG-A MARINE', 'JUNG-A'] },
+  { name: 'Japan Marina', aliases: ['JAPAN MARINA', 'JMC'] },
+  { name: 'Cobham', aliases: ['COBHAM'] },
 ]
 
 const UPPERCASE_TOKENS = new Set([
@@ -74,6 +92,16 @@ const UPPERCASE_TOKENS = new Set([
   'II',
   'III',
   'IV',
+  'AMI',
+  'DEIF',
+  'OKI',
+  'MKD',
+  'MK2',
+  'MKII',
+  'REV',
+  'WSDI',
+  'MID',
+  'DGPS',
 ])
 
 const SINGULAR_CATEGORY_LABELS: Record<string, string> = {
@@ -311,7 +339,7 @@ export function buildProductSeoMeta(
   product: any,
   override?: { seoTitle?: string; metaDescription?: string; h1?: string } | null
 ): { seoTitle: string; seoDesc: string; h1: string } {
-  const readableTitle = toReadableTitle(product?.title || 'Marine Equipment')
+  const readableTitle = toReadableTitle(String(product?.title || 'Marine Equipment').replace(/\s+-\s+/g, ' '))
   const categoryName = product?.category?.name?.trim() || ''
   const singularCat = getSingularCategoryLabel(categoryName)
   const brandName = inferProductBrand(product)
@@ -323,30 +351,43 @@ export function buildProductSeoMeta(
     .filter((w) => w.length >= 3 && w !== 'marine' && w !== 'system' && w !== 'equipment' && w !== 'unit')
   const hasCatKeyword = !categoryName || catKeywords.some((kw) => titleLower.includes(kw))
 
+  const baseH1 = hasCatKeyword ? readableTitle : `${readableTitle} ${singularCat}`
+  const defaultUsedH1 = /^used\b/i.test(baseH1) ? baseH1 : `Used ${baseH1}`
   const enrichedH1 = override?.h1
-    ? override.h1
-    : hasCatKeyword
-      ? readableTitle
-      : `${readableTitle} ${singularCat}`
+    ? /^used\b/i.test(override.h1)
+      ? override.h1
+      : `Used ${override.h1}`
+    : defaultUsedH1
 
   let seoTitle = override?.seoTitle || ''
   if (!seoTitle) {
     const suffix = ' | Aarfa Marine'
-    const baseCandidate = product?.metaTitle
-      ? toReadableTitle(String(product.metaTitle).replace(/\s*\|\s*(Aarfa Marine|Used & Tested)\s*$/gi, '').trim())
-      : enrichedH1
-
-    if (`${baseCandidate} – Used${suffix}`.length <= 60) {
-      seoTitle = `${baseCandidate} – Used${suffix}`
-    } else if (`${baseCandidate}${suffix}`.length <= 60) {
-      seoTitle = `${baseCandidate}${suffix}`
-    } else if (`${readableTitle} – Used${suffix}`.length <= 60) {
-      seoTitle = `${readableTitle} – Used${suffix}`
+    if (product?.metaTitle) {
+      const cleanedMeta = toReadableTitle(
+        String(product.metaTitle)
+          .replace(/\s*\|\s*(Aarfa Marine|Used & Tested)\s*$/gi, '')
+          .trim()
+      )
+      const withUsed = /\bused\b/i.test(cleanedMeta) ? cleanedMeta : `Used ${cleanedMeta}`
+      if (`${withUsed}${suffix}`.length <= 60) {
+        seoTitle = `${withUsed}${suffix}`
+      } else if (`${cleanedMeta}${suffix}`.length <= 60) {
+        seoTitle = `${cleanedMeta}${suffix}`
+      } else {
+        const maxLen = 60 - suffix.length - 1
+        const truncated = withUsed.slice(0, maxLen)
+        const sp = truncated.lastIndexOf(' ')
+        seoTitle = `${(sp > 18 ? truncated.slice(0, sp) : truncated).trim()}…${suffix}`
+      }
+    } else if (`${enrichedH1}${suffix}`.length <= 60) {
+      seoTitle = `${enrichedH1}${suffix}`
+    } else if (`Used ${readableTitle}${suffix}`.length <= 60) {
+      seoTitle = /^used\b/i.test(readableTitle) ? `${readableTitle}${suffix}` : `Used ${readableTitle}${suffix}`
     } else if (`${readableTitle}${suffix}`.length <= 60) {
       seoTitle = `${readableTitle}${suffix}`
     } else {
       const maxLen = 60 - suffix.length - 1
-      const truncated = readableTitle.slice(0, maxLen)
+      const truncated = enrichedH1.slice(0, maxLen)
       const sp = truncated.lastIndexOf(' ')
       seoTitle = `${(sp > 18 ? truncated.slice(0, sp) : truncated).trim()}…${suffix}`
     }
@@ -418,7 +459,7 @@ export function buildProductOverviewContent(
   } else {
     const cleaned = cleanProductTextBlocks(product?.description || '')
     const totalLen = cleaned.join(' ').length
-    if (totalLen >= 120) {
+    if (totalLen >= 80) {
       introParagraphs = cleaned.slice(0, 4)
     } else {
       introParagraphs = [buildProductDescription(product)]
@@ -447,29 +488,52 @@ export function buildProductOverviewContent(
 }
 
 /**
- * Generates honest product-level compatibility and buyer FAQs without invented claims.
+ * Resolves factual included-items wording without inventing accessories.
+ */
+export function getIncludedItemsSummary(product: any): string {
+  const explicit = String(product?.includedItems || '').trim()
+  if (explicit) return explicit
+
+  const lowerTitle = String(product?.title || '').toLowerCase()
+  if (lowerTitle.includes('display only') || lowerTitle.includes('display unit only')) {
+    return 'Display unit only (transceiver, sensors, and antennas excluded unless quoted)'
+  }
+  if (lowerTitle.includes('full set') || lowerTitle.includes('complete set')) {
+    return 'Full set as pictured (confirm cables and exact accessories on quotation)'
+  }
+  if (lowerTitle.includes('junction box')) {
+    return 'Junction box unit (confirm mating connectors on quotation)'
+  }
+  if (lowerTitle.includes('printer')) {
+    return 'Printer unit as pictured (confirm interface cables on quotation)'
+  }
+  if (lowerTitle.includes('antenna')) {
+    return 'Antenna unit (coaxial cables excluded unless stated on quotation)'
+  }
+  return 'Unit as pictured (subject to compatibility and quotation confirmation)'
+}
+
+/**
+ * Generates the 3 core buyer FAQs (compatibility, what is included, worldwide shipping).
  */
 export function buildProductFaqs(product: any): FAQItem[] {
-  const title = toReadableTitle(product?.title || 'this unit')
+  const title = toReadableTitle(String(product?.title || 'this unit').replace(/\s+-\s+/g, ' '))
   const brand = inferProductBrand(product) || 'OEM'
   const category = getSingularCategoryLabel(product?.category?.name || 'marine equipment')
+  const included = getIncludedItemsSummary(product)
 
   return [
     {
-      question: `What condition is the ${title} supplied in?`,
-      answer: `The ${title} is supplied in used / reconditioned condition, sourced from Alang shipyard via Aarfa Marine in Bhavnagar, Gujarat, India.`,
+      question: `How can I confirm compatibility of this ${brand} ${title} (${category}) with my vessel?`,
+      answer: `Compatibility depends on your existing onboard model, series, and cabling. Share a nameplate photo and model details of your fitted equipment when requesting a quote so we can confirm the match before dispatch.`,
     },
     {
-      question: `How can I confirm compatibility of this ${brand} ${category} unit with my vessel?`,
-      answer: `Share your existing model nameplate, part code, or system setup when submitting your product inquiry so our team can confirm compatibility before dispatch.`,
+      question: `What is included with this used ${title} listing?`,
+      answer: `${included}. Exact configuration, condition notes, and inspection photos are confirmed in writing on your formal quotation prior to payment.`,
     },
     {
-      question: `What testing details and warranty terms apply to ${title}?`,
-      answer: `Inspection status, unit photographs or test videos (when available), and applicable warranty or return terms are confirmed in writing on your quotation before payment.`,
-    },
-    {
-      question: `How do I request a price quote and shipping timeline for ${title}?`,
-      answer: `Use the Product Inquiry & Order Card on this page, WhatsApp (${SITE_CONFIG.primaryPhone}), or email ${SITE_CONFIG.primaryEmail} with your company name, email, and destination port.`,
+      question: `Do you ship the ${title} worldwide from Alang, India?`,
+      answer: `Yes. Aarfa Marine supplies and exports marine navigation spares worldwide from Bhavnagar / Alang, Gujarat, India. Use the Product Inquiry Card, WhatsApp (${SITE_CONFIG.primaryPhone}), or ${SITE_CONFIG.primaryEmail} for freight and dispatch details.`,
     },
   ]
 }

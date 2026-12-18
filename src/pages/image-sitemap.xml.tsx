@@ -19,8 +19,9 @@ function generateImageSiteMap(products: any[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
      ${products
+       .filter((product) => !product.canonicalSlug || product.canonicalSlug === product.slug)
        .map((product) => {
-         const urlIdentifier = product.slug || product._id
+         const urlIdentifier = encodeURI(product.slug || product._id)
          const rawImages = [product.image, ...(product.images || [])]
            .filter(Boolean)
            .filter((val, idx, arr) => arr.indexOf(val) === idx)
@@ -65,8 +66,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
     await connectToDatabase()
     
-    // Fetch products with images, slug, title, brand, and category
-    const products = await Product.find({}, '_id slug image images title brand brandName category')
+    // Fetch products with images, slug, canonicalSlug, title, brand, and category
+    const products = await Product.find({}, '_id slug canonicalSlug image images title brand brandName category')
       .populate('brand', 'name')
       .populate('category', 'name')
       .lean()
