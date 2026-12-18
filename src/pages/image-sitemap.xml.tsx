@@ -2,6 +2,7 @@ import { GetServerSideProps } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product } from '@/lib/models'
 import { buildProductSeoMeta, inferProductBrand } from '@/lib/catalog-seo'
+import { toSlug } from '@/lib/site-config'
 
 const EXTERNAL_DATA_URL = 'https://aarfamarine.com'
 
@@ -19,9 +20,9 @@ function generateImageSiteMap(products: any[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>
    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
      ${products
-       .filter((product) => !product.canonicalSlug || product.canonicalSlug === product.slug)
+       .filter((product) => Boolean(product.slug) && (!product.canonicalSlug || product.canonicalSlug === product.slug))
        .map((product) => {
-         const urlIdentifier = encodeURI(product.slug || product._id)
+         const urlIdentifier = encodeURI(toSlug(product.slug) || product.slug)
          const rawImages = [product.image, ...(product.images || [])]
            .filter(Boolean)
            .filter((val, idx, arr) => arr.indexOf(val) === idx)

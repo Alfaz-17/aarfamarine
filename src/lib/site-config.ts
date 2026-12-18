@@ -29,6 +29,7 @@ export const SITE_CONFIG = {
   socialLinks: {
     linkedin: 'https://www.linkedin.com/in/aarfa-marine-25120b335/',
     ebay: 'https://www.ebay.com/usr/aarfa_marine',
+    whatsapp: 'https://wa.me/919081811248',
   },
   warrantyStatement:
     'Used and reconditioned marine equipment sourced from Alang shipyard in Bhavnagar, Gujarat. Inspection details, condition notes, and warranty or return terms are confirmed in writing on each quotation.',

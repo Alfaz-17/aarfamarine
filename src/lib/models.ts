@@ -70,7 +70,7 @@ const OrderItemSchema = new Schema({
 
 const OrderSchema = new Schema({
   customerName: { type: String, required: true },
-  customerPhone: { type: String, required: true },
+  customerPhone: { type: String },
   customerEmail: { type: String },
   company: { type: String },
   message: { type: String },
@@ -113,10 +113,12 @@ export const Settings: Model<any> = models.Settings || model('Settings', Setting
 // ── Inquiry ──
 const InquirySchema = new Schema({
   name: { type: String, required: true },
-  email: { type: String, required: true },
+  email: { type: String },
   phone: { type: String },
   company: { type: String },
-  message: { type: String, required: true },
+  itemName: { type: String },
+  quantity: { type: Number, default: 1 },
+  message: { type: String },
   source: { type: String },
   status: { type: String, enum: ['new', 'read', 'replied'], default: 'new' }
 }, { timestamps: true })

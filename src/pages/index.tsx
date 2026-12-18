@@ -8,7 +8,7 @@ import { Product } from '@/lib/models'
 import { client } from '@/lib/sanity'
 
 import { SEO } from '@/components/seo/SEO'
-import { FAQStructuredData } from '@/components/seo/structured-data'
+import { BreadcrumbStructuredData, FAQStructuredData } from '@/components/seo/structured-data'
 import Link from 'next/link'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
@@ -66,6 +66,7 @@ const Home: NextPageWithLayout<HomeProps> = ({ featuredProducts, brands, homePag
         description="Used and reconditioned marine navigation, communication and automation equipment sourced from Alang, Bhavnagar. Request a quote for worldwide supply."
         canonicalUrl="/"
       />
+      <BreadcrumbStructuredData items={[{ name: 'Home', url: '/' }]} />
       <FAQStructuredData faqs={HOME_FAQS} />
       <DynamicHomeHero data={homePageData} />
       <DynamicMainCategories />

@@ -131,7 +131,7 @@ export default function AdminOrdersPage() {
 
                     <div className="flex flex-wrap items-center gap-3 mb-2">
                       <h3 className="text-lg font-bold text-white font-syne uppercase tracking-tight">{order.customerName}</h3>
-                      {order.company && (
+                      {order.company && order.company.toLowerCase() !== order.customerName.toLowerCase() && (
                         <span className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-300 bg-sky-950/50 border border-sky-700/50 px-2.5 py-0.5 rounded-sm">
                           <Building2 className="w-3.5 h-3.5" />
                           {order.company}
@@ -140,10 +140,12 @@ export default function AdminOrdersPage() {
                     </div>
                     
                     <div className="flex flex-wrap gap-6 text-xs font-mono text-slate-350 mb-4">
-                      <a href={`tel:${order.customerPhone}`} className="flex items-center gap-1.5 hover:text-white text-primary-light no-underline">
-                        <Phone className="w-4 h-4" />
-                        {order.customerPhone}
-                      </a>
+                      {order.customerPhone && (
+                        <a href={`tel:${order.customerPhone}`} className="flex items-center gap-1.5 hover:text-white text-primary-light no-underline">
+                          <Phone className="w-4 h-4" />
+                          {order.customerPhone}
+                        </a>
+                      )}
                       {order.customerEmail && (
                         <a href={`mailto:${order.customerEmail}`} className="flex items-center gap-1.5 hover:text-white text-primary-light no-underline">
                           <Mail className="w-4 h-4" />

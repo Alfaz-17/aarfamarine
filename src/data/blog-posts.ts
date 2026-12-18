@@ -442,6 +442,261 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
     ],
   },
+  {
+    slug: 'how-to-choose-used-s-vdr',
+    title: 'How to Choose a Used S-VDR or VDR & Spare Modules',
+    metaDescription:
+      'Buyer guide on choosing a used VDR or S-VDR and spare parts: matching model series, verifying DCU, DRU capsule, hard disk and PCB compatibility.',
+    primaryKeyword: 'how to choose a used S-VDR',
+    category: 'VDR & Compliance',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-18',
+    updatedAt: '2026-12-18',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Practical steps for ship managers and superintendents sourcing used VDR / S-VDR modules, discontinued Furuno VR-3000S spares, Danelec DM-100, and JRC JCY parts.',
+    sections: [
+      {
+        id: 'match-vdr-modules',
+        heading: 'How do you choose the right used VDR or S-VDR spare unit?',
+        answerLead:
+          'Match the exact OEM series (VDR vs S-VDR), identify the specific failed sub-assembly—data collection unit (DCU), protective capsule (DRU), hard disk, power module, or PCB—and verify part numbers with nameplate photos before ordering.',
+        paragraphs: [
+          'Because voyage data recorders combine bridge microphones, radar/ECDIS frame-grabber cards, serial interface boards, and fixed or float-free capsules, component compatibility depends on both the OEM family and hardware revision.',
+          'For discontinued platforms such as the Furuno VR-3000S, vessel owners commonly source replacement hard disk drives, video interface PCBs, cooler fans, and control modules from recovered vessels rather than replacing the full VDR suite.',
+        ],
+        table: {
+          headers: ['VDR Component', 'What to Confirm Before Ordering', 'Typical OEM Platforms'],
+          rows: [
+            ['Data Collection Unit (DCU)', 'Exact chassis code, firmware/hardware revision, input interface count', 'Furuno VR-3000S / VR-7000, JRC JCY-1850 / 1900'],
+            ['Protective Capsule (DRU)', 'Fixed vs float-free model, beacon battery status note, cable interface', 'Danelec DM-100 / DM-200, Netwave NW-6000'],
+            ['Video / Interface PCB & HDD', 'Board silkscreen part number, slot compatibility, connector type', 'Furuno VR-3000S, Consilium VDR F1 / F2, NSR NVR-9000'],
+          ],
+        },
+      },
+      {
+        id: 'vdr-quotation-checks',
+        heading: 'What should you confirm on your VDR quotation?',
+        answerLead:
+          'Confirm exactly which sub-assemblies are included, request front/rear and PCB label photographs, and verify applicable inspection and quotation terms in writing prior to dispatch.',
+        paragraphs: [
+          'Never assume a used VDR listing contains the capsule, remote alarm panel, and microphones unless each piece is itemized on your quotation. Annual performance tests (APT) and class certification remain the vessel operator’s responsibility.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I source individual Furuno VR-3000S spare modules instead of a whole system?',
+        answer:
+          'Yes, subject to current Alang stock. Share the PCB number, hard disk unit code, or module nameplate when requesting a quote.',
+      },
+      {
+        question: 'Does a used VDR capsule include a fresh annual performance test (APT)?',
+        answer:
+          'Used and reconditioned hardware is supplied as equipment spares; annual performance tests and statutory surveys must be arranged on board through an approved VDR technician.',
+      },
+      {
+        question: 'Which VDR and S-VDR brands are listed at Aarfa Marine?',
+        answer:
+          'Our Navigation catalog includes Furuno VR-3000S / VR-7000, JRC JCY-1850 / 1900, Danelec DM-100 / DM-200, Consilium F1 / F2, Netwave NW-6000, AMI X2, and NSR NVR-9000.',
+      },
+    ],
+    internalLinks: [
+      { label: 'All VDR & S-VDR Spares', href: '/products/navigation/vdr-svdr' },
+      { label: 'Used Furuno VR-3000S S-VDR', href: '/products/furuno-vr3000s' },
+      { label: 'Used Danelec DM-100 S-VDR', href: '/products/danelec-dm-100-vdr-svdr' },
+      { label: 'Used JRC JCY-1850 VDR', href: '/products/jrc-jcy-1850' },
+      { label: 'Used Netwave NW-6000 VDR', href: '/products/netwave-nw-6000-vdr-svdr' },
+      { label: 'VDR Installation & Service', href: '/services/vdr' },
+    ],
+  },
+  {
+    slug: 'how-to-check-used-ais-before-buying',
+    title: 'How to Check a Used Class A AIS Before Buying',
+    metaDescription:
+      'Checklist for buying a used Class A AIS: separating display-only (MKD) from transponder units, junction boxes, MMSI reprogramming, and GPS antennas.',
+    primaryKeyword: 'how to test a used AIS before buying',
+    category: 'AIS & Transponders',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-18',
+    updatedAt: '2026-12-18',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'What technical superintendents and ship electricians should verify before ordering a used Class A AIS display unit, transponder, or junction box.',
+    sections: [
+      {
+        id: 'display-vs-transponder',
+        heading: 'Should you order a display unit (MKD) or a complete Class A AIS transponder?',
+        answerLead:
+          'Confirm whether your vessel needs only the minimum keyboard and display (MKD) control panel, the junction box, or a complete transponder set—many listings cover the display unit only.',
+        paragraphs: [
+          'Two-box Class A AIS systems separate the below-console RF transponder from the bridge display panel (for example, NSR NSI-1000 MKD or FTGMDC FT-8800 display control units). Single-chassis units such as the Koden KAT-100 combine the transponder and LCD screen while connecting via an external JB-16 junction box.',
+          'Before ordering, verify your existing installation architecture and match cable plugs and NMEA / heading inputs.',
+        ],
+        table: {
+          headers: ['AIS Configuration', 'Typical Scope of Supply', 'Example in Catalog'],
+          rows: [
+            ['Display / MKD Only', 'Display control panel only (transponder & VHF/GPS antennas excluded)', 'NSR NSI-1000 Display, FTGMDC FT-8800 Display'],
+            ['Compact Transceiver', 'Integrated Class A AIS display + transceiver', 'Koden KAT-100 Class A AIS'],
+            ['Full Set / Accessory', 'Transponder with matching junction box or standalone JB', 'McMurdo SmartFind M5, Koden JB-16 Junction Box'],
+          ],
+        },
+      },
+      {
+        id: 'mmsi-inspection-checks',
+        heading: 'What checks apply to power-up, MMSI reset, and antennas?',
+        answerLead:
+          'Verify display backlighting, keypad or touchscreen response, and written confirmation of included accessories on your quotation, and arrange MMSI/static data programming to match your ship’s particulars.',
+        paragraphs: [
+          'Used SOLAS AIS transponders previously fitted to another vessel retain prior MMSI and static ship fields unless cleared or reprogrammed per OEM procedure on board.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can a used Class A AIS display unit work with a different brand transponder?',
+        answer:
+          'Usually no. MKD display panels use brand- and model-specific serial protocols and connectors, so match your fitted AIS model series.',
+      },
+      {
+        question: 'Are VHF and GPS antennas included with used Class A AIS listings?',
+        answer:
+          'Antennas, pilot plugs, and cables are often excluded unless specifically listed. Check the Included items block on the product page and confirm on your formal quotation.',
+      },
+      {
+        question: 'Do you also stock matching AIS junction boxes like the Koden JB-16?',
+        answer:
+          'Yes. Dedicated interface accessories such as the Koden JB-16 junction box for the KAT-100 Class A AIS can be quoted separately subject to stock.',
+      },
+    ],
+    internalLinks: [
+      { label: 'All Class A AIS Units', href: '/products/navigation/ais' },
+      { label: 'Used Koden KAT-100 Class A AIS', href: '/products/used-koden-kat-100-class-a-ais-transceiver-display-unit' },
+      { label: 'Used Koden JB-16 Junction Box', href: '/products/used-koden-jb-16-junction-box-kat-100-ais' },
+      { label: 'Used NSR NSI-1000 AIS Display', href: '/products/nsr-nsi-1000-shipborne-ais-class-a-display' },
+      { label: 'Used McMurdo SmartFind M5', href: '/products/mcmurdo-smartfind-m5-ais-class-a-type-z601-junction-box-used' },
+      { label: 'AIS Service & Troubleshooting', href: '/services/ais' },
+    ],
+  },
+  {
+    slug: 'gps-week-rollover-marine-gps-navigators',
+    title: 'GPS Week Rollover & Buying Used Marine GPS Navigators',
+    metaDescription:
+      'What buyers should check regarding GPS week number rollover, firmware, and complete set vs display-only scope on Furuno GP-90, GP-150, GP-170 & JRC GPS.',
+    primaryKeyword: 'GPS week rollover marine GPS',
+    category: 'GPS Navigation',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-18',
+    updatedAt: '2026-12-18',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'How to evaluate used Furuno GP-90, GP-150, GP-170, JRC JLR/NWZ, Koden KGP, and NSR NGR-3000 units for week rollover notices, antennas, and NMEA 0183 integration.',
+    sections: [
+      {
+        id: 'what-is-gps-rollover',
+        heading: 'Why does GPS week number rollover matter when buying used marine GPS?',
+        answerLead:
+          'Older marine GPS receivers store GPS week numbers in a 10-bit counter that resets every 1,024 weeks (~19.7 years), which can cause inaccurate date outputs on unpatched firmware even when lat/lon positioning still displays.',
+        paragraphs: [
+          'Furuno’s published GPS week number rollover documentation lists legacy models—including the GP-90—among receivers subject to rollover behaviour on affected firmware as of January 2022. Buyers considering older receivers for bridge or NMEA 0183 date/time outputs (such as feeding VDR or ECDIS clocks) should verify the specific unit’s firmware level first.',
+          'For installations requiring current production generation spares, newer models such as Furuno GP-150 / GP-170, Samyung SPR-1400, Koden KGP-915, or NSR NGR-3000 remain widely sourced.',
+        ],
+      },
+      {
+        id: 'full-set-vs-display',
+        heading: 'Should you buy a GPS complete set or display unit only?',
+        answerLead:
+          'Buy a display unit only when your vessel’s masthead GPS antenna and coax cable are already tested healthy, and choose a complete set with matched OEM antenna (e.g., GPA-019S or NGA-100) for retrofits or dual-failure repairs.',
+        paragraphs: [
+          'Sharing clear photos of your existing bridge display and antenna cable connector lets our Bhavnagar team match voltage supply (12/24 V DC) and NMEA output requirements accurately.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is every used Furuno GP-90 affected by GPS week rollover?',
+        answer:
+          'Rollover behaviour depends on the specific unit’s software/firmware revision as outlined in Furuno’s published service notice. Request nameplate/firmware verification on your formal quotation.',
+      },
+      {
+        question: 'Can I buy a standalone replacement marine GPS antenna?',
+        answer:
+          'Yes. Models such as the Furuno GPA-019S DGPS antenna and NSR NGA-100 GPS antenna are supplied separately as well as in complete sets.',
+      },
+      {
+        question: 'Do your GPS sets connect to radar, ECDIS, AIS, and autopilot?',
+        answer:
+          'Commercial marine GPS receivers output NMEA 0183 navigation sentences (position, COG, SOG) to compatible bridge equipment, subject to interface and baud-rate matching.',
+      },
+    ],
+    internalLinks: [
+      { label: 'All Marine GPS Units', href: '/products/navigation/gps' },
+      { label: 'Used Furuno GP-90 Complete Set', href: '/products/used-furuno-gp-90-gps-navigator-complete-set' },
+      { label: 'Used Furuno GP-150 Complete Set', href: '/products/used-furuno-gp-150-gps-navigator-complete-set' },
+      { label: 'Used Furuno GP-170 Complete Set', href: '/products/used-furuno-gp-170-gps-navigator-complete-set' },
+      { label: 'Used NSR NGR-3000 GPS Navigator', href: '/products/nsr-ngr-3000' },
+      { label: 'GPS Installation & Service', href: '/services/gps' },
+    ],
+  },
+  {
+    slug: 'used-navtex-what-to-check',
+    title: 'Used NAVTEX Receiver: What to Check Before Ordering',
+    metaDescription:
+      'Checklist for buying a used GMDSS NAVTEX receiver (Furuno NX-700A, JRC NCR-333, Samyung SNX-300): frequencies, active antenna, thermal printer & display.',
+    primaryKeyword: 'used NAVTEX receiver',
+    category: 'GMDSS & NAVTEX',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-18',
+    updatedAt: '2026-12-18',
+    readingTime: '4 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Key checks before ordering a used Furuno NX-700A/B, JRC NCR-333, Samyung SNX-300, or Cobham TT-6390A NAVTEX receiver, antenna, or thermal printer module.',
+    sections: [
+      {
+        id: 'navtex-checklist',
+        heading: 'What should you verify before buying a used GMDSS NAVTEX receiver?',
+        answerLead:
+          'Check dual-channel 518 kHz and 490 / 4209.5 kHz reception support, confirm whether an active antenna (such as NAW-333 or SAN-300) is included, and verify thermal printer operation if the unit prints safety messages on paper.',
+        paragraphs: [
+          'Modern paperless units like the JRC NCR-333 and Samyung SNX-300 rely on 5.7-inch or large LCD message displays and self-diagnosis, while models like the Furuno NX-700A integrate a built-in UTP-58E-FU thermal printer.',
+          'When ordering replacement spares, check whether your vessel needs only the display chassis, only the external antenna, or a complete receiver-plus-antenna kit.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I replace only the thermal printer inside a Furuno NX-700A?',
+        answer:
+          'Yes. Aarfa Marine stocks replacement Furuno NX-700A thermal printer modules (UTP-58E-FU) subject to Alang stock availability and part verification.',
+      },
+      {
+        question: 'Are JRC NAW-333 and Samyung SAN-300 NAVTEX antennas sold separately?',
+        answer:
+          'Yes. Both active NAVTEX antennas and display-only receiver units are available separately or as matched full sets.',
+      },
+      {
+        question: 'Does a display-only NAVTEX listing include the coaxial antenna cable?',
+        answer:
+          'No unless explicitly itemized on your formal quotation. Share your existing cable and connector type when requesting a quote.',
+      },
+    ],
+    internalLinks: [
+      { label: 'All NAVTEX Receivers', href: '/products/navigation/navtex' },
+      { label: 'Used Furuno NX-700A Receiver', href: '/products/furuno-nx-700a-navtex-receiver-used-2012' },
+      { label: 'Used Furuno NX-700A Printer', href: '/products/furuno-nx-700a-thermal-printer-used' },
+      { label: 'Used JRC NCR-333 Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
+      { label: 'Used Samyung SNX-300 Full Set', href: '/products/samyung-snx-300-navtex-receiver-san-300-antenna-full-set-used' },
+      { label: 'NAVTEX Installation & Service', href: '/services/navtex' },
+    ],
+  },
 ]
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {

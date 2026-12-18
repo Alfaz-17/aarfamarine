@@ -5,6 +5,7 @@ import Image from "next/image"
 interface ProductCardProps {
   product: {
     _id: string
+    slug?: string
     title: string
     image: string
     category?: {
@@ -18,7 +19,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const [hasError, setHasError] = useState(false)
 
   return (
-    <Link href={`/product/${product._id}`}>
+    <Link href={`/products/${product.slug || product._id}`}>
       <a className="group block h-full bg-white border border-black/10 hover:border-[#ED1C24] transition-all relative no-underline">
         <div className="aspect-[4/5] relative overflow-hidden bg-[#1A1A1A]/5">
             <Image 

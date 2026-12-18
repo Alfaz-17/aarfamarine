@@ -17,6 +17,7 @@ interface BrandDetailPageProps {
 const BrandDetailPage: NextPageWithLayout<BrandDetailPageProps> = ({ brand, products, allBrands }) => {
   const cleanName = brand.name.trim()
   const slug = toSlug(cleanName)
+  const displayName = slug === 'tokyo-keiki' ? 'Tokyo Keiki / Tokimec' : cleanName
   const copy = buildBrandCopy(cleanName)
 
   return (
@@ -24,15 +25,15 @@ const BrandDetailPage: NextPageWithLayout<BrandDetailPageProps> = ({ brand, prod
       seoTitle={copy.title}
       seoDescription={copy.metaDescription}
       canonicalUrl={`/brands/${slug}`}
-      heroTitle={`${cleanName} Marine Equipment`}
-      heroSubtitle={`Tested used & reconditioned ${cleanName} marine navigation, communication, and automation spares from Alang Shipyard.`}
+      heroTitle={`${displayName} Marine Equipment`}
+      heroSubtitle={`Used & reconditioned ${displayName} marine navigation, communication, and automation spares from Alang Shipyard.`}
       heroImage="/images/marine-bridge.jpg"
       h1={copy.h1}
       introParagraphs={copy.introParagraphs}
       breadcrumbs={[
         { name: 'Home', url: '/' },
         { name: 'Brands', url: '/brands' },
-        { name: cleanName, url: `/brands/${slug}` },
+        { name: displayName, url: `/brands/${slug}` },
       ]}
       products={products}
       brands={allBrands}
@@ -72,12 +73,19 @@ export const getStaticProps: GetStaticProps = async (context) => {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+    const isTokyoKeiki = toSlug(cleanName) === 'tokyo-keiki'
     const products = await Product.find({
       $or: [
         { brand: matchedBrand._id },
         { brandName: { $regex: escapedName, $options: 'i' } },
         { title: { $regex: escapedName, $options: 'i' } },
         ...(asciiToken !== escapedName ? [{ title: { $regex: asciiToken, $options: 'i' } }] : []),
+        ...(isTokyoKeiki
+          ? [
+              { brandName: { $regex: 'tokimec', $options: 'i' } },
+              { title: { $regex: 'tokimec|pr-3000', $options: 'i' } },
+            ]
+          : []),
       ],
     })
       .select('title slug description image category brand brandName availability featured _id createdAt')

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { GetStaticProps } from 'next'
 import { SEO } from '@/components/seo/SEO'
+import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { toSlug } from '@/lib/site-config'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
@@ -275,6 +276,12 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
         description="Browse tested used and reconditioned marine radar, ECDIS, GPS, AIS, gyro compasses, and automation spares from Alang Shipyard, Bhavnagar."
         canonicalUrl="/products"
       />
+      <BreadcrumbStructuredData
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Products', url: '/products' },
+        ]}
+      />
 
       <PageHero
         title="Products Catalog"
@@ -515,7 +522,7 @@ export const getStaticProps: GetStaticProps = async () => {
     
     const [products, categories, brands] = await Promise.all([
       Product.find({})
-        .select('title image category brand brandName availability featured _id createdAt')
+        .select('title slug canonicalSlug image category brand brandName availability featured _id createdAt')
         .populate('category', 'name mainCategory')
         .populate('brand', 'name')
         .sort({ createdAt: -1 })

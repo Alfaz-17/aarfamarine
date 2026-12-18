@@ -9,7 +9,7 @@ import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import { Building2, Mail, Phone, Send, ShoppingBag, FileText, Minus, Plus, MessageCircle } from 'lucide-react'
+import { Building2, Mail, Phone, Send, Minus, Plus, MessageCircle } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { trackEvent } from '@/lib/analytics'
 
@@ -23,8 +23,6 @@ export interface ProductInquiryCardProps {
   onSuccess?: () => void
 }
 
-type InquiryIntent = 'quote' | 'order'
-
 export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
   productId,
   productTitle,
@@ -34,30 +32,15 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
   defaultNotes = '',
   onSuccess,
 }) => {
-  const [intent, setIntent] = useState<InquiryIntent>('quote')
-  const [formData, setFormData] = useState({
-    customerName: '',
-    company: '',
-    customerEmail: '',
-    customerPhone: '',
-    quantity: 1,
-    notes: defaultNotes,
-  })
+  const [contactPersonOrCompany, setContactPersonOrCompany] = useState('')
+  const [contact, setContact] = useState('')
+  const [quantity, setQuantity] = useState(1)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
 
-  const handleFieldChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
   const updateQuantity = (delta: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      quantity: Math.max(1, prev.quantity + delta),
-    }))
+    setQuantity((prev) => Math.max(1, prev + delta))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,69 +48,60 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
     setError('')
     setSuccess(false)
 
-    const customerName = formData.customerName.trim()
-    const company = formData.company.trim()
-    const customerEmail = formData.customerEmail.trim()
-    const customerPhone = formData.customerPhone.trim()
-    const cleanNotes = formData.notes.trim()
+    const cleanName = contactPersonOrCompany.trim()
+    const cleanContact = contact.trim()
+    const cleanQty = Math.max(1, Number(quantity) || 1)
 
-    if (!customerName || !company || !customerEmail || !customerPhone) {
-      setError('Please complete your name, company/vessel name, email address, and contact number.')
+    if (!cleanName || !cleanContact) {
+      setError('Please enter Company / Person Name and Email / Contact Number.')
       return
     }
 
+    const isEmail = cleanContact.includes('@')
     setLoading(true)
-    const intentLabel = intent === 'order' ? 'Product Order Request' : 'Product Quote Inquiry'
-    const formattedNotes = cleanNotes
-      ? `[${intentLabel}] ${cleanNotes}`
-      : `[${intentLabel}] Requested availability, condition details, and dispatch timeline.`
 
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          customerName,
-          company,
-          customerEmail,
-          customerPhone,
+          customerName: cleanName,
+          company: cleanName,
+          contact: cleanContact,
+          customerEmail: isEmail ? cleanContact : undefined,
+          customerPhone: !isEmail ? cleanContact : undefined,
           items: [
             {
-              product: productId,
+              product: productId || undefined,
               productTitle,
-              quantity: formData.quantity,
+              quantity: cleanQty,
             },
           ],
-          notes: formattedNotes,
+          notes: defaultNotes.trim() || undefined,
         }),
       })
 
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit product inquiry')
+        throw new Error(data.error || 'Failed to submit quote request')
       }
 
       trackEvent('quote_request_submit', {
         product: productTitle,
-        intent,
-        company,
+        quantity: cleanQty,
+        company: cleanName,
       })
 
       setSuccess(true)
-      setFormData({
-        customerName: '',
-        company: '',
-        customerEmail: '',
-        customerPhone: '',
-        quantity: 1,
-        notes: '',
-      })
+      setContactPersonOrCompany('')
+      setContact('')
+      setQuantity(1)
 
       if (onSuccess) {
-        setTimeout(() => onSuccess(), 1800)
+        setTimeout(() => onSuccess(), 1600)
       }
     } catch (err: any) {
-      setError(err?.message || 'Unable to submit inquiry right now. Please try WhatsApp or email.')
+      setError(err?.message || 'Unable to submit request right now. Please try WhatsApp or email.')
     } finally {
       setLoading(false)
     }
@@ -135,7 +109,7 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
 
   const isModal = variant === 'modal'
   const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Aarfa Marine, I would like a ${intent === 'order' ? 'purchase order quote' : 'quotation'} for ${formData.quantity}x ${productTitle}.`
+    `Hello Aarfa Marine, I would like a quote for ${quantity}x ${productTitle}.`
   )}`
 
   return (
@@ -153,17 +127,17 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
       <Box
         sx={{
           px: { xs: 2.5, sm: 3.5 },
-          py: 2.5,
+          py: 2.25,
           bgcolor: '#0A192F',
           color: 'common.white',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 0.75 }}>
           <Typography
             variant="overline"
             sx={{ color: 'rgba(255,255,255,0.75)', letterSpacing: 1.5, fontWeight: 700, fontSize: '0.7rem' }}
           >
-            Direct Product Inquiry &amp; Order Card
+            Quick Request Quote
           </Typography>
           {availabilityLabel && (
             <Chip
@@ -179,43 +153,19 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
             />
           )}
         </Box>
-        <Typography variant="h4" sx={{ fontSize: { xs: '1.15rem', sm: '1.3rem' }, fontWeight: 800, color: 'common.white', mb: 0.5 }}>
+        <Typography variant="h4" sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' }, fontWeight: 800, color: 'common.white', mb: 0.25 }}>
           {productTitle}
         </Typography>
-        <Typography sx={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.76)' }}>
-          {brandName ? `${brandName} • ` : ''}Submit your company, email, and contact number for unit pricing, inspection photos, and port dispatch.
+        <Typography sx={{ fontSize: '0.84rem', color: 'rgba(255,255,255,0.76)' }}>
+          {brandName ? `${brandName} • ` : ''}Fill 3 quick fields below — product name is saved automatically.
         </Typography>
       </Box>
 
       {/* Card Body */}
       <Box sx={{ p: { xs: 2.5, sm: 3.5 } }}>
-        {/* Intent Switcher */}
-        <Box sx={{ display: 'flex', gap: 1.25, mb: 2.5, flexWrap: 'wrap' }}>
-          <Button
-            type="button"
-            size="small"
-            variant={intent === 'quote' ? 'contained' : 'outlined'}
-            startIcon={<FileText size={15} />}
-            onClick={() => setIntent('quote')}
-            sx={{ fontWeight: 700, textTransform: 'none', borderRadius: 1.5 }}
-          >
-            Request Quote / Inquiry
-          </Button>
-          <Button
-            type="button"
-            size="small"
-            variant={intent === 'order' ? 'contained' : 'outlined'}
-            startIcon={<ShoppingBag size={15} />}
-            onClick={() => setIntent('order')}
-            sx={{ fontWeight: 700, textTransform: 'none', borderRadius: 1.5 }}
-          >
-            Place Order Inquiry
-          </Button>
-        </Box>
-
         {success && (
           <Alert severity="success" sx={{ mb: 2.5 }}>
-            Your {intent === 'order' ? 'order request' : 'product inquiry'} for <strong>{productTitle}</strong> has been received. Our Bhavnagar sales team will reach out via email or phone shortly.
+            Quote request for <strong>{productTitle}</strong> sent! Our sales team will reply shortly.
           </Alert>
         )}
 
@@ -227,107 +177,107 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
 
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            {/* Auto-saved 4th field */}
+            <Grid item xs={12}>
               <TextField
                 fullWidth
                 size="small"
-                label="Contact Name"
-                name="customerName"
-                value={formData.customerName}
-                onChange={handleFieldChange}
-                required
-                placeholder="Your full name"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                size="small"
-                label="Company / Vessel Name"
-                name="company"
-                value={formData.company}
-                onChange={handleFieldChange}
-                required
-                placeholder="Company or vessel name"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                size="small"
-                label="Email Address"
-                name="customerEmail"
-                type="email"
-                value={formData.customerEmail}
-                onChange={handleFieldChange}
-                required
-                placeholder="purchasing@company.com"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                size="small"
-                label="Contact Phone / WhatsApp"
-                name="customerPhone"
-                type="tel"
-                value={formData.customerPhone}
-                onChange={handleFieldChange}
-                required
-                placeholder="+91 or international number"
+                label="Product Name (Auto-saved)"
+                value={productTitle}
+                InputProps={{ readOnly: true }}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: 'rgba(10, 25, 47, 0.04)',
+                    fontWeight: 600,
+                  },
+                }}
               />
             </Grid>
 
+            {/* Field 1: Company / Person Name */}
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Company Name / Person Name"
+                name="contactPersonOrCompany"
+                value={contactPersonOrCompany}
+                onChange={(e) => setContactPersonOrCompany(e.target.value)}
+                required
+                placeholder="Your name or company / vessel name"
+              />
+            </Grid>
+
+            {/* Field 2: Email / Contact */}
+            <Grid item xs={12} sm={8}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Email / Contact Number"
+                name="contact"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                required
+                placeholder="Email address or WhatsApp / phone"
+              />
+            </Grid>
+
+            {/* Field 3: Qty */}
             <Grid item xs={12} sm={4}>
               <Box
                 sx={{
                   border: '1px solid',
-                  borderColor: 'divider',
+                  borderColor: 'rgba(0, 0, 0, 0.23)',
                   borderRadius: 1,
-                  px: 1.25,
-                  py: 0.5,
+                  px: 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   height: 40,
                 }}
               >
-                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.secondary' }}>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.secondary', mr: 0.5 }}>
                   Qty
                 </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <IconButton
-                    size="small"
-                    aria-label="Decrease quantity"
-                    onClick={() => updateQuantity(-1)}
-                    disabled={formData.quantity <= 1}
-                  >
-                    <Minus size={14} />
-                  </IconButton>
-                  <Typography sx={{ fontWeight: 700, minWidth: 22, textAlign: 'center', fontSize: '0.9rem' }}>
-                    {formData.quantity}
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    aria-label="Increase quantity"
-                    onClick={() => updateQuantity(1)}
-                  >
-                    <Plus size={14} />
-                  </IconButton>
-                </Box>
+                <IconButton
+                  size="small"
+                  aria-label="Decrease quantity"
+                  onClick={() => updateQuantity(-1)}
+                  disabled={quantity <= 1}
+                >
+                  <Minus size={14} />
+                </IconButton>
+                <Box
+                  component="input"
+                  type="number"
+                  min={1}
+                  aria-label="Quantity"
+                  value={quantity}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setQuantity(Math.max(1, parseInt(e.target.value || '1', 10) || 1))
+                  }
+                  sx={{
+                    width: 42,
+                    border: 'none',
+                    outline: 'none',
+                    textAlign: 'center',
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    bgcolor: 'transparent',
+                    '&::-webkit-inner-spin-button, &::-webkit-outer-spin-button': {
+                      WebkitAppearance: 'none',
+                      margin: 0,
+                    },
+                  }}
+                />
+                <IconButton
+                  size="small"
+                  aria-label="Increase quantity"
+                  onClick={() => updateQuantity(1)}
+                >
+                  <Plus size={14} />
+                </IconButton>
               </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={8}>
-              <TextField
-                fullWidth
-                size="small"
-                label="Delivery Port, Vessel IMO, or Spare Notes"
-                name="notes"
-                value={formData.notes}
-                onChange={handleFieldChange}
-                placeholder="Destination port, IMO number, or required accessories (optional)"
-              />
             </Grid>
 
             <Grid item xs={12}>
@@ -338,19 +288,15 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
                 size="large"
                 disabled={loading}
                 startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <Send size={17} />}
-                sx={{ py: 1.35, fontWeight: 700 }}
+                sx={{ py: 1.3, fontWeight: 700 }}
               >
-                {loading
-                  ? 'Submitting...'
-                  : intent === 'order'
-                    ? 'Submit Product Order Request'
-                    : 'Send Product Quote Inquiry'}
+                {loading ? 'Sending...' : 'Request Quote'}
               </Button>
             </Grid>
           </Grid>
         </form>
 
-        <Divider sx={{ my: 2.5 }} />
+        <Divider sx={{ my: 2.25 }} />
 
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', color: 'text.secondary' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>

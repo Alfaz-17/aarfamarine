@@ -92,16 +92,23 @@ export default function AdminInquiries() {
                   </TableCell>
                   <TableCell>
                     <Typography sx={{ fontWeight: 500 }}>{inquiry.name}</Typography>
-                    {inquiry.company && (
-                      <Typography variant="caption" color="text.secondary">{inquiry.company}</Typography>
+                    {inquiry.company && inquiry.company.toLowerCase() !== String(inquiry.name || '').toLowerCase() && (
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{inquiry.company}</Typography>
+                    )}
+                    {inquiry.itemName && (
+                      <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600, display: 'block' }}>
+                        {inquiry.itemName} (Qty: {inquiry.quantity || 1})
+                      </Typography>
                     )}
                   </TableCell>
                   <TableCell>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.875rem' }}>
-                        <Mail size={14} className="text-slate-400" />
-                        <a href={`mailto:${inquiry.email}`} className="text-blue-600 hover:underline">{inquiry.email}</a>
-                      </Box>
+                      {inquiry.email && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.875rem' }}>
+                          <Mail size={14} className="text-slate-400" />
+                          <a href={`mailto:${inquiry.email}`} className="text-blue-600 hover:underline">{inquiry.email}</a>
+                        </Box>
+                      )}
                       {inquiry.phone && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.875rem' }}>
                           <Phone size={14} className="text-slate-400" />
@@ -144,12 +151,24 @@ export default function AdminInquiries() {
                 <Box>
                   <Typography variant="caption" color="text.secondary">Email</Typography>
                   <Typography sx={{ fontWeight: 500 }}>
-                    <a href={`mailto:${selectedInquiry.email}`} className="text-blue-600">{selectedInquiry.email}</a>
+                    {selectedInquiry.email ? (
+                      <a href={`mailto:${selectedInquiry.email}`} className="text-blue-600">{selectedInquiry.email}</a>
+                    ) : (
+                      'N/A'
+                    )}
                   </Typography>
                 </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Phone</Typography>
                   <Typography sx={{ fontWeight: 500 }}>{selectedInquiry.phone || 'N/A'}</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Product / Service</Typography>
+                  <Typography sx={{ fontWeight: 500 }}>{selectedInquiry.itemName || 'N/A'}</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary">Qty</Typography>
+                  <Typography sx={{ fontWeight: 500 }}>{selectedInquiry.quantity || 1}</Typography>
                 </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Company</Typography>

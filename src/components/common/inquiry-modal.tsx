@@ -9,6 +9,8 @@ interface InquiryModalProps {
   open: boolean
   onClose: () => void
   source: string
+  itemName?: string
+  itemLabel?: string
   defaultMessage?: string
   title?: string
   subtitle?: string
@@ -18,9 +20,11 @@ export const InquiryModal: FC<InquiryModalProps> = ({
   open, 
   onClose, 
   source, 
+  itemName,
+  itemLabel,
   defaultMessage,
-  title = "Get Started",
-  subtitle = "Ready to upgrade your vessel's navigation systems with confidence?"
+  title = "Request Quote",
+  subtitle = "Fill 3 quick fields — product or service name is saved automatically."
 }) => {
   return (
     <Dialog 
@@ -57,6 +61,8 @@ export const InquiryModal: FC<InquiryModalProps> = ({
             Wait, we need the form to render the custom title and subtitle. Let's update CompactInquiryForm. */}
         <CompactInquiryForm 
           source={source} 
+          itemName={itemName}
+          itemLabel={itemLabel}
           defaultMessage={defaultMessage} 
           title={title}
           subtitle={subtitle}

@@ -172,6 +172,8 @@ const ServiceDetailPage: NextPageWithLayout<ServiceDetailProps> = ({ service, ot
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         source={`Service Page: ${cleanName}`}
+        itemName={`${cleanName} Installation & Commissioning`}
+        itemLabel="Service Name (Auto-saved)"
         title={`Book ${cleanName} Service`}
         defaultMessage={`I need installation/service support for ${cleanName}.`}
       />

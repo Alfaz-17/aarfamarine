@@ -40,22 +40,37 @@ const nextConfig = {
           },
         ],
         destination: 'https://aarfamarine.com/:path*',
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: '/product/:id',
         destination: '/products/:id',
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: '/products/jrc-nnn-31',
-        destination: '/products/JRC-JLR-31-GPS-COMPASS-NNN-31-SENSOR-UNIT-USED',
-        permanent: true,
+        destination: '/products/jrc-jlr-31-gps-compass-nnn-31-sensor-unit-used',
+        statusCode: 301,
+      },
+      {
+        source: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set%20used',
+        destination: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used',
+        statusCode: 301,
+      },
+      {
+        source: '/products/FURUNO-NX-700A-NX-700-NAVTEX-RECEIVER-USED-',
+        destination: '/products/furuno-nx-700a-nx-700-navtex-receiver-used',
+        statusCode: 301,
+      },
+      {
+        source: '/products/nsr-nsi-1000-shipborne-ais-class-a-panel-',
+        destination: '/products/nsr-nsi-1000-shipborne-ais-class-a-panel',
+        statusCode: 301,
       },
       {
         source: '/blog/used-vs-new-marine-radar',
         destination: '/blog/how-to-buy-used-marine-radar',
-        permanent: true,
+        statusCode: 301,
       },
     ];
   },

@@ -7,38 +7,26 @@ interface ProductSchemaProps {
 export function ProductSchema({ product }: ProductSchemaProps) {
   if (!product) return null
 
-  // Ensure validity of price (must be positive)
-  const price = product.price > 0 ? product.price : undefined
+  const price = typeof product.price === 'number' && product.price > 0 ? product.price : undefined
+  const productSlug = encodeURI(product.slug || product._id)
+  const itemCondition = 'https://schema.org/UsedCondition'
 
-  // One year from now for Offer validity
   const validUntil = new Date()
   validUntil.setFullYear(validUntil.getFullYear() + 1)
 
-  const schema = {
+  const schema: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.title,
     "image": product.image ? [product.image] : [],
     "description": product.description || `High-quality reconditioned ${product.title} sourced from Alang Shipyard.`,
-    "sku": product._id,
+    "sku": product.sku || productSlug,
     "brand": {
       "@type": "Brand",
-      "name": product.brand || "Marine Spare Parts"
+      "name": product.brand?.name || product.brandName || product.brand || "Marine Spare Parts"
     },
     "category": product.category?.name || "Marine Equipment",
-    "offers": {
-      "@type": "Offer",
-      "url": `https://aarfamarine.com/product/${product._id}`,
-      "priceCurrency": "USD",
-      "price": price,
-      "priceValidUntil": validUntil.toISOString().split('T')[0],
-      "itemCondition": "https://schema.org/RefurbishedCondition",
-      "availability": "https://schema.org/InStock",
-      "seller": {
-        "@type": "Organization",
-        "name": "Aarfa Marine"
-      }
-    },
+    "itemCondition": itemCondition,
     "mainEntity": {
       "@type": "FAQPage",
       "mainEntity": [
@@ -62,9 +50,20 @@ export function ProductSchema({ product }: ProductSchemaProps) {
     }
   }
 
-  // Remove undefined fields
-  if (!schema.offers.price) {
-    delete (schema.offers as any).price
+  if (price !== undefined) {
+    schema.offers = {
+      "@type": "Offer",
+      "url": `https://aarfamarine.com/products/${productSlug}`,
+      "priceCurrency": "USD",
+      "price": String(price),
+      "priceValidUntil": validUntil.toISOString().split('T')[0],
+      "itemCondition": itemCondition,
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@type": "Organization",
+        "name": "Aarfa Marine"
+      }
+    }
   }
 
   return (

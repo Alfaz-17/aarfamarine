@@ -28,12 +28,14 @@ interface ServicesProps {
 }
 
 const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
+  const [selectedServiceName, setSelectedServiceName] = useState('')
   const [inquiryMessage, setInquiryMessage] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const handleServiceQuote = (e: React.MouseEvent, serviceName: string) => {
     e.preventDefault()
     e.stopPropagation()
+    setSelectedServiceName(`${serviceName} Installation & Service`)
     setInquiryMessage(`I am inquiring about ${serviceName} installation and commissioning service.`)
     setIsModalOpen(true)
   }
@@ -186,6 +188,8 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         source="Services Page"
+        itemName={selectedServiceName || 'Marine Electronics Service'}
+        itemLabel="Service Name (Auto-saved)"
         defaultMessage={inquiryMessage}
       />
 

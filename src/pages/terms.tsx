@@ -6,6 +6,7 @@ import { NextPageWithLayout } from '@/interfaces/layout'
 import { MainLayout } from '@/components/layout'
 import PageHero from '@/components/page-hero'
 import { SEO } from '@/components/seo/SEO'
+import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { SITE_CONFIG } from '@/lib/site-config'
 
 const TermsPage: NextPageWithLayout = () => {
@@ -15,6 +16,12 @@ const TermsPage: NextPageWithLayout = () => {
         title="Terms of Service"
         description="Terms of Service for purchasing used and reconditioned marine equipment and service support from Aarfa Marine."
         canonicalUrl="/terms"
+      />
+      <BreadcrumbStructuredData
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Terms of Service', url: '/terms' },
+        ]}
       />
       <PageHero
         title="Terms of Service"

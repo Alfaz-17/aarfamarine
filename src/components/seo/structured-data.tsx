@@ -18,7 +18,11 @@ export function GlobalStructuredData() {
     },
     description:
       'Trader, distributor, and service provider of used and reconditioned marine navigation, communication, and automation equipment sourced from Alang Shipyard, Bhavnagar, India.',
-    sameAs: [SITE_CONFIG.socialLinks.linkedin, SITE_CONFIG.socialLinks.ebay],
+    sameAs: [
+      SITE_CONFIG.socialLinks.linkedin,
+      SITE_CONFIG.socialLinks.ebay,
+      SITE_CONFIG.socialLinks.whatsapp,
+    ],
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -47,6 +51,11 @@ export function GlobalStructuredData() {
     image: logoUrl,
     telephone: SITE_CONFIG.primaryPhoneRaw,
     email: SITE_CONFIG.primaryEmail,
+    sameAs: [
+      SITE_CONFIG.socialLinks.linkedin,
+      SITE_CONFIG.socialLinks.ebay,
+      SITE_CONFIG.socialLinks.whatsapp,
+    ],
     priceRange: '$$',
     address: {
       '@type': 'PostalAddress',

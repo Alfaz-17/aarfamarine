@@ -6,6 +6,7 @@ import { NextPageWithLayout } from '@/interfaces/layout'
 import { MainLayout } from '@/components/layout'
 import PageHero from '@/components/page-hero'
 import { SEO } from '@/components/seo/SEO'
+import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { SITE_CONFIG } from '@/lib/site-config'
 
 const PrivacyPage: NextPageWithLayout = () => {
@@ -15,6 +16,12 @@ const PrivacyPage: NextPageWithLayout = () => {
         title="Privacy Policy"
         description="Privacy Policy for Aarfa Marine regarding quote inquiries, vessel communications, and contact information."
         canonicalUrl="/privacy"
+      />
+      <BreadcrumbStructuredData
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Privacy Policy', url: '/privacy' },
+        ]}
       />
       <PageHero
         title="Privacy Policy"

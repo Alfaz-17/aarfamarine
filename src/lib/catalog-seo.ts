@@ -162,21 +162,47 @@ const CATEGORY_CHECKLIST_NOTES: Record<string, { role: string; verifyPoints: str
   'vdr svdr': {
     role: 'Voyage Data Recorder and Simplified VDR hardware designed to capture bridge audio, radar, and sensor data.',
     verifyPoints: [
-      'Specify whether you need the data acquisition unit, protective capsule, bridge audio unit, or power supply module.',
+      'Specify whether you need the data acquisition unit (DCU), protective capsule (DRU), hard disk unit, PCB board, or power supply module.',
       'Confirm exact OEM part number and software/hardware series matching your vessel’s fitted VDR installation.',
       'All inspection notes and quotation terms are confirmed in writing prior to dispatch.',
     ],
-    blogHref: '/blog/imo-solas-navigation-requirements',
-    blogLabel: 'IMO SOLAS Navigation Equipment Overview',
+    blogHref: '/blog/how-to-choose-used-s-vdr',
+    blogLabel: 'How to Choose a Used VDR / S-VDR & Spares',
   },
   ais: {
     role: 'Automatic Identification System units and displays used to exchange vessel static, dynamic, and voyage data.',
     verifyPoints: [
-      'Check whether the listing supplies a display/control unit only or includes the transponder and antenna assemblies.',
-      'Match exact model and connector pinout against your ship’s existing AIS junction box or transponder.',
+      'Check whether the listing supplies a display/control unit only, transponder only, junction box, or a complete AIS set.',
+      'Match exact model and connector pinout against your ship’s existing AIS installation before ordering.',
     ],
-    blogHref: '/blog/imo-solas-navigation-requirements',
-    blogLabel: 'IMO SOLAS Navigation Equipment Overview',
+    blogHref: '/blog/how-to-check-used-ais-before-buying',
+    blogLabel: 'How to Check a Used Class A AIS Before Buying',
+  },
+  gps: {
+    role: 'Commercial marine GPS and DGPS navigators, remote displays, and antennas providing position, COG, and SOG inputs.',
+    verifyPoints: [
+      'Confirm whether you need the full set with GPS antenna or the display / sensor unit only.',
+      'For legacy GPS units (such as older Furuno GP-90 series), request firmware verification details on GPS week rollover if needed.',
+    ],
+    blogHref: '/blog/gps-week-rollover-marine-gps-navigators',
+    blogLabel: 'GPS Week Rollover & Used Marine GPS Guide',
+  },
+  navtex: {
+    role: 'GMDSS NAVTEX receivers and active antennas receiving 518 kHz, 490 kHz, and 4209.5 kHz safety broadcasts.',
+    verifyPoints: [
+      'Confirm whether the unit supplied is the display/receiver unit only, complete with active antenna, or replacement thermal printer.',
+      'Verify DC power input and printer/paper requirements with your ship’s radio/navigation officer prior to dispatch.',
+    ],
+    blogHref: '/blog/used-navtex-what-to-check',
+    blogLabel: 'Used NAVTEX Receiver: What to Check Before Buying',
+  },
+  printer: {
+    role: 'Thermal and dot-matrix bridge printers used with GMDSS NAVTEX and communication consoles.',
+    verifyPoints: [
+      'Confirm exact printer module part number and parent NAVTEX/GMDSS terminal model using a nameplate photo.',
+    ],
+    blogHref: '/blog/used-navtex-what-to-check',
+    blogLabel: 'Used NAVTEX & Bridge Printer Buying Guide',
   },
 }
 
@@ -273,12 +299,14 @@ export function toReadableTitle(text: string): string {
   const isAllCaps = letters.length > 4 && letters === letters.toUpperCase()
   if (!isAllCaps) return trimmed
 
-  return trimmed
-    .split(' ')
-    .map((word) => {
+  const words = trimmed.split(' ')
+  return words
+    .map((word, idx) => {
       const cleanToken = word.replace(/[^A-Za-z0-9-]/g, '')
+      const nextToken = words[idx + 1] || ''
       if (UPPERCASE_TOKENS.has(cleanToken.toUpperCase())) return word.toUpperCase()
       if (/[0-9]/.test(cleanToken) && cleanToken.length <= 16) return word.toUpperCase()
+      if (/^[A-Z]{2,5}$/i.test(cleanToken) && /^[0-9]/.test(nextToken)) return word.toUpperCase()
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     })
     .join(' ')
@@ -522,7 +550,7 @@ export function buildProductFaqs(product: any): FAQItem[] {
   const category = getSingularCategoryLabel(product?.category?.name || 'marine equipment')
   const included = getIncludedItemsSummary(product)
 
-  return [
+  const faqs: FAQItem[] = [
     {
       question: `How can I confirm compatibility of this ${brand} ${title} (${category}) with my vessel?`,
       answer: `Compatibility depends on your existing onboard model, series, and cabling. Share a nameplate photo and model details of your fitted equipment when requesting a quote so we can confirm the match before dispatch.`,
@@ -536,6 +564,16 @@ export function buildProductFaqs(product: any): FAQItem[] {
       answer: `Yes. Aarfa Marine supplies and exports marine navigation spares worldwide from Bhavnagar / Alang, Gujarat, India. Use the Product Inquiry Card, WhatsApp (${SITE_CONFIG.primaryPhone}), or ${SITE_CONFIG.primaryEmail} for freight and dispatch details.`,
     },
   ]
+
+  if (/\bgp-?90\b/i.test(`${product?.slug || ''} ${product?.title || ''}`)) {
+    faqs.push({
+      question: 'Is the Furuno GP-90 affected by GPS week number rollover?',
+      answer:
+        'Furuno’s published GPS week number rollover notice identifies older GP-90 units as affected depending on installed software/firmware. Request a quote to verify unit nameplate and firmware details before dispatch.',
+    })
+  }
+
+  return faqs
 }
 
 export function buildMainCategoryCopy(slug: MainCategorySlug): {
@@ -666,21 +704,24 @@ export function buildBrandCopy(brandName: string): {
   faqs: FAQItem[]
 } {
   const cleanName = brandName.trim()
+  const isTokyoKeiki = cleanName.toLowerCase() === 'tokyo keiki' || cleanName.toLowerCase() === 'tokimec'
+  const displayName = isTokyoKeiki ? 'Tokyo Keiki / Tokimec' : cleanName
+
   return {
-    title: `Used ${cleanName} Marine Equipment | Aarfa Marine`,
-    h1: `Used & Reconditioned ${cleanName} Marine Equipment`,
-    metaDescription: `Used and reconditioned ${cleanName} marine navigation, communication, and automation spares at Aarfa Marine, Bhavnagar. Request a quote.`,
+    title: `Used ${displayName} Marine Equipment | Aarfa Marine`,
+    h1: `Used & Reconditioned ${displayName} Marine Equipment`,
+    metaDescription: `Used and reconditioned ${displayName} marine navigation, communication, and automation spares at Aarfa Marine, Bhavnagar. Request a quote.`,
     introParagraphs: [
-      `Aarfa Marine supplies used and reconditioned ${cleanName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard. Browse listed ${cleanName} models below for vessel repair, refit, and shipboard spare parts.`,
-      `Contact our sales team with your ${cleanName} model name or OEM part number to confirm stock availability, unit photos, inspection details, and shipping terms.`,
+      `Aarfa Marine supplies used and reconditioned ${displayName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard. Browse listed ${displayName} models below for vessel repair, refit, and shipboard spare parts.${isTokyoKeiki ? ' (Tokimec navigation and steering units operate under the Tokyo Keiki brand.)' : ''}`,
+      `Contact our sales team with your ${displayName} model name or OEM part number to confirm stock availability, unit photos, inspection details, and shipping terms.`,
     ],
     faqs: [
       {
-        question: `Do you supply used ${cleanName} marine spare parts?`,
-        answer: `Yes. Aarfa Marine lists available used and reconditioned ${cleanName} units sourced from Alang shipyard and also handles sourcing inquiries by model number.`,
+        question: `Do you supply used ${displayName} marine spare parts?`,
+        answer: `Yes. Aarfa Marine lists available used and reconditioned ${displayName} units sourced from Alang shipyard and also handles sourcing inquiries by model number.`,
       },
       {
-        question: `How do I request a quote for a ${cleanName} product?`,
+        question: `How do I request a quote for a ${displayName} product?`,
         answer: `Open any product below and submit the Product Inquiry & Order Card, or message us via WhatsApp (${SITE_CONFIG.primaryPhone}) or ${SITE_CONFIG.primaryEmail}.`,
       },
     ],

@@ -4,7 +4,7 @@ import connectToDatabase from '@/lib/db'
 import { Product } from '@/lib/models'
 import { getSession } from '@/lib/auth'
 import { pingIndexNow } from '@/lib/indexnow'
-import { SITE_CONFIG } from '@/lib/site-config'
+import { SITE_CONFIG, toSlug } from '@/lib/site-config'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   await connectToDatabase()
@@ -31,10 +31,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const session = await getSession(req)
       if (!session) return res.status(401).json({ error: 'Unauthorized' })
 
-      const product = await Product.findByIdAndUpdate(id, req.body, { new: true })
+      const payload = { ...req.body }
+      if (typeof payload.slug === 'string' && payload.slug.trim()) {
+        const baseSlug = toSlug(payload.slug)
+        if (baseSlug) {
+          let candidate = baseSlug
+          let counter = 2
+          while (await Product.exists({ slug: candidate, _id: { $ne: id } })) {
+            candidate = `${baseSlug}-${counter}`
+            counter += 1
+          }
+          payload.slug = candidate
+        }
+      }
+      if (typeof payload.canonicalSlug === 'string' && payload.canonicalSlug.trim()) {
+        payload.canonicalSlug = toSlug(payload.canonicalSlug)
+      }
+
+      const product = await Product.findByIdAndUpdate(id, payload, { new: true })
       if (!product) return res.status(404).json({ error: 'Product not found' })
-      if (process.env.NODE_ENV === 'production') {
-        const productUrl = `${SITE_CONFIG.siteUrl}/products/${product.slug || product._id}`
+      if (process.env.NODE_ENV === 'production' && product.slug) {
+        const productUrl = `${SITE_CONFIG.siteUrl}/products/${product.slug}`
         pingIndexNow([productUrl]).catch(() => {})
       }
       return res.status(200).json(product)

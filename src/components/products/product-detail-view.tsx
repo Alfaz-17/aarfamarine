@@ -98,6 +98,7 @@ export default function ProductDetailView({
         ['Condition', 'Used / Reconditioned'],
         ['Included items', includedSummary],
         ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
+        ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (use inquiry card or WhatsApp for quote)'],
         ['Availability', availabilityLabel],
         ['Testing & Warranty Terms', 'Confirmed in writing on quotation'],
       ]

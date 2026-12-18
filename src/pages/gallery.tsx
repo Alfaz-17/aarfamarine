@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic'
 import { NextPageWithLayout } from '@/interfaces/layout'
 import { MainLayout } from '@/components/layout'
 import { SEO } from '@/components/seo/SEO'
+import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import connectToDatabase from '@/lib/db'
 import { GalleryImage } from '@/lib/models'
 
@@ -33,10 +34,16 @@ const Gallery: NextPageWithLayout<GalleryProps> = ({ images }) => {
 
   return (
     <>
-      <SEO 
+      <SEO
         title="Photo Gallery"
         description="Explore Aarfa Marine's state-of-the-art office and workshop facilities where we test, recondition, and certify marine electronics."
         canonicalUrl="/gallery"
+      />
+      <BreadcrumbStructuredData
+        items={[
+          { name: 'Home', url: '/' },
+          { name: 'Photo Gallery', url: '/gallery' },
+        ]}
       />
 
       <PageHero 

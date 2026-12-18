@@ -2,6 +2,7 @@ import React, { FC } from 'react'
 import Head from 'next/head'
 import Script from 'next/script'
 import type { AppProps } from 'next/app'
+import { useRouter } from 'next/router'
 import CssBaseline from '@mui/material/CssBaseline'
 import { EmotionCache } from '@emotion/cache'
 import { CacheProvider } from '@emotion/react'
@@ -27,6 +28,8 @@ type AppPropsWithLayout = AppProps & {
 
 const App: FC<AppPropsWithLayout> = (props: AppPropsWithLayout) => {
   const { Component, emotionCache = clientSideEmotionCache, pageProps } = props
+  const router = useRouter()
+  const isErrorPage = router.pathname === '/404' || router.pathname === '/_error'
 
   // Use the layout defined at the page level, if available
   const getLayout = Component.getLayout || ((page) => page)
@@ -53,7 +56,7 @@ const App: FC<AppPropsWithLayout> = (props: AppPropsWithLayout) => {
           </Script>
         </>
       )}
-      <SEO />
+      <SEO noindex={isErrorPage} />
       <GlobalStructuredData />
       <MUIProvider>
         {/* CssBaseline kickstart an elegant, consistent, and simple baseline to build upon. */}

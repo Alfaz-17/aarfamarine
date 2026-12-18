@@ -1,4 +1,5 @@
 import type { FAQItem } from '@/lib/catalog-seo'
+import { toSlug } from '@/lib/site-config'
 
 export interface ProductSEOOverride {
   seoTitle: string
@@ -10,7 +11,7 @@ export interface ProductSEOOverride {
 }
 
 export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
-  'JRC-JLR-31-GPS-COMPASS-NNN-31-SENSOR-UNIT-USED': {
+  'jrc-jlr-31-gps-compass-nnn-31-sensor-unit-used': {
     seoTitle: 'Used JRC JLR-31 GPS Compass Full Set (NNN-31) | Aarfa Marine',
     metaDescription:
       'Used JRC JLR-31 GPS compass full set with NNN-31 sensor unit. Heading, position and ship-motion data. Worldwide supply. Get a quote.',
@@ -46,7 +47,7 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
       },
     ],
   },
-  'FTGMDC-FT-8800-CLASS-A-AIS-DISPLAY-CONTROL-UNIT-USED': {
+  'ftgmdc-ft-8800-class-a-ais-display-control-unit-used': {
     seoTitle: 'Used FT-8800 Class A AIS Display Control Unit | Aarfa Marine',
     metaDescription:
       'Used FT-8800 Class A AIS display control unit (display only) for replacement and spares. Shipped worldwide from Alang. Get a quote.',
@@ -85,9 +86,13 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
 
 export function getProductSEOOverride(product: any): ProductSEOOverride | null {
   if (!product) return null
-  const slug = String(product.slug || '').trim()
-  if (slug && PRODUCT_SEO_OVERRIDES[slug]) {
-    return PRODUCT_SEO_OVERRIDES[slug]
+  const rawSlug = String(product.slug || '').trim()
+  const normalizedSlug = rawSlug ? toSlug(rawSlug) : ''
+  if (rawSlug && PRODUCT_SEO_OVERRIDES[rawSlug]) {
+    return PRODUCT_SEO_OVERRIDES[rawSlug]
+  }
+  if (normalizedSlug && PRODUCT_SEO_OVERRIDES[normalizedSlug]) {
+    return PRODUCT_SEO_OVERRIDES[normalizedSlug]
   }
   return null
 }

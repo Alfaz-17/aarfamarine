@@ -62,9 +62,9 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
     .join('\n  ')}
   ${BLOG_POSTS.map((post) => urlNode(`${EXTERNAL_DATA_URL}/blog/${post.slug}`, 'monthly', '0.8', post.updatedAt)).join('\n  ')}
   ${products
-    .filter((p) => !p.canonicalSlug || p.canonicalSlug === p.slug)
-    .map(({ _id, slug, updatedAt }) =>
-      urlNode(`${EXTERNAL_DATA_URL}/products/${encodeURI(slug || _id)}`, 'weekly', '0.85', formatLastMod(updatedAt))
+    .filter((p) => Boolean(p.slug) && (!p.canonicalSlug || p.canonicalSlug === p.slug))
+    .map(({ slug, updatedAt }) =>
+      urlNode(`${EXTERNAL_DATA_URL}/products/${encodeURI(toSlug(slug) || slug)}`, 'weekly', '0.85', formatLastMod(updatedAt))
     )
     .join('\n  ')}
 </urlset>`

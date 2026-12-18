@@ -69,11 +69,12 @@ const DynamicProductOrCategoryPage: NextPageWithLayout<DynamicProductOrCategoryP
 export const getStaticPaths: GetStaticPaths = async () => {
   try {
     await connectToDatabase()
-    const products = await Product.find({}).select('_id slug').lean()
+    const products = await Product.find({ slug: { $exists: true, $ne: '' } }).select('slug').lean()
     const categoryPaths = MAIN_CATEGORY_SLUGS.map((slug) => ({ params: { id: slug } }))
-    const productPaths = products.map((p: any) => ({
-      params: { id: (p.slug || p._id.toString()) as string },
-    }))
+    const productPaths = products
+      .map((p: any) => toSlug(p.slug || ''))
+      .filter(Boolean)
+      .map((slug: string) => ({ params: { id: slug } }))
     return {
       paths: [...categoryPaths, ...productPaths],
       fallback: 'blocking',
@@ -90,10 +91,24 @@ export const getStaticProps: GetStaticProps = async (context) => {
   try {
     await connectToDatabase()
     const { id } = context.params as { id: string }
-    const lowerId = id.toLowerCase()
+    let rawId = id
+    try {
+      rawId = decodeURIComponent(id)
+    } catch {
+      rawId = id
+    }
+    const lowerId = rawId.toLowerCase()
 
     // 1. Check if this path is a clean main category URL (/products/navigation, etc.)
     if (isMainCategorySlug(lowerId)) {
+      if (rawId !== lowerId) {
+        return {
+          redirect: {
+            destination: `/products/${lowerId}`,
+            statusCode: 301,
+          },
+        }
+      }
       const mainCategoryName = MAIN_CATEGORY_MAP[lowerId].name
       const [subCategories, allBrands] = await Promise.all([
         Category.find({ mainCategory: mainCategoryName }).sort({ name: 1 }).lean(),
@@ -120,14 +135,56 @@ export const getStaticProps: GetStaticProps = async (context) => {
       }
     }
 
-    // 2. Otherwise resolve individual product by ObjectId or slug
-    const isObjectId = /^[0-9a-fA-F]{24}$/.test(id)
+    // 2. Redirect ObjectId URLs permanently (301) to their canonical slug URL
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(rawId)
+    if (isObjectId) {
+      const byId = await Product.findById(rawId).select('slug canonicalSlug').lean()
+      if (!byId) {
+        return { notFound: true }
+      }
+      const targetSlug = toSlug(byId.canonicalSlug || byId.slug || '')
+      if (targetSlug) {
+        return {
+          redirect: {
+            destination: `/products/${targetSlug}`,
+            statusCode: 301,
+          },
+        }
+      }
+    }
+
+    // 3. Resolve product by canonical lowercase slug; 301-redirect uppercase or encoded variants
+    const normalizedSlug = toSlug(rawId)
     const product = isObjectId
-      ? await Product.findById(id).populate('category brand').lean()
-      : await Product.findOne({ slug: id }).populate('category brand').lean()
+      ? await Product.findById(rawId).populate('category brand').lean()
+      : await Product.findOne({ slug: rawId }).populate('category brand').lean()
+
+    if (!product && normalizedSlug) {
+      const normalizedTarget = await Product.findOne({ slug: normalizedSlug }).select('slug').lean()
+      if (normalizedTarget?.slug) {
+        return {
+          redirect: {
+            destination: `/products/${toSlug(normalizedTarget.slug) || normalizedTarget.slug}`,
+            statusCode: 301,
+          },
+        }
+      }
+    }
 
     if (!product) {
       return { notFound: true }
+    }
+
+    if (!isObjectId && product.slug) {
+      const canonicalSlug = toSlug(product.slug) || product.slug
+      if (rawId !== canonicalSlug) {
+        return {
+          redirect: {
+            destination: `/products/${canonicalSlug}`,
+            statusCode: 301,
+          },
+        }
+      }
     }
 
     let relatedProducts: any[] = []
@@ -151,7 +208,11 @@ export const getStaticProps: GetStaticProps = async (context) => {
     const normalizedInferred = toSlug(inferredBrand)
     const matchedBrand = allBrands.find((b: any) => {
       const bSlug = toSlug(b.name)
-      return bSlug === normalizedInferred || (bSlug === 'consillium' && normalizedInferred === 'consilium')
+      return (
+        bSlug === normalizedInferred ||
+        (bSlug === 'consillium' && normalizedInferred === 'consilium') ||
+        (bSlug === 'tokyo-keiki' && normalizedInferred === 'tokimec')
+      )
     })
     const matchedBrandSlug = matchedBrand ? toSlug(matchedBrand.name) : null
 

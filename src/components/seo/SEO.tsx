@@ -42,6 +42,7 @@ export function SEO({
 }: SEOProps) {
   const router = useRouter()
   const cleanAsPath = (router.asPath || '/').split('?')[0].split('#')[0]
+  const normalizedPath = cleanAsPath.length > 1 ? cleanAsPath.replace(/\/+$/, '') : cleanAsPath
 
   const seoTitle = title
     ? title.includes(SITE_CONFIG.name)
@@ -51,7 +52,7 @@ export function SEO({
   const seoDescription = description || siteMetadata.description
   const seoUrl = canonicalUrl
     ? `${siteMetadata.siteUrl}${canonicalUrl === '/' ? '' : canonicalUrl}`
-    : `${siteMetadata.siteUrl}${cleanAsPath === '/' ? '' : cleanAsPath}`
+    : `${siteMetadata.siteUrl}${normalizedPath === '/' ? '' : normalizedPath}`
   const seoImage = ogImage
     ? ogImage.startsWith('http')
       ? ogImage
@@ -69,8 +70,8 @@ export function SEO({
       <meta key="keywords" name="keywords" content={seoKeywords} />
       <meta key="author" name="author" content={siteMetadata.title} />
 
-      {/* Canonical URL */}
-      <link key="canonical" rel="canonical" href={seoUrl} />
+      {/* Canonical URL (omitted on noindex pages such as 404) */}
+      {!noindex && <link key="canonical" rel="canonical" href={seoUrl} />}
 
       {/* Robots Control */}
       {noindex ? (
