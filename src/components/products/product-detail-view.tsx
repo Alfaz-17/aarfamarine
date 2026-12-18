@@ -8,7 +8,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
-import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, MessageCircle, Camera, PackageCheck, PackageX } from 'lucide-react'
+import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, Camera, PackageCheck, PackageX } from 'lucide-react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import Chip from '@mui/material/Chip'
@@ -112,7 +112,7 @@ export default function ProductDetailView({
         ['Included Items', includedSummary],
         ['Not Included', notIncludedSummary],
         ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
-        ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (use quote form or WhatsApp)'],
+        ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (submit Request Quote form)'],
         ['Availability', availabilityLabel],
         ['Condition & Inspection Note', conditionNote],
       ]
@@ -127,7 +127,7 @@ export default function ProductDetailView({
           ['Included Items', includedSummary],
           ['Not Included', notIncludedSummary],
           ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
-          ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (use quote form or WhatsApp)'],
+          ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (submit Request Quote form)'],
           ['Availability', availabilityLabel],
           ['Condition & Inspection Note', conditionNote],
         ]
@@ -137,13 +137,6 @@ export default function ProductDetailView({
   const handleRequestQuoteClick = () => {
     setIsModalOpen(true)
   }
-
-  const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Aarfa Marine, I would like a quote for ${product.title}.`
-  )}`
-  const photosWhatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Aarfa Marine, please share unit and nameplate photos for ${product.title}.`
-  )}`
 
   return (
     <>
@@ -299,24 +292,12 @@ export default function ProductDetailView({
                     </Typography>
                     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.25, justifyContent: 'center' }}>
                       <Button
-                        component="a"
-                        href={photosWhatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackEvent('whatsapp_click', { location: 'photos_on_request', product: product.title })}
-                        variant="contained"
-                        startIcon={<MessageCircle size={17} />}
-                        sx={{ bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' }, fontWeight: 700 }}
-                      >
-                        Get Photos on WhatsApp
-                      </Button>
-                      <Button
                         type="button"
                         onClick={handleRequestQuoteClick}
-                        variant="outlined"
-                        sx={{ fontWeight: 700 }}
+                        variant="contained"
+                        sx={{ fontWeight: 700, px: 3 }}
                       >
-                        Request Quote
+                        Request Photos / Quote
                       </Button>
                     </Box>
                   </Box>
@@ -477,7 +458,7 @@ export default function ProductDetailView({
                 </Box>
               </Box>
 
-              {/* Primary & Direct CTAs */}
+              {/* Primary CTA */}
               <Box sx={{ display: 'flex', gap: 1.5, mb: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                 <Button
                   onClick={handleRequestQuoteClick}
@@ -486,25 +467,6 @@ export default function ProductDetailView({
                   sx={{ py: 1.5, px: 4, fontWeight: 700, flex: 1 }}
                 >
                   Request Quote
-                </Button>
-                <Button
-                  component="a"
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('whatsapp_click', { location: 'product_page', product: product.title })}
-                  variant="contained"
-                  size="large"
-                  startIcon={<MessageCircle size={18} />}
-                  sx={{
-                    py: 1.5,
-                    px: 3,
-                    fontWeight: 700,
-                    bgcolor: '#16A34A',
-                    '&:hover': { bgcolor: '#15803D' },
-                  }}
-                >
-                  WhatsApp Sales
                 </Button>
               </Box>
 
@@ -663,23 +625,6 @@ export default function ProductDetailView({
                   <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
                     <Button
                       component="a"
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackEvent('whatsapp_click', { location: 'product_bottom_cta', product: product.title })}
-                      variant="contained"
-                      size="large"
-                      startIcon={<MessageCircle size={18} />}
-                      sx={{
-                        bgcolor: '#16A34A',
-                        '&:hover': { bgcolor: '#15803D' },
-                        fontWeight: 700,
-                      }}
-                    >
-                      WhatsApp Sales
-                    </Button>
-                    <Button
-                      component="a"
                       href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
                       onClick={() => trackEvent('phone_click', { location: 'product_bottom_cta', product: product.title })}
                       variant="outlined"
@@ -746,22 +691,9 @@ export default function ProductDetailView({
           onClick={handleRequestQuoteClick}
           variant="contained"
           size="small"
-          sx={{ flex: 1.4, py: 1.1, fontWeight: 700, fontSize: '0.82rem' }}
+          sx={{ flex: 1, py: 1.1, fontWeight: 700, fontSize: '0.85rem' }}
         >
           Request Quote
-        </Button>
-        <Button
-          component="a"
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackEvent('whatsapp_click', { location: 'mobile_sticky_bar', product: product.title })}
-          variant="contained"
-          size="small"
-          startIcon={<MessageCircle size={15} />}
-          sx={{ flex: 1, py: 1.1, fontWeight: 700, fontSize: '0.82rem', bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' } }}
-        >
-          WhatsApp
         </Button>
         <Button
           component="a"
@@ -770,7 +702,7 @@ export default function ProductDetailView({
           variant="outlined"
           size="small"
           aria-label="Call Aarfa Marine"
-          sx={{ minWidth: 44, py: 1.1, px: 1.25, fontWeight: 700 }}
+          sx={{ minWidth: 48, py: 1.1, px: 1.5, fontWeight: 700 }}
         >
           <Phone size={17} />
         </Button>

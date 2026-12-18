@@ -10,7 +10,7 @@ import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import { Building2, Mail, Phone, Send, Minus, Plus, MessageCircle } from 'lucide-react'
+import { Building2, Mail, Phone, Send, Minus, Plus } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { trackEvent } from '@/lib/analytics'
 
@@ -104,16 +104,13 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
       }
       router.push(`/thank-you?item=${encodeURIComponent(productTitle)}&qty=${cleanQty}`)
     } catch (err: any) {
-      setError(err?.message || 'Unable to submit request right now. Please try WhatsApp or email.')
+      setError(err?.message || 'Unable to submit request right now. Please try phone or email.')
     } finally {
       setLoading(false)
     }
   }
 
   const isModal = variant === 'modal'
-  const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    `Hello Aarfa Marine, I would like a quote for ${quantity}x ${productTitle}.`
-  )}`
 
   return (
     <Box
@@ -324,17 +321,6 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
             >
               <Mail size={14} />
               <span>{SITE_CONFIG.primaryEmail}</span>
-            </Box>
-            <Box
-              component="a"
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent('whatsapp_click', { location: 'product_inquiry_card', product: productTitle })}
-              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: '#15803D', fontWeight: 700, textDecoration: 'none' }}
-            >
-              <MessageCircle size={14} />
-              <span>WhatsApp</span>
             </Box>
           </Box>
         </Box>
