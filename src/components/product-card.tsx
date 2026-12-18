@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Link from 'next/link'
 import Image from 'next/image'
+import CameraAltOutlinedIcon from '@mui/icons-material/CameraAltOutlined'
 
 interface ProductCardProps {
   product: any
@@ -128,9 +129,12 @@ const ProductCard: FC<ProductCardProps> = ({ product, tone = 'dark' }) => {
             }}
           />
         ) : (
-          <Typography variant="body2" sx={{ color: isLight ? 'text.secondary' : 'rgba(255,255,255,0.4)' }}>
-            No Image Available
-          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.75, px: 2, textAlign: 'center', color: isLight ? 'text.secondary' : 'rgba(255,255,255,0.6)' }}>
+            <CameraAltOutlinedIcon sx={{ fontSize: 30, opacity: 0.7 }} />
+            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+              Photos on Request
+            </Typography>
+          </Box>
         )}
         {/* Hover gradient overlay */}
         <Box

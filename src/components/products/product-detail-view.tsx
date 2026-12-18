@@ -8,7 +8,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
-import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, MessageCircle } from 'lucide-react'
+import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, MessageCircle, Camera, PackageCheck, PackageX } from 'lucide-react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import Chip from '@mui/material/Chip'
@@ -34,7 +34,10 @@ import {
   buildProductOverviewContent,
   buildProductSeoMeta,
   extractModelCode,
+  getConditionNote,
   getIncludedItemsSummary,
+  getNotIncludedSummary,
+  getProductImageAlt,
   getSingularCategoryLabel,
   inferProductBrand,
   normalizeSpecifications,
@@ -62,7 +65,9 @@ export default function ProductDetailView({
   const allImages = [product.image, ...(product.images || [])].filter(
     (img, idx, arr) => Boolean(img) && arr.indexOf(img) === idx
   )
-  const [selectedImage, setSelectedImage] = useState<string>(allImages[0] || '/images/marine-bridge.jpg')
+  const [selectedIdx, setSelectedIdx] = useState<number>(0)
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
+  const selectedImage = allImages[selectedIdx] || ''
 
   const override = getProductSEOOverride(product)
   const brandName = inferProductBrand(product)
@@ -77,7 +82,12 @@ export default function ProductDetailView({
   const overviewContent = buildProductOverviewContent(product, override)
   const introParagraphs = overviewContent.introParagraphs
   const customSpecRows = normalizeSpecifications(product.specifications)
-  const faqs = override ? override.faqs : buildProductFaqs(product)
+  const hasEditableFaqs = Array.isArray(product?.faq) && product.faq.some((f: any) => f?.question && f?.answer)
+  const faqs = hasEditableFaqs
+    ? buildProductFaqs(product)
+    : override
+      ? override.faqs
+      : buildProductFaqs(product)
 
   const availabilityLabel =
     product.availability === 'out-of-stock'
@@ -86,22 +96,41 @@ export default function ProductDetailView({
         ? 'On Demand'
         : 'In Stock'
 
+  const conditionLabel = product.condition === 'reconditioned' ? 'Reconditioned' : 'Used / Reconditioned'
   const includedSummary = getIncludedItemsSummary(product)
-  const canonicalSlugValue = encodeURI(product.canonicalSlug || product.slug || product._id)
+  const notIncludedSummary = getNotIncludedSummary(product)
+  const conditionNote = getConditionNote(product)
+  const canonicalSlugValue = encodeURI(toSlug(product.canonicalSlug || product.slug || '') || product._id)
 
-  const coreSpecRows: Array<[string, string]> = override
-    ? override.specRows
-    : [
+  const coreSpecRows: Array<[string, string]> = hasEditableFaqs || product.notIncluded || product.conditionNote
+    ? [
         ['Brand', brandName || 'OEM'],
         ['Model', modelCode || h1Text.replace(/^Used\s+/i, '')],
+        ...(product.sku ? [['Part Number / SKU', String(product.sku)] as [string, string]] : []),
         ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
-        ['Condition', 'Used / Reconditioned'],
-        ['Included items', includedSummary],
+        ['Condition', conditionLabel],
+        ['Included Items', includedSummary],
+        ['Not Included', notIncludedSummary],
         ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
-        ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (use inquiry card or WhatsApp for quote)'],
+        ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (use quote form or WhatsApp)'],
         ['Availability', availabilityLabel],
-        ['Testing & Warranty Terms', 'Confirmed in writing on quotation'],
+        ['Condition & Inspection Note', conditionNote],
       ]
+    : override
+      ? override.specRows
+      : [
+          ['Brand', brandName || 'OEM'],
+          ['Model', modelCode || h1Text.replace(/^Used\s+/i, '')],
+          ...(product.sku ? [['Part Number / SKU', String(product.sku)] as [string, string]] : []),
+          ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
+          ['Condition', conditionLabel],
+          ['Included Items', includedSummary],
+          ['Not Included', notIncludedSummary],
+          ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
+          ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (use quote form or WhatsApp)'],
+          ['Availability', availabilityLabel],
+          ['Condition & Inspection Note', conditionNote],
+        ]
 
   const allSpecRows = [...coreSpecRows, ...customSpecRows]
 
@@ -112,6 +141,9 @@ export default function ProductDetailView({
   const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     `Hello Aarfa Marine, I would like a quote for ${product.title}.`
   )}`
+  const photosWhatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+    `Hello Aarfa Marine, please share unit and nameplate photos for ${product.title}.`
+  )}`
 
   return (
     <>
@@ -119,7 +151,7 @@ export default function ProductDetailView({
         title={seoTitle}
         description={seoDesc}
         canonicalUrl={`/products/${canonicalSlugValue}`}
-        ogImage={selectedImage || product.image}
+        ogImage={selectedImage || undefined}
         ogType="product"
         keywords={[
           h1Text,
@@ -135,9 +167,9 @@ export default function ProductDetailView({
       <ProductStructuredData product={product} />
       <FAQStructuredData faqs={faqs} />
 
-      <PageHero title={h1Text} image={selectedImage} compact headingComponent="div" />
+      <PageHero title={h1Text} image={selectedImage || '/images/marine-bridge.jpg'} compact headingComponent="div" />
 
-      <Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.paper' }}>
+      <Box sx={{ pt: { xs: 5, md: 8 }, pb: { xs: 14, md: 8 }, bgcolor: 'background.paper' }}>
         <Container maxWidth="lg">
           {/* Breadcrumbs and Back Navigation */}
           <Box
@@ -211,16 +243,22 @@ export default function ProductDetailView({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minHeight: { xs: 350, sm: 450, md: 520 },
+                  minHeight: { xs: 340, sm: 420, md: 480 },
                   position: 'relative',
-                  cursor: 'pointer',
+                  cursor: selectedImage && !failedImages[selectedImage] ? 'pointer' : 'default',
                   transition: 'transform 0.2s',
                   boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
                   border: '1px solid',
                   borderColor: 'divider',
-                  '&:hover': { transform: 'scale(1.01)', borderColor: 'primary.main' },
+                  '&:hover': selectedImage && !failedImages[selectedImage]
+                    ? { transform: 'scale(1.01)', borderColor: 'primary.main' }
+                    : undefined,
                 }}
-                onClick={() => setLightboxImage(selectedImage)}
+                onClick={() => {
+                  if (selectedImage && !failedImages[selectedImage]) {
+                    setLightboxImage(selectedImage)
+                  }
+                }}
               >
                 {product.featured && (
                   <Chip
@@ -229,14 +267,59 @@ export default function ProductDetailView({
                     sx={{ position: 'absolute', top: 16, left: 16, fontWeight: 700, zIndex: 1 }}
                   />
                 )}
-                {selectedImage ? (
+                {selectedImage && !failedImages[selectedImage] ? (
                   <img
                     src={selectedImage}
-                    alt={`${h1Text} unit`}
-                    style={{ width: '100%', height: '100%', objectFit: 'contain', maxHeight: 500 }}
+                    alt={getProductImageAlt(product, selectedIdx, h1Text, brandName)}
+                    onError={() => setFailedImages((prev) => ({ ...prev, [selectedImage]: true }))}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', maxHeight: 480 }}
                   />
                 ) : (
-                  <Typography color="text.secondary">No Image Available</Typography>
+                  <Box sx={{ textAlign: 'center', px: { xs: 2, sm: 4 }, py: 4, maxWidth: 420 }}>
+                    <Box
+                      sx={{
+                        width: 64,
+                        height: 64,
+                        borderRadius: '50%',
+                        bgcolor: '#1E5FA614',
+                        color: 'primary.main',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        mb: 2,
+                      }}
+                    >
+                      <Camera size={30} />
+                    </Box>
+                    <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
+                      Photos on Request
+                    </Typography>
+                    <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', lineHeight: 1.65, mb: 3 }}>
+                      Request real shelf, connector, and serial nameplate photos for {h1Text} directly from our Bhavnagar stock team.
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.25, justifyContent: 'center' }}>
+                      <Button
+                        component="a"
+                        href={photosWhatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackEvent('whatsapp_click', { location: 'photos_on_request', product: product.title })}
+                        variant="contained"
+                        startIcon={<MessageCircle size={17} />}
+                        sx={{ bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' }, fontWeight: 700 }}
+                      >
+                        Get Photos on WhatsApp
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={handleRequestQuoteClick}
+                        variant="outlined"
+                        sx={{ fontWeight: 700 }}
+                      >
+                        Request Quote
+                      </Button>
+                    </Box>
+                  </Box>
                 )}
               </Box>
 
@@ -269,15 +352,15 @@ export default function ProductDetailView({
                         justifyContent: 'center',
                         cursor: 'pointer',
                         border: '2px solid',
-                        borderColor: selectedImage === img ? 'primary.main' : 'divider',
+                        borderColor: selectedIdx === idx ? 'primary.main' : 'divider',
                         transition: 'all 0.2s',
                         '&:hover': { borderColor: 'primary.main', transform: 'translateY(-2px)' },
                       }}
-                      onClick={() => setSelectedImage(img)}
+                      onClick={() => setSelectedIdx(idx)}
                     >
                       <img
                         src={img}
-                        alt={`${h1Text}${brandName ? ` by ${brandName}` : ''} inspection view ${idx + 1}`}
+                        alt={getProductImageAlt(product, idx, h1Text, brandName)}
                         loading="lazy"
                         style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
                       />
@@ -336,31 +419,60 @@ export default function ProductDetailView({
                 </Typography>
               ))}
 
-              {/* Sourcing & Quotation Transparency Block */}
+              {/* What Is Included / Not Included & Condition Note */}
+              <Grid container spacing={1.5} sx={{ mt: 1, mb: 2.5 }}>
+                <Grid item xs={12} sm={6}>
+                  <Box sx={{ p: 2, height: '100%', borderRadius: 1.5, bgcolor: '#ECFDF5', border: '1px solid #A7F3D0' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#065F46', mb: 0.75 }}>
+                      <PackageCheck size={17} />
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                        What Is Included
+                      </Typography>
+                    </Box>
+                    <Typography sx={{ color: '#064E3B', fontSize: '0.86rem', lineHeight: 1.55 }}>
+                      {includedSummary}
+                    </Typography>
+                  </Box>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Box sx={{ p: 2, height: '100%', borderRadius: 1.5, bgcolor: '#FEF2F2', border: '1px solid #FECACA' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#991B1B', mb: 0.75 }}>
+                      <PackageX size={17} />
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                        Not Included
+                      </Typography>
+                    </Box>
+                    <Typography sx={{ color: '#7F1D1D', fontSize: '0.86rem', lineHeight: 1.55 }}>
+                      {notIncludedSummary}
+                    </Typography>
+                  </Box>
+                </Grid>
+              </Grid>
+
+              {/* Condition & Sourcing Note */}
               <Box
                 sx={{
-                  p: 2.5,
-                  mt: 2,
-                  mb: 4,
+                  p: 2.25,
+                  mb: 3.5,
                   borderRadius: 1.5,
                   bgcolor: '#F8FAFC',
                   border: '1px solid',
                   borderColor: 'divider',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 1.25,
+                  gap: 1,
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'primary.main', fontWeight: 700 }}>
-                  <ShieldCheck size={20} />
-                  <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                    Alang Sourcing &amp; Quotation Details
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'primary.main', fontWeight: 700 }}>
+                  <ShieldCheck size={19} />
+                  <Typography sx={{ fontWeight: 800, fontSize: '0.92rem' }}>
+                    Condition Note ({conditionLabel})
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                   <CheckCircle2 size={16} color="#059669" style={{ marginTop: 3, flexShrink: 0 }} />
-                  <Typography sx={{ fontSize: '0.88rem', color: 'text.secondary' }}>
-                    {SITE_CONFIG.warrantyStatement}
+                  <Typography sx={{ fontSize: '0.87rem', color: 'text.secondary', lineHeight: 1.6 }}>
+                    {conditionNote}
                   </Typography>
                 </Box>
               </Box>
@@ -428,6 +540,11 @@ export default function ProductDetailView({
               ))}
             </Box>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+              <Link href={`/products/${mainCatSlug}`} passHref>
+                <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                  All {mainCatName} Equipment
+                </Button>
+              </Link>
               {categoryName && (
                 <Link href={`/products/${mainCatSlug}/${subCatSlug}`} passHref>
                   <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
@@ -585,11 +702,14 @@ export default function ProductDetailView({
             </Grid>
           </Box>
 
-          {/* Related Products Section */}
+          {/* Related Parts & Compatible Equipment */}
           {relatedProducts && relatedProducts.length > 0 && (
             <Box sx={{ mt: 9, pt: 6, borderTop: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h2" sx={{ fontSize: '1.6rem', fontWeight: 800, mb: 4, color: 'primary.main' }}>
-                Related Marine Equipment
+              <Typography variant="h2" sx={{ fontSize: '1.6rem', fontWeight: 800, mb: 0.75, color: 'primary.main' }}>
+                Related Parts &amp; Compatible Units
+              </Typography>
+              <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mb: 4 }}>
+                Compatible sensors, antennas, printers, cables, junction boxes &amp; sister units.
               </Typography>
               <Grid container spacing={3}>
                 {relatedProducts.map((relProduct) => (
@@ -601,6 +721,59 @@ export default function ProductDetailView({
             </Box>
           )}
         </Container>
+      </Box>
+
+      {/* Sticky Mobile Action Bar */}
+      <Box
+        sx={{
+          display: { xs: 'flex', md: 'none' },
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1100,
+          bgcolor: 'common.white',
+          borderTop: '1px solid',
+          borderColor: 'divider',
+          boxShadow: '0 -6px 24px rgba(10, 25, 47, 0.12)',
+          px: 1.5,
+          py: 1.25,
+          gap: 1,
+          alignItems: 'center',
+        }}
+      >
+        <Button
+          onClick={handleRequestQuoteClick}
+          variant="contained"
+          size="small"
+          sx={{ flex: 1.4, py: 1.1, fontWeight: 700, fontSize: '0.82rem' }}
+        >
+          Request Quote
+        </Button>
+        <Button
+          component="a"
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent('whatsapp_click', { location: 'mobile_sticky_bar', product: product.title })}
+          variant="contained"
+          size="small"
+          startIcon={<MessageCircle size={15} />}
+          sx={{ flex: 1, py: 1.1, fontWeight: 700, fontSize: '0.82rem', bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' } }}
+        >
+          WhatsApp
+        </Button>
+        <Button
+          component="a"
+          href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
+          onClick={() => trackEvent('phone_click', { location: 'mobile_sticky_bar', product: product.title })}
+          variant="outlined"
+          size="small"
+          aria-label="Call Aarfa Marine"
+          sx={{ minWidth: 44, py: 1.1, px: 1.25, fontWeight: 700 }}
+        >
+          <Phone size={17} />
+        </Button>
       </Box>
 
       <Dialog

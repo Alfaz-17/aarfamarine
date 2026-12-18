@@ -8,16 +8,26 @@ import api from '@/lib/api';
 import Link from 'next/link';
 import CropModal from '@/components/common/CropModal';
 import AdminLayout from '@/components/admin/admin-layout';
+import { AdminProductSeoFields } from '@/components/admin/product-seo-fields';
 
 export default function AdminProductFormPage() {
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
+    seoTitle: '',
     metaTitle: '',
     metaDescription: '',
+    h1: '',
+    shortDescription: '',
     description: '',
     brandName: '',
     category: '',
+    condition: 'used',
+    conditionNote: '',
+    includedItems: '',
+    notIncluded: '',
+    faq: [] as Array<{ question: string; answer: string }>,
+    imageAltTexts: [] as string[],
     keywords: [] as string[],
     specifications: {} as any,
     featured: false
@@ -133,8 +143,9 @@ export default function AdminProductFormPage() {
         title: data.title || prev.title,
         description: data.description || prev.description,
         slug: data.slug || prev.slug,
-        metaTitle: data.title || prev.metaTitle,
-        metaDescription: data.metaDescription || prev.metaDescription,
+        seoTitle: (data.title || prev.seoTitle || '').slice(0, 60),
+        metaTitle: (data.title || prev.metaTitle || '').slice(0, 60),
+        metaDescription: (data.metaDescription || prev.metaDescription || '').slice(0, 155),
         brandName: data.brand || prev.brandName,
         keywords: data.keywords || prev.keywords,
         specifications: data.specifications || prev.specifications,
@@ -278,6 +289,8 @@ export default function AdminProductFormPage() {
 
       await api.post("/products", {
         ...formData,
+        metaTitle: formData.seoTitle || formData.metaTitle,
+        longDescription: formData.description,
         image: mainImageUrl,
         images: secondaryImageUrls
       });
@@ -285,9 +298,10 @@ export default function AdminProductFormPage() {
       setMessage({ type: "success", text: "Asset added successfully to registry." });
       // Reset form
       setFormData({ 
-        title: '', slug: '', metaTitle: '', metaDescription: '', 
-        description: '', brandName: '', category: '', 
-        keywords: [], specifications: {}, featured: false 
+        title: '', slug: '', seoTitle: '', metaTitle: '', metaDescription: '', 
+        h1: '', shortDescription: '', description: '', brandName: '', category: '', 
+        condition: 'used', conditionNote: '', includedItems: '', notIncluded: '',
+        faq: [], imageAltTexts: [], keywords: [], specifications: {}, featured: false 
       });
       setImageFile(null);
       setImagePreview('');
@@ -523,38 +537,23 @@ export default function AdminProductFormPage() {
                   <label htmlFor="featured" className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-widest cursor-pointer select-none">Mark as Featured Product</label>
                </div>
 
-                <div className="space-y-2">
-                   <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-widest block">URL Slug</label>
-                   <input
-                     name="slug"
-                     placeholder="product-url-slug"
-                     className="w-full px-4 py-4 bg-slate-950/60 border border-primary-light/20 focus:border-primary-light focus:bg-slate-950 outline-none text-xs text-white font-mono"
-                     value={formData.slug}
-                     onChange={handleChange}
-                   />
-                </div>
-
-                <div className="space-y-2">
-                   <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-widest block">Meta Title</label>
-                   <input
-                     name="metaTitle"
-                     placeholder="Google Search Title"
-                     className="w-full px-4 py-4 bg-slate-950/60 border border-primary-light/20 focus:border-primary-light focus:bg-slate-950 outline-none text-xs text-white font-mono"
-                     value={formData.metaTitle}
-                     onChange={handleChange}
-                   />
-                </div>
-
-                <div className="space-y-2">
-                   <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-widest block">Meta Description</label>
-                   <textarea
-                     name="metaDescription"
-                     placeholder="Short summary for search results (max 160 chars)"
-                     className="w-full px-4 py-4 bg-slate-950/60 border border-primary-light/20 focus:border-primary-light focus:bg-slate-950 outline-none text-xs text-white font-mono min-h-[100px]"
-                     value={formData.metaDescription}
-                     onChange={handleChange}
-                   />
-                </div>
+               <AdminProductSeoFields
+                 values={{
+                   slug: formData.slug,
+                   seoTitle: formData.seoTitle,
+                   metaDescription: formData.metaDescription,
+                   h1: formData.h1,
+                   shortDescription: formData.shortDescription,
+                   condition: formData.condition,
+                   conditionNote: formData.conditionNote,
+                   includedItems: formData.includedItems,
+                   notIncluded: formData.notIncluded,
+                   faq: formData.faq,
+                   imageAltTexts: formData.imageAltTexts,
+                 }}
+                 onChange={(name, val) => setFormData((prev) => ({ ...prev, [name]: val, ...(name === 'seoTitle' ? { metaTitle: val } : {}) }))}
+                 galleryPreviews={[imagePreview, ...imagePreviews].filter(Boolean)}
+               />
             </div>
           </div>
 
@@ -565,7 +564,7 @@ export default function AdminProductFormPage() {
             <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-primary-light/40" />
             <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-primary-light/40" />
 
-            <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-primary-light border-b border-slate-800 pb-4 mb-6 m-0">Detailed Specs & Notes</h2>
+            <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-primary-light border-b border-slate-800 pb-4 mb-6 m-0">Long Description &amp; Notes</h2>
             <textarea
               name="description"
               placeholder="Enter comprehensive product specification, condition, model numbers, OEM availability, etc."

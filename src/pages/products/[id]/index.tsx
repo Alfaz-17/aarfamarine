@@ -187,18 +187,6 @@ export const getStaticProps: GetStaticProps = async (context) => {
       }
     }
 
-    let relatedProducts: any[] = []
-    if (product.category) {
-      relatedProducts = await Product.find({
-        category: product.category._id,
-        _id: { $ne: product._id },
-      })
-        .populate('category', 'name slug mainCategory')
-        .populate('brand', 'name')
-        .limit(4)
-        .lean()
-    }
-
     const inferredBrand = inferProductBrand(product)
     const [allBrands, allServices] = await Promise.all([
       Brand.find({}).select('name').lean(),
@@ -216,6 +204,61 @@ export const getStaticProps: GetStaticProps = async (context) => {
     })
     const matchedBrandSlug = matchedBrand ? toSlug(matchedBrand.name) : null
 
+    // Prioritize compatible spare parts (sensors, antennas, printers, junction boxes, cables, ATUs) then category/brand matches
+    const relatedProducts: any[] = []
+    const seenIds = new Set<string>([String(product._id)])
+    const pushUnique = (docs: any[]) => {
+      for (const doc of docs) {
+        const docId = String(doc._id)
+        if (!seenIds.has(docId) && relatedProducts.length < 4) {
+          seenIds.add(docId)
+          relatedProducts.push(doc)
+        }
+      }
+    }
+
+    const baseCanonicalFilter: any = {
+      $or: [{ canonicalSlug: { $exists: false } }, { canonicalSlug: null }, { canonicalSlug: '' }],
+    }
+    const partRegex = 'sensor|antenna|printer|junction box|cable|power supply|transducer|atu'
+    if (inferredBrand) {
+      const escapedBrand = inferredBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const brandParts = await Product.find({
+        _id: { $nin: Array.from(seenIds) },
+        $and: [
+          baseCanonicalFilter,
+          {
+            $or: [
+              ...(matchedBrand ? [{ brand: matchedBrand._id }] : []),
+              { brandName: { $regex: escapedBrand, $options: 'i' } },
+              { title: { $regex: escapedBrand, $options: 'i' } },
+            ],
+          },
+          { title: { $regex: partRegex, $options: 'i' } },
+        ],
+      })
+        .select('title slug description image category brand brandName availability _id')
+        .populate('category', 'name slug mainCategory')
+        .populate('brand', 'name')
+        .limit(2)
+        .lean()
+      pushUnique(brandParts)
+    }
+
+    if (relatedProducts.length < 4 && product.category) {
+      const catItems = await Product.find({
+        category: product.category._id,
+        _id: { $nin: Array.from(seenIds) },
+        ...baseCanonicalFilter,
+      })
+        .select('title slug description image category brand brandName availability _id')
+        .populate('category', 'name slug mainCategory')
+        .populate('brand', 'name')
+        .limit(4 - relatedProducts.length)
+        .lean()
+      pushUnique(catItems)
+    }
+
     const catTokens = toSlug(product.category?.name || '').split('-').filter((t) => t.length >= 3)
     const matchedService = allServices.find((s: any) => {
       const sSlug = toSlug(s.name)
@@ -228,10 +271,11 @@ export const getStaticProps: GetStaticProps = async (context) => {
     })
     const matchedServiceSlug = matchedService ? toSlug(matchedService.name) : null
 
-    // Backfill up to 4 related items via inferred brand or sibling main category if subcategory has < 4 items
     if (relatedProducts.length < 4) {
-      const existingIds = [product._id, ...relatedProducts.map((rp: any) => rp._id)]
-      const fallbackFilter: any = { _id: { $nin: existingIds } }
+      const fallbackFilter: any = {
+        _id: { $nin: Array.from(seenIds) },
+        ...baseCanonicalFilter,
+      }
       if (inferredBrand) {
         const escapedBrand = inferredBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         fallbackFilter.$or = [
@@ -241,11 +285,12 @@ export const getStaticProps: GetStaticProps = async (context) => {
         ]
       }
       const extras = await Product.find(fallbackFilter)
+        .select('title slug description image category brand brandName availability _id')
         .populate('category', 'name slug mainCategory')
         .populate('brand', 'name')
         .limit(4 - relatedProducts.length)
         .lean()
-      relatedProducts = [...relatedProducts, ...extras]
+      pushUnique(extras)
     }
 
     return {

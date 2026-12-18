@@ -57,6 +57,7 @@ const ServiceDetailPage: NextPageWithLayout<ServiceDetailProps> = ({ service, ot
         subtitle={service.dec}
         image={service.img || '/images/marine-radio.jpg'}
         compact
+        headingComponent="div"
       />
 
       <Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.default' }}>

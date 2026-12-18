@@ -69,6 +69,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         }
         payload.slug = candidate
       }
+      if (typeof payload.seoTitle === 'string' && payload.seoTitle.trim()) {
+        payload.seoTitle = payload.seoTitle.trim().slice(0, 60)
+        payload.metaTitle = payload.seoTitle
+      } else if (typeof payload.metaTitle === 'string' && payload.metaTitle.trim()) {
+        payload.metaTitle = payload.metaTitle.trim().slice(0, 60)
+        payload.seoTitle = payload.metaTitle
+      }
+      if (typeof payload.metaDescription === 'string' && payload.metaDescription.trim()) {
+        payload.metaDescription = payload.metaDescription.trim().slice(0, 155)
+      }
+      if (typeof payload.longDescription === 'string' && payload.longDescription.trim()) {
+        payload.description = payload.longDescription.trim()
+      } else if (typeof payload.description === 'string' && payload.description.trim()) {
+        payload.longDescription = payload.description.trim()
+      }
       if (typeof payload.canonicalSlug === 'string' && payload.canonicalSlug.trim()) {
         payload.canonicalSlug = toSlug(payload.canonicalSlug)
       }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useRouter } from 'next/router'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
@@ -32,6 +33,7 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
   defaultNotes = '',
   onSuccess,
 }) => {
+  const router = useRouter()
   const [contactPersonOrCompany, setContactPersonOrCompany] = useState('')
   const [contact, setContact] = useState('')
   const [quantity, setQuantity] = useState(1)
@@ -98,8 +100,9 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
       setQuantity(1)
 
       if (onSuccess) {
-        setTimeout(() => onSuccess(), 1600)
+        onSuccess()
       }
+      router.push(`/thank-you?item=${encodeURIComponent(productTitle)}&qty=${cleanQty}`)
     } catch (err: any) {
       setError(err?.message || 'Unable to submit request right now. Please try WhatsApp or email.')
     } finally {

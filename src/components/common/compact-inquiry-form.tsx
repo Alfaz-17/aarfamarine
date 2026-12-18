@@ -1,4 +1,5 @@
 import React, { useState, FC } from 'react'
+import { useRouter } from 'next/router'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
@@ -31,6 +32,7 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
   isModal = false,
   onSuccess,
 }) => {
+  const router = useRouter()
   const [contactPersonOrCompany, setContactPersonOrCompany] = useState('')
   const [contact, setContact] = useState('')
   const [quantity, setQuantity] = useState(1)
@@ -89,8 +91,9 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
       setContact('')
       setQuantity(1)
       if (onSuccess) {
-        setTimeout(() => onSuccess(), 1600)
+        onSuccess()
       }
+      router.push(`/thank-you?item=${encodeURIComponent(resolvedItemName)}&qty=${cleanQty}`)
     } catch (err: any) {
       setError(err?.message || 'Something went wrong')
     } finally {

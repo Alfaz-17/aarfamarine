@@ -10,6 +10,7 @@ import { useRouter } from 'next/router';
 import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
 import AdminLayout from '@/components/admin/admin-layout';
+import { AdminProductSeoFields } from '@/components/admin/product-seo-fields';
 
 export default function AdminProductEditPage() {
   const router = useRouter();
@@ -17,9 +18,21 @@ export default function AdminProductEditPage() {
 
   const [formData, setFormData] = useState({
     title: '',
+    slug: '',
+    seoTitle: '',
+    metaTitle: '',
+    metaDescription: '',
+    h1: '',
+    shortDescription: '',
     description: '',
     brandName: '',
     category: '',
+    condition: 'used',
+    conditionNote: '',
+    includedItems: '',
+    notIncluded: '',
+    faq: [] as Array<{ question: string; answer: string }>,
+    imageAltTexts: [] as string[],
     featured: false
   });
   
@@ -77,9 +90,21 @@ export default function AdminProductEditPage() {
         const prod = prodRes.data;
         setFormData({
           title: prod.title || '',
-          description: prod.description || '',
+          slug: prod.slug || '',
+          seoTitle: prod.seoTitle || prod.metaTitle || '',
+          metaTitle: prod.metaTitle || prod.seoTitle || '',
+          metaDescription: prod.metaDescription || '',
+          h1: prod.h1 || '',
+          shortDescription: prod.shortDescription || '',
+          description: prod.longDescription || prod.description || '',
           brandName: prod.brandName || '',
           category: prod.category?._id || prod.category || '',
+          condition: prod.condition === 'reconditioned' ? 'reconditioned' : 'used',
+          conditionNote: prod.conditionNote || '',
+          includedItems: prod.includedItems || '',
+          notIncluded: prod.notIncluded || '',
+          faq: Array.isArray(prod.faq) ? prod.faq : [],
+          imageAltTexts: Array.isArray(prod.imageAltTexts) ? prod.imageAltTexts : [],
           featured: prod.featured || false
         });
         setExistingImage(prod.image || '');
@@ -265,6 +290,8 @@ export default function AdminProductEditPage() {
 
       await api.put(`/products/${id}`, {
         ...formData,
+        metaTitle: formData.seoTitle || formData.metaTitle,
+        longDescription: formData.description,
         image: mainImageUrl,
         images: secondaryImageUrls
       });
@@ -363,19 +390,37 @@ export default function AdminProductEditPage() {
                 </div>
              </div>
 
-             <div className="flex items-center gap-4 pt-4">
-                <input
-                  type="checkbox"
-                  name="featured"
-                  id="featured"
-                  className="w-4 h-4 border-slate-700 bg-slate-950 accent-[#1E5FA6] cursor-pointer"
-                  checked={formData.featured}
-                  onChange={handleChange}
-                />
-                <label htmlFor="featured" className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-widest cursor-pointer select-none">Mark as Featured</label>
-             </div>
-          </div>
-        </div>
+              <div className="flex items-center gap-4 pt-4">
+                 <input
+                   type="checkbox"
+                   name="featured"
+                   id="featured"
+                   className="w-4 h-4 border-slate-700 bg-slate-950 accent-[#1E5FA6] cursor-pointer"
+                   checked={formData.featured}
+                   onChange={handleChange}
+                 />
+                 <label htmlFor="featured" className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-widest cursor-pointer select-none">Mark as Featured</label>
+              </div>
+           </div>
+
+           <AdminProductSeoFields
+             values={{
+               slug: formData.slug,
+               seoTitle: formData.seoTitle,
+               metaDescription: formData.metaDescription,
+               h1: formData.h1,
+               shortDescription: formData.shortDescription,
+               condition: formData.condition,
+               conditionNote: formData.conditionNote,
+               includedItems: formData.includedItems,
+               notIncluded: formData.notIncluded,
+               faq: formData.faq,
+               imageAltTexts: formData.imageAltTexts,
+             }}
+             onChange={(name, val) => setFormData((prev) => ({ ...prev, [name]: val, ...(name === 'seoTitle' ? { metaTitle: val } : {}) }))}
+             galleryPreviews={[imagePreview || existingImage, ...existingImages, ...imagePreviews].filter(Boolean)}
+           />
+         </div>
 
         <div className="space-y-8">
            {/* Main Image */}

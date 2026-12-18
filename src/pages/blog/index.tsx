@@ -36,6 +36,7 @@ const BlogIndexPage: NextPageWithLayout = () => {
         title="Maritime Insights & Technical Guides"
         subtitle="Practical engineering guides on used marine radar, ECDIS, gyro compasses, automation spares, and Alang shipyard sourcing."
         image="/images/marine-bridge.jpg"
+        headingComponent="div"
       />
 
       <Box sx={{ py: { xs: 7, md: 10 }, backgroundColor: 'background.default', minHeight: '60vh' }}>

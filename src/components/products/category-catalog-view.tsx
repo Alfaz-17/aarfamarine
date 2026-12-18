@@ -58,7 +58,7 @@ export default function CategoryCatalogView({
       <BreadcrumbStructuredData items={breadcrumbs} />
       <FAQStructuredData faqs={faqs} />
 
-      <PageHero title={heroTitle} subtitle={heroSubtitle} image={heroImage} compact />
+      <PageHero title={heroTitle} subtitle={heroSubtitle} image={heroImage} compact headingComponent="div" />
 
       <Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.default' }}>
         <Container maxWidth="lg">

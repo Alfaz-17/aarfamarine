@@ -58,6 +58,7 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
         title="Marine Installation & Commissioning Services"
         subtitle="Supply, on-board installation, troubleshooting, and testing of maritime navigation and communication systems."
         image="/images/marine-radio.jpg"
+        headingComponent="div"
       />
 
       {/* Dynamic Services Grid */}

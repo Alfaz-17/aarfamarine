@@ -63,7 +63,7 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
       />
       <FAQStructuredData faqs={post.faqs} />
 
-      <PageHero title={post.title} subtitle={post.excerpt} image={post.image} compact />
+      <PageHero title={post.title} subtitle={post.excerpt} image={post.image} compact headingComponent="div" />
 
       <Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.default' }}>
         <Container maxWidth="md">

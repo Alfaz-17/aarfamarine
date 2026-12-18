@@ -41,6 +41,7 @@ const BrandsIndexPage: NextPageWithLayout<BrandsIndexProps> = ({ brands }) => {
         subtitle="Genuine used and reconditioned OEM navigation, communication, and automation spares across 25+ global maritime manufacturers."
         image="/images/marine-bridge.jpg"
         compact
+        headingComponent="div"
       />
 
       <Box sx={{ py: { xs: 6, md: 9 }, bgcolor: 'background.default' }}>

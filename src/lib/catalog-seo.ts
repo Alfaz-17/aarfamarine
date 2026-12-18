@@ -361,7 +361,7 @@ function fitWithinChars(text: string, maxLen: number): string {
 }
 
 /**
- * Computes SEO title (<60 chars), meta description (<160 chars), and enriched H1 using verified product facts.
+ * Computes SEO title (max 60 chars), meta description (max 155 chars), and H1 using editable DB fields and factual fallbacks.
  */
 export function buildProductSeoMeta(
   product: any,
@@ -371,6 +371,7 @@ export function buildProductSeoMeta(
   const categoryName = product?.category?.name?.trim() || ''
   const singularCat = getSingularCategoryLabel(categoryName)
   const brandName = inferProductBrand(product)
+  const modelCode = extractModelCode(product)
 
   const titleLower = readableTitle.toLowerCase()
   const catKeywords = singularCat
@@ -381,65 +382,64 @@ export function buildProductSeoMeta(
 
   const baseH1 = hasCatKeyword ? readableTitle : `${readableTitle} ${singularCat}`
   const defaultUsedH1 = /^used\b/i.test(baseH1) ? baseH1 : `Used ${baseH1}`
-  const enrichedH1 = override?.h1
-    ? /^used\b/i.test(override.h1)
-      ? override.h1
-      : `Used ${override.h1}`
-    : defaultUsedH1
+  const rawEditableH1 = String(product?.h1 || '').trim()
+  const enrichedH1 = rawEditableH1
+    ? rawEditableH1
+    : override?.h1
+      ? /^used\b/i.test(override.h1)
+        ? override.h1
+        : `Used ${override.h1}`
+      : defaultUsedH1
 
-  let seoTitle = override?.seoTitle || ''
-  if (!seoTitle) {
+  const editableTitle = String(product?.seoTitle || product?.metaTitle || '').trim()
+  let seoTitle = ''
+  if (editableTitle) {
     const suffix = ' | Aarfa Marine'
-    if (product?.metaTitle) {
-      const cleanedMeta = toReadableTitle(
-        String(product.metaTitle)
-          .replace(/\s*\|\s*(Aarfa Marine|Used & Tested)\s*$/gi, '')
-          .trim()
-      )
-      const withUsed = /\bused\b/i.test(cleanedMeta) ? cleanedMeta : `Used ${cleanedMeta}`
-      if (`${withUsed}${suffix}`.length <= 60) {
-        seoTitle = `${withUsed}${suffix}`
-      } else if (`${cleanedMeta}${suffix}`.length <= 60) {
-        seoTitle = `${cleanedMeta}${suffix}`
-      } else {
-        const maxLen = 60 - suffix.length - 1
-        const truncated = withUsed.slice(0, maxLen)
-        const sp = truncated.lastIndexOf(' ')
-        seoTitle = `${(sp > 18 ? truncated.slice(0, sp) : truncated).trim()}…${suffix}`
-      }
+    const cleanedMeta = editableTitle.replace(/\s*\|\s*(Aarfa Marine|Used & Tested)\s*$/gi, '').trim()
+    const formatted = cleanedMeta === cleanedMeta.toUpperCase() ? toReadableTitle(cleanedMeta) : cleanedMeta
+    const withUsed = /\bused\b/i.test(formatted) ? formatted : `Used ${formatted}`
+    if (`${withUsed}${suffix}`.length <= 60) {
+      seoTitle = `${withUsed}${suffix}`
+    } else if (`${formatted}${suffix}`.length <= 60) {
+      seoTitle = `${formatted}${suffix}`
+    } else {
+      const maxLen = 60 - suffix.length - 1
+      const truncated = withUsed.slice(0, maxLen)
+      const sp = truncated.lastIndexOf(' ')
+      seoTitle = `${(sp > 14 ? truncated.slice(0, sp) : truncated).trim()}${suffix}`
+    }
+  } else if (override?.seoTitle) {
+    seoTitle = override.seoTitle.slice(0, 60)
+  } else {
+    const suffix = ' | Aarfa Marine'
+    const patternTitle =
+      brandName && modelCode
+        ? `Used ${brandName} ${modelCode} ${singularCat}`
+        : enrichedH1
+    if (`${patternTitle}${suffix}`.length <= 60) {
+      seoTitle = `${patternTitle}${suffix}`
     } else if (`${enrichedH1}${suffix}`.length <= 60) {
       seoTitle = `${enrichedH1}${suffix}`
     } else if (`Used ${readableTitle}${suffix}`.length <= 60) {
       seoTitle = /^used\b/i.test(readableTitle) ? `${readableTitle}${suffix}` : `Used ${readableTitle}${suffix}`
-    } else if (`${readableTitle}${suffix}`.length <= 60) {
-      seoTitle = `${readableTitle}${suffix}`
     } else {
-      const maxLen = 60 - suffix.length - 1
+      const maxLen = 60 - suffix.length
       const truncated = enrichedH1.slice(0, maxLen)
       const sp = truncated.lastIndexOf(' ')
-      seoTitle = `${(sp > 18 ? truncated.slice(0, sp) : truncated).trim()}…${suffix}`
+      seoTitle = `${(sp > 14 ? truncated.slice(0, sp) : truncated).trim()}${suffix}`
     }
   }
 
-  let seoDesc = override?.metaDescription || ''
-  if (!seoDesc) {
-    if (product?.metaDescription) {
-      const cleanedMeta = cleanProductTextBlocks(String(product.metaDescription))[0] || ''
-      seoDesc = fitWithinChars(cleanedMeta, 160)
-    } else {
-      const brandPhrase = brandName && !titleLower.includes(brandName.toLowerCase()) ? ` by ${brandName}` : ''
-      const catPhrase = hasCatKeyword ? '' : ` ${singularCat.toLowerCase()}`
-      const stockWord = product?.availability === 'out-of-stock' ? 'available on request' : 'in stock'
-      const fullCandidate = `Used ${readableTitle}${catPhrase}${brandPhrase} ${stockWord} at Aarfa Marine, Bhavnagar (Alang shipyard). Request a quote for photos & shipping.`
-      if (fullCandidate.length <= 160) {
-        seoDesc = fullCandidate
-      } else {
-        const shortCandidate = `Used ${readableTitle}${catPhrase} at Aarfa Marine, Bhavnagar (Alang). Request a quote for availability, photos & dispatch.`
-        seoDesc = fitWithinChars(shortCandidate, 160)
-      }
-    }
+  let seoDesc = String(product?.metaDescription || override?.metaDescription || '').trim()
+  if (seoDesc) {
+    const cleanedMeta = cleanProductTextBlocks(seoDesc)[0] || seoDesc
+    seoDesc = fitWithinChars(cleanedMeta, 155)
   } else {
-    seoDesc = fitWithinChars(seoDesc, 160)
+    const condLabel = product?.condition === 'reconditioned' ? 'reconditioned' : 'used'
+    const includedShort = String(product?.includedItems || 'unit as pictured').split('(')[0].trim()
+    const modelLabel = modelCode ? `${brandName ? `${brandName} ` : ''}${modelCode}` : readableTitle
+    const candidate = `${modelLabel} in ${condLabel} condition (${includedShort}), worldwide supply from Alang. Request a quote.`
+    seoDesc = fitWithinChars(candidate, 155)
   }
 
   return { seoTitle, seoDesc, h1: enrichedH1 }
@@ -449,9 +449,10 @@ export function buildProductSeoMeta(
  * Builds factual description text for a product without inventing specs or claims.
  */
 export function buildProductDescription(product: any): string {
-  const cleanedBlocks = cleanProductTextBlocks(product?.description || '')
+  const raw = product?.longDescription || product?.description || ''
+  const cleanedBlocks = cleanProductTextBlocks(raw)
   const joinedClean = cleanedBlocks.join(' ').trim()
-  if (joinedClean.length >= 120) return joinedClean
+  if (joinedClean.length >= 80) return joinedClean
 
   const title = toReadableTitle(product?.title || 'Marine Equipment')
   const brand = inferProductBrand(product)
@@ -482,13 +483,19 @@ export function buildProductOverviewContent(
   const catProfile = CATEGORY_CHECKLIST_NOTES[categoryKey]
 
   let introParagraphs: string[] = []
-  if (override?.introParagraphs && override.introParagraphs.length > 0) {
+  const editableLong = cleanProductTextBlocks(product?.longDescription || '')
+  const editableShort = String(product?.shortDescription || '').trim()
+  if (editableLong.length > 0 && editableLong.join(' ').length >= 80) {
+    introParagraphs = editableLong.slice(0, 4)
+  } else if (override?.introParagraphs && override.introParagraphs.length > 0) {
     introParagraphs = override.introParagraphs
   } else {
     const cleaned = cleanProductTextBlocks(product?.description || '')
     const totalLen = cleaned.join(' ').length
     if (totalLen >= 80) {
       introParagraphs = cleaned.slice(0, 4)
+    } else if (editableShort) {
+      introParagraphs = [editableShort, buildProductDescription(product)]
     } else {
       introParagraphs = [buildProductDescription(product)]
     }
@@ -541,10 +548,53 @@ export function getIncludedItemsSummary(product: any): string {
   return 'Unit as pictured (subject to compatibility and quotation confirmation)'
 }
 
+export function getNotIncludedSummary(product: any): string {
+  const explicit = String(product?.notIncluded || '').trim()
+  if (explicit) return explicit
+
+  const included = getIncludedItemsSummary(product)
+  const paren = included.match(/\(([^)]+)\)/)
+  if (paren && /not included|excluded|depend|separately|confirm/i.test(paren[1])) {
+    return paren[1].charAt(0).toUpperCase() + paren[1].slice(1)
+  }
+  const low = `${product?.title || ''} ${included}`.toLowerCase()
+  if (low.includes('display only') || low.includes('display unit only')) {
+    return 'Transceiver, external antennas, sensors, and cables excluded unless itemized on quotation.'
+  }
+  if (low.includes('antenna')) {
+    return 'Transceiver unit, coaxial cable, and mounting bracket excluded unless stated on quotation.'
+  }
+  return 'External antennas, cables, sensors, and mounting accessories excluded unless itemized on your formal quotation.'
+}
+
+export function getConditionNote(product: any): string {
+  const explicit = String(product?.conditionNote || '').trim()
+  if (explicit) return explicit
+  return SITE_CONFIG.warrantyStatement
+}
+
+export function getProductImageAlt(product: any, index: number, h1Text: string, brandName?: string): string {
+  const custom = Array.isArray(product?.imageAltTexts) ? String(product.imageAltTexts[index] || '').trim() : ''
+  if (custom) return custom
+  return index === 0
+    ? `${h1Text} marine spare unit`
+    : `${h1Text}${brandName ? ` by ${brandName}` : ''} inspection photo ${index + 1}`
+}
+
 /**
- * Generates the 3 core buyer FAQs (compatibility, what is included, worldwide shipping).
+ * Generates editable or fallback buyer FAQs (compatibility, included/excluded scope, worldwide shipping).
  */
 export function buildProductFaqs(product: any): FAQItem[] {
+  const editableFaqs = Array.isArray(product?.faq)
+    ? product.faq.filter((f: any) => f && String(f.question || '').trim() && String(f.answer || '').trim())
+    : []
+  if (editableFaqs.length > 0) {
+    return editableFaqs.map((f: any) => ({
+      question: String(f.question).trim(),
+      answer: String(f.answer).trim(),
+    }))
+  }
+
   const title = toReadableTitle(String(product?.title || 'this unit').replace(/\s+-\s+/g, ' '))
   const brand = inferProductBrand(product) || 'OEM'
   const category = getSingularCategoryLabel(product?.category?.name || 'marine equipment')
@@ -620,8 +670,8 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
       metaDescription:
         'Used and reconditioned marine communication equipment and navigation spare parts from Aarfa Marine, Bhavnagar. Request a quote for worldwide supply.',
       introParagraphs: [
-        'Aarfa Marine supplies used and reconditioned marine communication equipment and navigation spare parts from Bhavnagar, Gujarat, India, sourced from Alang shipyard.',
-        'Browse available communication equipment and spare assemblies below, or send your OEM part number or model details via our Request Quote form to check current stock availability.',
+        'Aarfa Marine supplies used and reconditioned marine communication equipment and navigation spare parts from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipyard. Ship owners, fleet superintendents, and marine electronics technicians rely on our stock for GMDSS consoles, satellite terminals, antennas, and replacement assemblies.',
+        'Whether you are sourcing an obsolete communication unit, a replacement marine antenna, or a complete spare assembly, every listing is quoted with physical condition notes, shelf photographs, and dispatch options to Indian and international ports. Browse listed items below or send your OEM part number via our Request Quote form.',
       ],
       faqs: [
         {
@@ -643,8 +693,8 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
     metaDescription:
       'Used and reconditioned marine automation spares from Alang: engine alarm monitoring, fire alarms, OMD, tank gauging, controllers. Request a quote.',
     introParagraphs: [
-      'Aarfa Marine supplies used and reconditioned marine automation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India. Engineering superintendents and marine technicians browse our catalog for engine room control modules, safety monitors, and automation spares.',
-      'Categories include engine alarm monitoring systems, fire alarm systems, oil mist detectors (OMD), 15 PPM monitors, tank gauging systems, AVR and generator control modules, governor controls, boiler and burner controls, pressure and temperature controllers, flow switches, and switchgear.',
+      'Aarfa Marine supplies used and reconditioned marine automation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India. Engineering superintendents, electrical officers, and ship repair teams browse our catalog for tested engine room control modules, alarm panels, and marine automation spares.',
+      'Our automation scope covers engine alarm monitoring systems, marine fire alarm panels, oil mist detectors (OMD), 15 PPM bilge monitors, tank gauging systems, AVR and generator control modules, governor controls, boiler and burner controllers, pressure and temperature transmitters, and vessel switchboard spares. Request a quote with your nameplate details.',
     ],
     faqs: [
       {
@@ -676,8 +726,8 @@ export function buildSubCategoryCopy(category: any): {
     h1: `Used & Reconditioned ${name}`,
     metaDescription: `Used and reconditioned ${name} (${mainCat.toLowerCase()}) sourced from Alang shipyard by Aarfa Marine, Bhavnagar. Request a quote for stock and pricing.`,
     introParagraphs: [
-      `Aarfa Marine supplies used and reconditioned ${name} equipment and spare parts from Bhavnagar, Gujarat, India, sourced directly from Alang shipyard. Browse listed ${name.toLowerCase()} models below or submit your part number if you need a specific unit.`,
-      `Because stock from Alang updates regularly, pricing, physical condition, inspection details, and dispatch timelines are confirmed directly on your quotation.`,
+      `Aarfa Marine supplies used and reconditioned ${name} equipment and shipboard spares from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipbreaking yard. Commercial vessels, workboats, offshore units, and repair workshops depend on ready stock when OEM lead times are too slow or older bridge models are discontinued.`,
+      `Browse available ${name.toLowerCase()} units below to check model compatibility and included components. Because Alang inventory updates daily, exact condition notes, bench test observations, inspection photos, and worldwide freight options are confirmed in writing on every quotation.`,
     ],
     faqs: [
       {
@@ -712,8 +762,8 @@ export function buildBrandCopy(brandName: string): {
     h1: `Used & Reconditioned ${displayName} Marine Equipment`,
     metaDescription: `Used and reconditioned ${displayName} marine navigation, communication, and automation spares at Aarfa Marine, Bhavnagar. Request a quote.`,
     introParagraphs: [
-      `Aarfa Marine supplies used and reconditioned ${displayName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard. Browse listed ${displayName} models below for vessel repair, refit, and shipboard spare parts.${isTokyoKeiki ? ' (Tokimec navigation and steering units operate under the Tokyo Keiki brand.)' : ''}`,
-      `Contact our sales team with your ${displayName} model name or OEM part number to confirm stock availability, unit photos, inspection details, and shipping terms.`,
+      `Aarfa Marine supplies used and reconditioned ${displayName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard for vessel repair, refit, and shipboard spare requirements.${isTokyoKeiki ? ' (Tokimec navigation and steering systems operate under the Tokyo Keiki brand.)' : ''} Technical buyers and ship superintendents source both complete units and replacement modules to keep existing installations operating reliably.`,
+      `Browse listed ${displayName} models below to check unit scope and availability. Send us your ${displayName} model code or a nameplate photo to confirm connector compatibility, real unit photographs, condition details, and worldwide dispatch to your vessel or port agent.`,
     ],
     faqs: [
       {
