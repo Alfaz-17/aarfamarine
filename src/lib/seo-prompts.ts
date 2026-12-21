@@ -435,3 +435,168 @@ export function validateSeoDraft(
 
   return { repairChecks, warnings }
 }
+
+export interface ProductSeoCheckItem {
+  id: string
+  label: string
+  pass: boolean
+  hint: string
+}
+
+export interface ProductSeoReadinessSummary {
+  score: number
+  maxScore: number
+  checks: ProductSeoCheckItem[]
+  missingLabels: string[]
+  imageCount: number
+  seoApproved: boolean
+  seoGeneratedAt: string
+}
+
+export function evaluateProductSeoReadiness(product?: Record<string, any> | null): ProductSeoReadinessSummary {
+  const safeProduct = product || {}
+  const images = [safeProduct.image, ...(Array.isArray(safeProduct.images) ? safeProduct.images : [])].filter(
+    (src) => typeof src === 'string' && src.trim().length > 0
+  )
+  const imageCount = images.length
+  const seoTitle = String(safeProduct.seoTitle || safeProduct.metaTitle || '').trim()
+  const metaDesc = String(safeProduct.metaDescription || '').trim()
+  const h1Text = String(safeProduct.h1 || safeProduct.title || '').trim()
+  const focusKeyword = String(safeProduct.focusKeyword || '').trim()
+  const secondaryKeywords = Array.isArray(safeProduct.keywords)
+    ? safeProduct.keywords.map((kw: unknown) => String(kw || '').trim()).filter(Boolean)
+    : []
+  const descText = String(safeProduct.longDescription || safeProduct.description || safeProduct.shortDescription || '').trim()
+  const slug = String(safeProduct.slug || '').trim()
+  const altTexts = Array.isArray(safeProduct.imageAltTexts)
+    ? safeProduct.imageAltTexts.map((alt: unknown) => String(alt || '').trim()).filter(Boolean)
+    : []
+  const faqList = Array.isArray(safeProduct.faq)
+    ? safeProduct.faq.filter((item: unknown) => {
+        if (!item || typeof item !== 'object') return false
+        const entry = item as { question?: unknown; answer?: unknown }
+        return Boolean(String(entry.question || '').trim() && String(entry.answer || '').trim())
+      })
+    : []
+
+  const checks: ProductSeoCheckItem[] = [
+    {
+      id: 'seoTitle',
+      label: 'SEO title (40–60 chars)',
+      pass: seoTitle.length >= 40 && seoTitle.length <= 60,
+      hint: 'Write a 40–60 character SEO title with the brand, model, and focus keyword.',
+    },
+    {
+      id: 'metaDescription',
+      label: 'Meta description (130–155 chars)',
+      pass: metaDesc.length >= 130 && metaDesc.length <= 155,
+      hint: 'Write a 130–155 character meta description ending with a clear enquiry call to action.',
+    },
+    {
+      id: 'h1',
+      label: 'Page H1 heading (<= 70 chars)',
+      pass: Boolean(h1Text) && h1Text.length <= 70,
+      hint: 'Use a concise H1 (under 70 chars) worded slightly differently from SEO Title.',
+    },
+    {
+      id: 'focusKeyword',
+      label: 'Primary keyword',
+      pass: Boolean(focusKeyword),
+      hint: 'Set one primary keyword / search phrase for this page.',
+    },
+    {
+      id: 'keywords',
+      label: 'Secondary keywords (3+)',
+      pass: secondaryKeywords.length >= 3,
+      hint: 'Add at least 3 secondary/long-tail keywords (brand, model, part number variants).',
+    },
+    {
+      id: 'description',
+      label: 'Product description',
+      pass: descText.length >= 40,
+      hint: 'Provide clear, fact-checked product details and specifications.',
+    },
+    {
+      id: 'photo',
+      label: 'Uploaded photo',
+      pass: imageCount > 0,
+      hint: 'Upload at least one real product photo in Main Image.',
+    },
+    {
+      id: 'imageAltTexts',
+      label: 'Photo alt texts',
+      pass: imageCount > 0 && altTexts.length >= imageCount,
+      hint: 'Add descriptive alt text for every uploaded product photo.',
+    },
+    {
+      id: 'faq',
+      label: 'FAQs (3–5)',
+      pass: faqList.length >= 3,
+      hint: 'Include 3–5 buyer Q&As grounded in confirmed facts.',
+    },
+    {
+      id: 'slug',
+      label: 'Clean URL slug',
+      pass: Boolean(slug) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),
+      hint: 'Use lowercase letters, numbers, and hyphens only.',
+    },
+  ]
+
+  const score = checks.filter((c) => c.pass).length
+  return {
+    score,
+    maxScore: checks.length,
+    checks,
+    missingLabels: checks.filter((c) => !c.pass).map((c) => c.label),
+    imageCount,
+    seoApproved: Boolean(product?.seoApproved),
+    seoGeneratedAt: String(product?.seoGeneratedAt || ''),
+  }
+}
+
+export type SeoDiffFieldKey =
+  | 'seoTitle'
+  | 'metaDescription'
+  | 'h1'
+  | 'shortDescription'
+  | 'description'
+  | 'keywords'
+  | 'faq'
+  | 'imageAltTexts'
+
+export function isSeoDraftFieldDifferent(
+  field: SeoDiffFieldKey,
+  currentValues: {
+    seoTitle?: string
+    metaDescription?: string
+    h1?: string
+    shortDescription?: string
+    description?: string
+    keywords?: string[]
+    faq?: Array<{ question: string; answer: string }>
+    imageAltTexts?: string[]
+  },
+  draft: ProductSeoDraft,
+  imageCount: number
+): boolean {
+  if (field === 'seoTitle' || field === 'metaDescription' || field === 'h1' || field === 'shortDescription' || field === 'description') {
+    return normalizeSingleLine(currentValues[field]) !== normalizeSingleLine(draft[field])
+  }
+  if (field === 'keywords') {
+    const a = Array.isArray(currentValues.keywords) ? currentValues.keywords.map((k) => k.trim().toLowerCase()).filter(Boolean) : []
+    const b = Array.isArray(draft.keywords) ? draft.keywords.map((k) => k.trim().toLowerCase()).filter(Boolean) : []
+    return JSON.stringify(a) !== JSON.stringify(b)
+  }
+  if (field === 'faq') {
+    const a = Array.isArray(currentValues.faq) ? currentValues.faq.map((x) => `${normalizeSingleLine(x.question)}|${normalizeSingleLine(x.answer)}`) : []
+    const b = Array.isArray(draft.faq) ? draft.faq.map((x) => `${normalizeSingleLine(x.question)}|${normalizeSingleLine(x.answer)}`) : []
+    return JSON.stringify(a) !== JSON.stringify(b)
+  }
+  if (field === 'imageAltTexts') {
+    if (imageCount <= 0) return false
+    const current = Array.from({ length: imageCount }, (_, i) => normalizeSingleLine(currentValues.imageAltTexts?.[i] || ''))
+    const next = Array.from({ length: imageCount }, (_, i) => normalizeSingleLine(draft.imageAltTexts?.[i] || current[i] || ''))
+    return JSON.stringify(current) !== JSON.stringify(next)
+  }
+  return false
+}

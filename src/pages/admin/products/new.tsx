@@ -9,11 +9,14 @@ import Link from 'next/link';
 import CropModal from '@/components/common/CropModal';
 import AdminLayout from '@/components/admin/admin-layout';
 import { AdminProductSeoFields } from '@/components/admin/product-seo-fields';
+import { ProductFormGuide } from '@/components/admin/product-form-guide';
+import { evaluateProductSeoReadiness } from '@/lib/seo-prompts';
 
 export default function AdminProductFormPage() {
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
+    canonicalSlug: '',
     seoTitle: '',
     metaTitle: '',
     metaDescription: '',
@@ -22,10 +25,17 @@ export default function AdminProductFormPage() {
     description: '',
     brandName: '',
     category: '',
+    sku: '',
+    availability: 'in-stock',
     condition: 'used',
     conditionNote: '',
     includedItems: '',
     notIncluded: '',
+    focusKeyword: '',
+    seoApproved: false,
+    seoGeneratedAt: '',
+    seoPromptVersion: 'v2',
+    noindex: false,
     faq: [] as Array<{ question: string; answer: string }>,
     imageAltTexts: [] as string[],
     keywords: [] as string[],
@@ -308,9 +318,10 @@ export default function AdminProductFormPage() {
       setMessage({ type: "success", text: "Asset added successfully to registry." });
       // Reset form
       setFormData({ 
-        title: '', slug: '', seoTitle: '', metaTitle: '', metaDescription: '', 
+        title: '', slug: '', canonicalSlug: '', seoTitle: '', metaTitle: '', metaDescription: '', 
         h1: '', shortDescription: '', description: '', brandName: '', category: '', 
-        condition: 'used', conditionNote: '', includedItems: '', notIncluded: '',
+        sku: '', availability: 'in-stock', condition: 'used', conditionNote: '', includedItems: '', notIncluded: '',
+        focusKeyword: '', seoApproved: false, seoGeneratedAt: '', seoPromptVersion: 'v2', noindex: false,
         faq: [], imageAltTexts: [], keywords: [], specifications: {}, featured: false 
       });
       setImageFile(null);
@@ -348,6 +359,25 @@ export default function AdminProductFormPage() {
           {message.text}
         </div>
       )}
+
+      {(() => {
+        const previewList = [imagePreview, ...imagePreviews].filter(Boolean);
+        const guideReadiness = evaluateProductSeoReadiness({
+          ...formData,
+          image: previewList[0] || '',
+          images: previewList.slice(1),
+        });
+        return (
+          <ProductFormGuide
+            title={formData.title}
+            category={formData.category}
+            imageCount={previewList.length}
+            seoScore={guideReadiness.score}
+            seoMaxScore={guideReadiness.maxScore}
+            seoApproved={Boolean(formData.seoApproved)}
+          />
+        );
+      })()}
 
       <form onSubmit={handleSubmit} className="space-y-12">
         {/* Main Image Upload */}
@@ -550,14 +580,20 @@ export default function AdminProductFormPage() {
                <AdminProductSeoFields
                  values={{
                    slug: formData.slug,
+                   canonicalSlug: formData.canonicalSlug,
                    seoTitle: formData.seoTitle,
                    metaDescription: formData.metaDescription,
                    h1: formData.h1,
                    shortDescription: formData.shortDescription,
                    condition: formData.condition,
+                   availability: formData.availability,
+                   sku: formData.sku,
                    conditionNote: formData.conditionNote,
-                   includedItems: formData.includedItems,
-                   notIncluded: formData.notIncluded,
+                   focusKeyword: formData.focusKeyword,
+                   seoApproved: formData.seoApproved,
+                   seoGeneratedAt: formData.seoGeneratedAt,
+                   seoPromptVersion: formData.seoPromptVersion,
+                   noindex: formData.noindex,
                    faq: formData.faq,
                    imageAltTexts: formData.imageAltTexts,
                    title: formData.title,
@@ -567,8 +603,10 @@ export default function AdminProductFormPage() {
                    specifications: formData.specifications,
                  }}
                  onChange={(name, val) => setFormData((prev) => ({ ...prev, [name]: val, ...(name === 'seoTitle' ? { metaTitle: val } : {}) }))}
+                 onBatchChange={(updates) => setFormData((prev) => ({ ...prev, ...updates }))}
                  galleryPreviews={[imagePreview, ...imagePreviews].filter(Boolean)}
-                 productFacts={{ title: formData.title, brand: formData.brandName, category: categories.find((item) => item._id === formData.category)?.name || '', description: formData.description, specifications: formData.specifications, keywords: formData.keywords }}
+                 productFacts={{ title: formData.title, brand: formData.brandName, partNumber: formData.sku, category: categories.find((item) => item._id === formData.category)?.name || '', description: formData.description, specifications: formData.specifications, keywords: formData.keywords }}
+                 pendingImageUploadCount={(imageFile ? 1 : 0) + imagesFile.length}
                />
             </div>
           </div>

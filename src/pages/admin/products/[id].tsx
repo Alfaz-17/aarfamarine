@@ -11,6 +11,8 @@ import { MarineLoader } from '@/components/common/marine-loader';
 import CropModal from '@/components/common/CropModal';
 import AdminLayout from '@/components/admin/admin-layout';
 import { AdminProductSeoFields } from '@/components/admin/product-seo-fields';
+import { ProductFormGuide } from '@/components/admin/product-form-guide';
+import { evaluateProductSeoReadiness } from '@/lib/seo-prompts';
 
 export default function AdminProductEditPage() {
   const router = useRouter();
@@ -19,6 +21,7 @@ export default function AdminProductEditPage() {
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
+    canonicalSlug: '',
     seoTitle: '',
     metaTitle: '',
     metaDescription: '',
@@ -27,16 +30,25 @@ export default function AdminProductEditPage() {
     description: '',
     brandName: '',
     category: '',
+    sku: '',
+    availability: 'in-stock',
     condition: 'used',
     conditionNote: '',
     includedItems: '',
     notIncluded: '',
+    focusKeyword: '',
+    seoApproved: false,
+    seoGeneratedAt: '',
+    seoPromptVersion: 'v2',
+    noindex: false,
     faq: [] as Array<{ question: string; answer: string }>,
     imageAltTexts: [] as string[],
     keywords: [] as string[],
     specifications: {} as Record<string, unknown>,
     featured: false
   });
+  const [savedSeoSnapshot, setSavedSeoSnapshot] = useState<any>(null);
+  const [isSavingSeo, setIsSavingSeo] = useState(false);
   
   const [existingImage, setExistingImage] = useState('');
   const [existingImages, setExistingImages] = useState<string[]>([]);
@@ -90,9 +102,10 @@ export default function AdminProductEditPage() {
         ]);
         
         const prod = prodRes.data;
-        setFormData({
+        const loaded = {
           title: prod.title || '',
           slug: prod.slug || '',
+          canonicalSlug: prod.canonicalSlug || '',
           seoTitle: prod.seoTitle || prod.metaTitle || '',
           metaTitle: prod.metaTitle || prod.seoTitle || '',
           metaDescription: prod.metaDescription || '',
@@ -101,16 +114,25 @@ export default function AdminProductEditPage() {
           description: prod.longDescription || prod.description || '',
           brandName: prod.brandName || '',
           category: prod.category?._id || prod.category || '',
+          sku: prod.sku || '',
+          availability: prod.availability || 'in-stock',
           condition: prod.condition === 'reconditioned' ? 'reconditioned' : 'used',
           conditionNote: prod.conditionNote || '',
           includedItems: prod.includedItems || '',
           notIncluded: prod.notIncluded || '',
+          focusKeyword: prod.focusKeyword || '',
+          seoApproved: Boolean(prod.seoApproved),
+          seoGeneratedAt: prod.seoGeneratedAt || '',
+          seoPromptVersion: prod.seoPromptVersion || 'v2',
+          noindex: Boolean(prod.noindex),
           faq: Array.isArray(prod.faq) ? prod.faq : [],
           imageAltTexts: Array.isArray(prod.imageAltTexts) ? prod.imageAltTexts : [],
           keywords: Array.isArray(prod.keywords) ? prod.keywords : [],
           specifications: prod.specifications && typeof prod.specifications === 'object' ? prod.specifications : {},
           featured: prod.featured || false
-        });
+        };
+        setFormData(loaded);
+        setSavedSeoSnapshot(loaded);
         setExistingImage(prod.image || '');
         setExistingImages(prod.images || []);
         setCategories(catRes.data);
@@ -300,6 +322,7 @@ export default function AdminProductEditPage() {
         images: secondaryImageUrls
       });
 
+      setSavedSeoSnapshot({ ...formData });
       setMessage({ type: "success", text: "Product updated successfully." });
       setTimeout(() => router.push('/admin/products'), 1500);
       
@@ -331,6 +354,25 @@ export default function AdminProductEditPage() {
           {message.text}
         </div>
       )}
+
+      {(() => {
+        const previewList = [imagePreview || existingImage, ...existingImages, ...imagePreviews].filter(Boolean);
+        const guideReadiness = evaluateProductSeoReadiness({
+          ...formData,
+          image: previewList[0] || '',
+          images: previewList.slice(1),
+        });
+        return (
+          <ProductFormGuide
+            title={formData.title}
+            category={formData.category}
+            imageCount={previewList.length}
+            seoScore={guideReadiness.score}
+            seoMaxScore={guideReadiness.maxScore}
+            seoApproved={Boolean(formData.seoApproved)}
+          />
+        );
+      })()}
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="space-y-8 bg-primary/55 p-10 border border-primary-light/20 relative">
@@ -410,14 +452,20 @@ export default function AdminProductEditPage() {
            <AdminProductSeoFields
              values={{
                slug: formData.slug,
+               canonicalSlug: formData.canonicalSlug,
                seoTitle: formData.seoTitle,
                metaDescription: formData.metaDescription,
                h1: formData.h1,
                shortDescription: formData.shortDescription,
                condition: formData.condition,
+               availability: formData.availability,
+               sku: formData.sku,
                conditionNote: formData.conditionNote,
-               includedItems: formData.includedItems,
-               notIncluded: formData.notIncluded,
+               focusKeyword: formData.focusKeyword,
+               seoApproved: formData.seoApproved,
+               seoGeneratedAt: formData.seoGeneratedAt,
+               seoPromptVersion: formData.seoPromptVersion,
+               noindex: formData.noindex,
                faq: formData.faq,
                imageAltTexts: formData.imageAltTexts,
                title: formData.title,
@@ -427,8 +475,50 @@ export default function AdminProductEditPage() {
                specifications: formData.specifications,
              }}
              onChange={(name, val) => setFormData((prev) => ({ ...prev, [name]: val, ...(name === 'seoTitle' ? { metaTitle: val } : {}) }))}
+             onBatchChange={(updates) => setFormData((prev) => ({ ...prev, ...updates }))}
              galleryPreviews={[imagePreview || existingImage, ...existingImages, ...imagePreviews].filter(Boolean)}
-             productFacts={{ title: formData.title, brand: formData.brandName, category: categories.find((item) => item._id === formData.category)?.name || '', description: formData.description, specifications: formData.specifications, keywords: formData.keywords }}
+             productFacts={{ title: formData.title, brand: formData.brandName, partNumber: formData.sku, category: categories.find((item) => item._id === formData.category)?.name || '', description: formData.description, specifications: formData.specifications, keywords: formData.keywords }}
+             savedSnapshot={savedSeoSnapshot}
+             pendingImageUploadCount={(imageFile ? 1 : 0) + imagesFile.length}
+             isSavingSeo={isSavingSeo}
+             onSaveSeo={async () => {
+               setIsSavingSeo(true);
+               setMessage({ type: '', text: '' });
+               try {
+                 const res = await api.put(`/products/${id}`, {
+                   slug: formData.slug,
+                   canonicalSlug: formData.canonicalSlug?.trim() || undefined,
+                   seoTitle: formData.seoTitle,
+                   metaTitle: formData.seoTitle || formData.metaTitle,
+                   metaDescription: formData.metaDescription,
+                   h1: formData.h1,
+                   shortDescription: formData.shortDescription,
+                   description: formData.description,
+                   longDescription: formData.description,
+                   condition: formData.condition,
+                   availability: formData.availability,
+                   sku: formData.sku,
+                   conditionNote: formData.conditionNote,
+                   focusKeyword: formData.focusKeyword,
+                   seoApproved: Boolean(formData.seoApproved),
+                   seoGeneratedAt: formData.seoGeneratedAt || undefined,
+                   seoPromptVersion: formData.seoPromptVersion || 'v2',
+                   noindex: Boolean(formData.noindex),
+                   faq: formData.faq,
+                   imageAltTexts: formData.imageAltTexts,
+                   keywords: formData.keywords,
+                 });
+                 const nextSlug = res.data?.slug || formData.slug;
+                 const synced = { ...formData, slug: nextSlug };
+                 setFormData(synced);
+                 setSavedSeoSnapshot(synced);
+                 setMessage({ type: 'success', text: 'SEO changes saved directly to database.' });
+               } catch (err: any) {
+                 setMessage({ type: 'error', text: err?.response?.data?.error || 'Could not save SEO changes.' });
+               } finally {
+                 setIsSavingSeo(false);
+               }
+             }}
            />
          </div>
 

@@ -5,6 +5,7 @@ import { Plus, Edit, Trash2, Search, Star } from 'lucide-react';
 import api from '@/lib/api';
 import { useAdminCache } from '@/hooks/use-admin-cache';
 import AdminLayout from '@/components/admin/admin-layout';
+import { evaluateProductSeoReadiness } from '@/lib/seo-prompts';
 
 export default function AdminProductListPage() {
   const { data: productsData, mutate: mutateProducts } = useAdminCache<any[]>("/products");
@@ -109,12 +110,15 @@ export default function AdminProductListPage() {
               <tr className="bg-slate-900 border-b border-slate-800 text-primary-light text-[10px] font-mono font-bold uppercase tracking-widest">
                 <th className="py-5 px-6">Asset Component</th>
                 <th className="py-5 px-6">Sector</th>
+                <th className="py-5 px-6">SEO Status</th>
                 <th className="py-5 px-6 text-center">Focus</th>
                 <th className="py-5 px-6">Operations</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800 font-mono text-xs">
-              {filteredProducts.map((product) => (
+              {filteredProducts.map((product) => {
+                const seoReport = evaluateProductSeoReadiness(product);
+                return (
                 <tr key={product._id} className="hover:bg-primary-light/5 transition-colors">
                   <td className="py-6 px-6">
                     <div className="flex items-center gap-6">
@@ -136,6 +140,26 @@ export default function AdminProductListPage() {
                       {product.category?.name || 'Unassigned'}
                     </span>
                   </td>
+                  <td className="py-6 px-6 font-sans">
+                    <div className="text-xs font-bold text-slate-900">
+                      {seoReport.score}/{seoReport.maxScore} checks
+                    </div>
+                    <div className="mt-1">
+                      {seoReport.seoApproved ? (
+                        <span className="inline-block rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          Approved ✓
+                        </span>
+                      ) : seoReport.seoGeneratedAt ? (
+                        <span className="inline-block rounded bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-900">
+                          AI Saved · Review
+                        </span>
+                      ) : (
+                        <span className="inline-block rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          Needs SEO
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td className="py-6 px-6 text-center">
                     <button
                       onClick={() => handleToggleFeatured(product)}
@@ -148,7 +172,7 @@ export default function AdminProductListPage() {
                   <td className="py-6 px-6">
                     <div className="flex items-center gap-4">
                       <Link href={`/admin/products/${product._id}`}>
-                        <a className="p-2 text-primary-light hover:text-white transition-colors">
+                        <a className="p-2 text-primary-light hover:text-white transition-colors" title="Edit product & SEO">
                           <Edit className="w-4 h-4" />
                         </a>
                       </Link>
@@ -161,10 +185,11 @@ export default function AdminProductListPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
               {filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-slate-500 uppercase tracking-widest font-mono text-xs">
+                  <td colSpan={5} className="py-8 text-center text-slate-500 uppercase tracking-widest font-mono text-xs">
                     No components located in database query.
                   </td>
                 </tr>

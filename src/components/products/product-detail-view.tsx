@@ -8,7 +8,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
-import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, Camera, PackageCheck, PackageX } from 'lucide-react'
+import { X as CloseIcon, ShieldCheck, CheckCircle2, Phone, Mail, Camera } from 'lucide-react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import Chip from '@mui/material/Chip'
@@ -35,8 +35,6 @@ import {
   buildProductSeoMeta,
   extractModelCode,
   getConditionNote,
-  getIncludedItemsSummary,
-  getNotIncludedSummary,
   getProductImageAlt,
   getSingularCategoryLabel,
   inferProductBrand,
@@ -97,40 +95,23 @@ export default function ProductDetailView({
         : 'In Stock'
 
   const conditionLabel = product.condition === 'reconditioned' ? 'Reconditioned' : 'Used / Reconditioned'
-  const includedSummary = getIncludedItemsSummary(product)
-  const notIncludedSummary = getNotIncludedSummary(product)
   const conditionNote = getConditionNote(product)
   const canonicalSlugValue = encodeURI(toSlug(product.canonicalSlug || product.slug || '') || product._id)
 
-  const coreSpecRows: Array<[string, string]> = hasEditableFaqs || product.notIncluded || product.conditionNote
-    ? [
-        ['Brand', brandName || 'OEM'],
-        ['Model', modelCode || h1Text.replace(/^Used\s+/i, '')],
-        ...(product.sku ? [['Part Number / SKU', String(product.sku)] as [string, string]] : []),
-        ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
-        ['Condition', conditionLabel],
-        ['Included Items', includedSummary],
-        ['Not Included', notIncludedSummary],
-        ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
-        ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (submit Request Quote form)'],
-        ['Availability', availabilityLabel],
-        ['Condition & Inspection Note', conditionNote],
-      ]
-    : override
-      ? override.specRows
-      : [
-          ['Brand', brandName || 'OEM'],
-          ['Model', modelCode || h1Text.replace(/^Used\s+/i, '')],
-          ...(product.sku ? [['Part Number / SKU', String(product.sku)] as [string, string]] : []),
-          ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
-          ['Condition', conditionLabel],
-          ['Included Items', includedSummary],
-          ['Not Included', notIncludedSummary],
-          ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
-          ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (submit Request Quote form)'],
-          ['Availability', availabilityLabel],
-          ['Condition & Inspection Note', conditionNote],
-        ]
+  const defaultSpecRows: Array<[string, string]> = [
+    ['Brand', brandName || 'OEM'],
+    ['Model', modelCode || h1Text.replace(/^Used\s+/i, '')],
+    ...(product.sku ? [['Part Number / SKU', String(product.sku)] as [string, string]] : []),
+    ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
+    ['Condition', conditionLabel],
+    ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
+    ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (submit Request Quote form)'],
+    ['Availability', availabilityLabel],
+    ['Condition & Inspection Note', conditionNote],
+  ]
+
+  const coreSpecRows: Array<[string, string]> =
+    override && !hasEditableFaqs && !product.conditionNote ? override.specRows : defaultSpecRows
 
   const allSpecRows = [...coreSpecRows, ...customSpecRows]
 
@@ -146,16 +127,25 @@ export default function ProductDetailView({
         canonicalUrl={`/products/${canonicalSlugValue}`}
         ogImage={selectedImage || undefined}
         ogType="product"
-        keywords={[
-          h1Text,
-          product.title,
-          modelCode,
-          brandName,
-          singularCategory,
-          'used marine navigation equipment',
-          'reconditioned marine electronics',
-          'Alang ship spares',
-        ].filter(Boolean)}
+        noindex={Boolean(product.noindex)}
+        keywords={Array.from(
+          new Set(
+            [
+              product.focusKeyword,
+              ...(Array.isArray(product.keywords) ? product.keywords : []),
+              h1Text,
+              product.title,
+              modelCode,
+              brandName,
+              singularCategory,
+              'used marine navigation equipment',
+              'reconditioned marine electronics',
+              'Alang ship spares',
+            ]
+              .map((kw) => (typeof kw === 'string' ? kw.trim() : ''))
+              .filter(Boolean)
+          )
+        )}
       />
       <ProductStructuredData product={product} />
       <FAQStructuredData faqs={faqs} />
@@ -399,36 +389,6 @@ export default function ProductDetailView({
                   {para}
                 </Typography>
               ))}
-
-              {/* What Is Included / Not Included & Condition Note */}
-              <Grid container spacing={1.5} sx={{ mt: 1, mb: 2.5 }}>
-                <Grid item xs={12} sm={6}>
-                  <Box sx={{ p: 2, height: '100%', borderRadius: 1.5, bgcolor: '#ECFDF5', border: '1px solid #A7F3D0' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#065F46', mb: 0.75 }}>
-                      <PackageCheck size={17} />
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                        What Is Included
-                      </Typography>
-                    </Box>
-                    <Typography sx={{ color: '#064E3B', fontSize: '0.86rem', lineHeight: 1.55 }}>
-                      {includedSummary}
-                    </Typography>
-                  </Box>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Box sx={{ p: 2, height: '100%', borderRadius: 1.5, bgcolor: '#FEF2F2', border: '1px solid #FECACA' }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#991B1B', mb: 0.75 }}>
-                      <PackageX size={17} />
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                        Not Included
-                      </Typography>
-                    </Box>
-                    <Typography sx={{ color: '#7F1D1D', fontSize: '0.86rem', lineHeight: 1.55 }}>
-                      {notIncludedSummary}
-                    </Typography>
-                  </Box>
-                </Grid>
-              </Grid>
 
               {/* Condition & Sourcing Note */}
               <Box
