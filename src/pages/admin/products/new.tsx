@@ -143,26 +143,36 @@ export default function AdminProductFormPage() {
         title: data.title || prev.title,
         description: data.description || prev.description,
         slug: data.slug || prev.slug,
-        seoTitle: (data.title || prev.seoTitle || '').slice(0, 60),
-        metaTitle: (data.title || prev.metaTitle || '').slice(0, 60),
-        metaDescription: (data.metaDescription || prev.metaDescription || '').slice(0, 155),
+        seoTitle: data.title || prev.seoTitle || '',
+        metaTitle: data.title || prev.metaTitle || '',
+        metaDescription: data.metaDescription || prev.metaDescription || '',
         brandName: data.brand || prev.brandName,
         keywords: data.keywords || prev.keywords,
         specifications: data.specifications || prev.specifications,
+        imageAltTexts: data.imageAltText
+          ? [data.imageAltText, ...prev.imageAltTexts.slice(1)]
+          : prev.imageAltTexts,
       }));
 
-      if (data.categoryName && categories.length > 0) {
+      const resolvedCategory = data.categoryName || data.category;
+      if (resolvedCategory && categories.length > 0) {
         const matchedCategory = categories.find(cat => 
-          cat.name.toLowerCase() === data.categoryName.toLowerCase() ||
-          cat.name.toLowerCase().includes(data.categoryName.toLowerCase()) ||
-          data.categoryName.toLowerCase().includes(cat.name.toLowerCase())
+          cat.name.toLowerCase() === resolvedCategory.toLowerCase() ||
+          cat.name.toLowerCase().includes(resolvedCategory.toLowerCase()) ||
+          resolvedCategory.toLowerCase().includes(cat.name.toLowerCase())
         );
         if (matchedCategory) {
           setFormData(prev => ({ ...prev, category: matchedCategory._id }));
         }
       }
 
-      setMessage({ type: 'success', text: 'AI analysis complete! Fields auto-populated.' });
+      const reviewItems = Array.isArray(data.needsReview) ? data.needsReview.filter(Boolean) : [];
+      setMessage({
+        type: 'success',
+        text: reviewItems.length > 0
+          ? `AI analysis complete! Review before saving: ${reviewItems.join('; ')}`
+          : 'AI analysis complete! Fields auto-populated.',
+      });
     } catch (error) {
       console.error('AI Analysis Error:', error);
       setMessage({ type: 'error', text: 'AI analysis failed. Please fill details manually.' });
@@ -550,9 +560,15 @@ export default function AdminProductFormPage() {
                    notIncluded: formData.notIncluded,
                    faq: formData.faq,
                    imageAltTexts: formData.imageAltTexts,
+                   title: formData.title,
+                   brandName: formData.brandName,
+                   description: formData.description,
+                   keywords: formData.keywords,
+                   specifications: formData.specifications,
                  }}
                  onChange={(name, val) => setFormData((prev) => ({ ...prev, [name]: val, ...(name === 'seoTitle' ? { metaTitle: val } : {}) }))}
                  galleryPreviews={[imagePreview, ...imagePreviews].filter(Boolean)}
+                 productFacts={{ title: formData.title, brand: formData.brandName, category: categories.find((item) => item._id === formData.category)?.name || '', description: formData.description, specifications: formData.specifications, keywords: formData.keywords }}
                />
             </div>
           </div>

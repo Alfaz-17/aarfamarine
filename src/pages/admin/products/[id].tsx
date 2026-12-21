@@ -33,6 +33,8 @@ export default function AdminProductEditPage() {
     notIncluded: '',
     faq: [] as Array<{ question: string; answer: string }>,
     imageAltTexts: [] as string[],
+    keywords: [] as string[],
+    specifications: {} as Record<string, unknown>,
     featured: false
   });
   
@@ -105,6 +107,8 @@ export default function AdminProductEditPage() {
           notIncluded: prod.notIncluded || '',
           faq: Array.isArray(prod.faq) ? prod.faq : [],
           imageAltTexts: Array.isArray(prod.imageAltTexts) ? prod.imageAltTexts : [],
+          keywords: Array.isArray(prod.keywords) ? prod.keywords : [],
+          specifications: prod.specifications && typeof prod.specifications === 'object' ? prod.specifications : {},
           featured: prod.featured || false
         });
         setExistingImage(prod.image || '');
@@ -416,9 +420,15 @@ export default function AdminProductEditPage() {
                notIncluded: formData.notIncluded,
                faq: formData.faq,
                imageAltTexts: formData.imageAltTexts,
+               title: formData.title,
+               brandName: formData.brandName,
+               description: formData.description,
+               keywords: formData.keywords,
+               specifications: formData.specifications,
              }}
              onChange={(name, val) => setFormData((prev) => ({ ...prev, [name]: val, ...(name === 'seoTitle' ? { metaTitle: val } : {}) }))}
              galleryPreviews={[imagePreview || existingImage, ...existingImages, ...imagePreviews].filter(Boolean)}
+             productFacts={{ title: formData.title, brand: formData.brandName, category: categories.find((item) => item._id === formData.category)?.name || '', description: formData.description, specifications: formData.specifications, keywords: formData.keywords }}
            />
          </div>
 

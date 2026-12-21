@@ -15,7 +15,8 @@ import {
   ShoppingCart,
   Settings as SettingsIcon,
   MessageSquare,
-  Image
+  Image,
+  Search
 } from 'lucide-react';
 import { MarineLoader } from '@/components/common/marine-loader';
 
@@ -49,6 +50,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       { name: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
       { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
       { name: 'Products', href: '/admin/products', icon: Package },
+      { name: 'SEO Center', href: '/admin/seo', icon: Search },
       { name: 'Categories', href: '/admin/categories', icon: Grid3X3 },
       { name: 'Brands', href: '/admin/brands', icon: Award },
       { name: 'Services', href: '/admin/services', icon: Anchor },

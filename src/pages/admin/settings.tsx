@@ -6,12 +6,24 @@ import AdminLayout from '@/components/admin/admin-layout';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<{
-    geminiApiKey?: string
+    aiProvider: 'gemini' | 'groq'
+    geminiApiKey: string
+    groqApiKey: string
+    hasGeminiApiKey: boolean
+    hasGroqApiKey: boolean
+    geminiModel: string
+    groqModel: string
     autoBackgroundRemoval?: boolean
     applyWatermark?: boolean
     watermarkText?: string
   }>({
+    aiProvider: 'gemini',
     geminiApiKey: '',
+    groqApiKey: '',
+    hasGeminiApiKey: false,
+    hasGroqApiKey: false,
+    geminiModel: 'gemini-2.5-flash',
+    groqModel: 'openai/gpt-oss-120b',
     autoBackgroundRemoval: false,
     applyWatermark: true,
     watermarkText: 'Aarfa Marine',
@@ -29,7 +41,13 @@ export default function AdminSettingsPage() {
         const { data } = await api.get('/settings');
         if (data) {
           setSettings({
-            geminiApiKey: data.geminiApiKey || '',
+            aiProvider: data.aiProvider === 'groq' ? 'groq' : 'gemini',
+            geminiApiKey: '',
+            groqApiKey: '',
+            hasGeminiApiKey: Boolean(data.hasGeminiApiKey),
+            hasGroqApiKey: Boolean(data.hasGroqApiKey),
+            geminiModel: data.geminiModel || 'gemini-2.5-flash',
+            groqModel: data.groqModel || 'openai/gpt-oss-120b',
             autoBackgroundRemoval: Boolean(data.autoBackgroundRemoval),
             applyWatermark: data.applyWatermark !== false,
             watermarkText: data.watermarkText || 'Aarfa Marine',
@@ -49,7 +67,18 @@ export default function AdminSettingsPage() {
     setIsSaving(true);
     setMessage({ type: '', text: '' });
     try {
-      await api.post('/settings', settings);
+      const payload = {
+        aiProvider: settings.aiProvider,
+        geminiApiKey: settings.geminiApiKey,
+        groqApiKey: settings.groqApiKey,
+        geminiModel: settings.geminiModel,
+        groqModel: settings.groqModel,
+        autoBackgroundRemoval: settings.autoBackgroundRemoval,
+        applyWatermark: settings.applyWatermark,
+        watermarkText: settings.watermarkText,
+      };
+      await api.post('/settings', payload);
+      setSettings((prev) => ({ ...prev, geminiApiKey: '', groqApiKey: '', hasGeminiApiKey: prev.hasGeminiApiKey || Boolean(prev.geminiApiKey), hasGroqApiKey: prev.hasGroqApiKey || Boolean(prev.groqApiKey) }));
       setMessage({ type: 'success', text: 'Settings updated successfully.' });
     } catch (err) {
       console.error("Error saving settings:", err);
@@ -100,7 +129,7 @@ export default function AdminSettingsPage() {
       )}
 
       <div className="grid grid-cols-1 gap-8">
-        {/* Gemini API Configuration */}
+        {/* AI provider configuration */}
         <div className="bg-primary/55 p-10 border border-primary-light/20 space-y-8 relative">
           <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-primary-light/40" />
           <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary-light/40" />
@@ -109,19 +138,43 @@ export default function AdminSettingsPage() {
 
           <div className="flex items-center gap-4 text-primary-light border-b border-slate-800 pb-6">
             <Sparkles className="w-5 h-5" />
-            <h2 className="text-xs font-mono font-bold uppercase tracking-widest m-0">AI Integration</h2>
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest m-0">AI SEO Provider</h2>
           </div>
-          <div className="space-y-4">
-            <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em] block">Gemini API Key</label>
-            <input
-              type="password"
-              value={settings.geminiApiKey || ''}
-              onChange={(e) => setSettings(prev => ({ ...prev, geminiApiKey: e.target.value }))}
-              className="w-full bg-slate-950/60 border border-primary-light/20 p-5 text-sm outline-none focus:border-primary-light transition-colors font-mono text-white"
-              placeholder="Enter your Gemini API key"
-            />
-            <p className="text-[9px] font-mono text-slate-400 italic m-0">This key is used to power AI features across the admin panel.</p>
+          <div className="space-y-2">
+            <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em] block" htmlFor="ai-provider">Choose provider</label>
+            <select id="ai-provider" value={settings.aiProvider} onChange={(e) => setSettings(prev => ({ ...prev, aiProvider: e.target.value as 'gemini' | 'groq' }))} className="w-full max-w-md bg-slate-950/60 border border-primary-light/20 p-4 text-sm text-white outline-none focus:border-primary-light">
+              <option value="gemini">Gemini</option>
+              <option value="groq">Groq (Tawwakal SEO provider)</option>
+            </select>
+            <p className="text-[9px] font-mono text-slate-400 m-0">This choice controls which provider creates AI SEO drafts. Image analysis keeps its current Gemini behavior.</p>
           </div>
+
+          {settings.aiProvider === 'gemini' ? (
+            <div className="space-y-4 border-t border-slate-800 pt-6">
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em] block">Gemini API key</label>
+                <input type="password" autoComplete="new-password" value={settings.geminiApiKey} onChange={(e) => setSettings(prev => ({ ...prev, geminiApiKey: e.target.value }))} className="w-full bg-slate-950/60 border border-primary-light/20 p-4 text-sm outline-none focus:border-primary-light font-mono text-white" placeholder={settings.hasGeminiApiKey ? 'Saved key is set. Enter a new key to replace it.' : 'Paste Gemini API key'} />
+                <p className="text-[9px] font-mono text-slate-400 m-0">{settings.hasGeminiApiKey ? 'A key is configured. Leave blank to keep it.' : 'No saved key detected. Server GEMINI_API_KEY can also be used.'}</p>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em] block">Gemini model</label>
+                <input value={settings.geminiModel} onChange={(e) => setSettings(prev => ({ ...prev, geminiModel: e.target.value }))} className="w-full max-w-md bg-slate-950/60 border border-primary-light/20 p-4 text-sm text-white outline-none focus:border-primary-light font-mono" placeholder="gemini-2.5-flash" />
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4 border-t border-slate-800 pt-6">
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em] block">Groq API key</label>
+                <input type="password" autoComplete="new-password" value={settings.groqApiKey} onChange={(e) => setSettings(prev => ({ ...prev, groqApiKey: e.target.value }))} className="w-full bg-slate-950/60 border border-primary-light/20 p-4 text-sm outline-none focus:border-primary-light font-mono text-white" placeholder={settings.hasGroqApiKey ? 'Saved key is set. Enter a new key to replace it.' : 'Paste Groq API key'} />
+                <p className="text-[9px] font-mono text-slate-400 m-0">{settings.hasGroqApiKey ? 'A key is configured. Leave blank to keep it.' : 'No saved key detected. Server GROQ_API_KEY can also be used.'}</p>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em] block">Groq model</label>
+                <input value={settings.groqModel} onChange={(e) => setSettings(prev => ({ ...prev, groqModel: e.target.value }))} className="w-full max-w-md bg-slate-950/60 border border-primary-light/20 p-4 text-sm text-white outline-none focus:border-primary-light font-mono" placeholder="openai/gpt-oss-120b" />
+                <p className="text-[9px] font-mono text-slate-400 m-0">Uses the same Groq Responses API, model default and competitor-search flow as Tawwakal’s SEO generator.</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-primary/55 p-10 border border-primary-light/20 space-y-8 relative">

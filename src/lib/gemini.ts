@@ -1,8 +1,35 @@
 import { GoogleGenAI } from "@google/genai";
 import connectToDatabase from "./db";
 import { Settings } from "./models";
+import {
+  buildProductImageAnalysisPrompt,
+  cleanText,
+  extractJsonObject,
+  normalizeSingleLine,
+  normalizeStringList,
+  trimAtWordBoundary,
+  trimSlugAtBoundary,
+} from "./seo-prompts";
 
-export async function analyzeProductImage(imageBase64: string, mimeType: string, categories: string[] = []) {
+export interface AnalyzedProductImage {
+  title: string;
+  description: string;
+  slug: string;
+  metaDescription: string;
+  brand: string;
+  category: string;
+  categoryName: string;
+  specifications: Record<string, string>;
+  keywords: string[];
+  imageAltText: string;
+  needsReview: string[];
+}
+
+export async function analyzeProductImage(
+  imageBase64: string,
+  mimeType: string,
+  categories: string[] = []
+): Promise<AnalyzedProductImage> {
   // Fetch settings from MongoDB
   await connectToDatabase();
   const settings = await Settings.findOne();
@@ -18,33 +45,7 @@ export async function analyzeProductImage(imageBase64: string, mimeType: string,
   const modelName = settings?.geminiModel || "gemini-2.5-flash";
   console.log(`Using Gemini Model: ${modelName} via @google/genai SDK`);
 
-  const categoriesPrompt = categories.length > 0 
-    ? `Pick the most appropriate category from this list: ${categories.join(", ")}. If none fit perfectly, pick the closest one.`
-    : `Suggest the most appropriate category name for this product (e.g., Marine Engines, Boat Parts, Safety Equipment, etc.)`;
-
-  const prompt = `
-    Analyze this product image and provide SEO-OPTIMIZED details for an e-commerce listing. 
-    Follow these strict SEO rules from our Master Guide:
-    1. Title: [Product Name] - [Category] | Marine Spare Parts
-    2. Description: Provide a concise, highly professional technical description. It should be exactly 4 to 6 lines long. Highlight the key benefits, material quality (e.g., refurbished from Alang), and durability. Do NOT make it overly long.
-    3. Slug: Create a URL-friendly lowercase slug (e.g., 'siemens-plc-s7-1200').
-    4. Meta Description: A compelling 150-160 character summary for Google search results.
-    5. Brand: Identify the brand (e.g., ABB, Siemens, Furuno, etc.).
-    6. Specifications: A JSON object of technical details (Voltage, Model, Capacity, etc.).
-    7. Keywords: 5-8 SEO keywords for this product.
-
-    Return the information in the following JSON format:
-    {
-      "title": "SEO Optimized Title",
-      "description": "300+ word detailed description",
-      "slug": "url-friendly-slug",
-      "metaDescription": "160 char summary",
-      "categoryName": "${categoriesPrompt}",
-      "brand": "Brand Name",
-      "specifications": { "Key": "Value" },
-      "keywords": ["kw1", "kw2"]
-    }
-  `;
+  const prompt = buildProductImageAnalysisPrompt(categories);
 
   try {
     const response = await ai.models.generateContent({
@@ -59,6 +60,7 @@ export async function analyzeProductImage(imageBase64: string, mimeType: string,
         }
       ],
       config: {
+        temperature: 0.3,
         responseMimeType: "application/json"
       }
     });
@@ -68,7 +70,33 @@ export async function analyzeProductImage(imageBase64: string, mimeType: string,
       throw new Error("Empty response from AI");
     }
     
-    return JSON.parse(text);
+    const parsed = extractJsonObject<Record<string, unknown>>(text);
+    const title = trimAtWordBoundary(normalizeSingleLine(parsed.title), 60);
+    const category = normalizeSingleLine(parsed.category || parsed.categoryName).slice(0, 120);
+    const rawSpecs =
+      parsed.specifications && typeof parsed.specifications === "object" && !Array.isArray(parsed.specifications)
+        ? (parsed.specifications as Record<string, unknown>)
+        : {};
+    const specifications: Record<string, string> = {};
+    for (const [key, val] of Object.entries(rawSpecs)) {
+      const k = normalizeSingleLine(key).slice(0, 80);
+      const v = normalizeSingleLine(val == null ? "" : String(val)).slice(0, 200);
+      if (k && v) specifications[k] = v;
+    }
+
+    return {
+      title,
+      description: cleanText(parsed.description, 4000),
+      slug: trimSlugAtBoundary(normalizeSingleLine(parsed.slug) || title, 60),
+      metaDescription: trimAtWordBoundary(normalizeSingleLine(parsed.metaDescription), 155),
+      brand: normalizeSingleLine(parsed.brand).slice(0, 100),
+      category,
+      categoryName: category,
+      specifications,
+      keywords: normalizeStringList(parsed.keywords, { maxItems: 10, maxItemLength: 80, lowercase: true }),
+      imageAltText: trimAtWordBoundary(normalizeSingleLine(parsed.imageAltText), 125),
+      needsReview: normalizeStringList(parsed.needsReview, { maxItems: 10, maxItemLength: 160 }),
+    };
   } catch (error: any) {
     console.error("Gemini API detailed error:", error);
     
