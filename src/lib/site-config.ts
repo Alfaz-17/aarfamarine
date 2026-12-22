@@ -33,8 +33,8 @@ export const SITE_CONFIG = {
   },
   warrantyStatement:
     'Used and reconditioned marine equipment sourced from Alang shipyard in Bhavnagar, Gujarat. Inspection details, condition notes, and warranty or return terms are confirmed in writing on each quotation.',
-  gtmContainerId: (process.env.NEXT_PUBLIC_GTM_ID ?? 'GTM-PN72NS8Q').trim(),
-  gaMeasurementId: (process.env.NEXT_PUBLIC_GA_ID || '').trim(),
+  gtmContainerId: (process.env.NEXT_PUBLIC_GTM_ID || '').trim(),
+  gaMeasurementId: (process.env.NEXT_PUBLIC_GA_ID ?? 'G-C5GTC0V0S9').trim(),
   analyticsDebug: process.env.NEXT_PUBLIC_ANALYTICS_DEBUG === 'true',
   indexNowKey: process.env.INDEXNOW_KEY || 'a8f4c2e91b7d40f3a6e59c82d14b7e30',
 } as const
