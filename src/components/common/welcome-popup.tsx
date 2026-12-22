@@ -20,6 +20,7 @@ import {
 const STORAGE_KEY = 'aarfa_welcome_popup_state'
 const SESSION_SHOWN_KEY = 'aarfa_welcome_popup_shown'
 const SESSION_PAGES_KEY = 'aarfa_visited_pages'
+const SESSION_LAST_PRODUCT_KEY = 'aarfa_last_product'
 
 const DISMISS_SUPPRESS_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 const SUBMIT_SUPPRESS_MS = 90 * 24 * 60 * 60 * 1000 // 90 days
@@ -88,14 +89,84 @@ function recordVisitedPage(cleanPath: string): number {
   }
 }
 
-function detectCurrentProductName(pathname: string): string {
-  if (typeof document === 'undefined') return ''
+interface StoredProductContext {
+  name: string
+  url: string
+}
+
+function humanizeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug)
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\b[a-z]/g, (ch) => ch.toUpperCase())
+      .slice(0, 120)
+  } catch {
+    return slug.replace(/[-_]+/g, ' ').trim().slice(0, 120)
+  }
+}
+
+function isSafePrefillText(text: string): boolean {
+  const clean = text.trim()
+  if (!clean || clean.length < 2) return false
+  if (clean.includes('@') || /\+?\d[\d\s().-]{7,}\d/.test(clean)) return false
+  return true
+}
+
+function readLastProductContext(): StoredProductContext | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_LAST_PRODUCT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as StoredProductContext
+    if (!parsed || !parsed.name) return null
+    return { name: String(parsed.name).slice(0, 120), url: String(parsed.url || '') }
+  } catch {
+    return null
+  }
+}
+
+function saveLastProductContext(name: string, url: string): void {
+  if (typeof window === 'undefined' || !isSafePrefillText(name)) return
+  try {
+    const payload: StoredProductContext = { name: name.trim().slice(0, 120), url }
+    window.sessionStorage.setItem(SESSION_LAST_PRODUCT_KEY, JSON.stringify(payload))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function detectCurrentProductName(pathname: string, asPathWithQuery?: string): StoredProductContext | null {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return null
   const parts = pathname.split('/').filter(Boolean)
+
+  // 1. Direct product page (/products/[slug]) — skip 24-char ObjectIds unless H1 exists
   if (parts.length === 2 && parts[0] === 'products' && !CATEGORY_SLUGS.has(parts[1].toLowerCase())) {
     const h1 = document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || ''
-    return h1.slice(0, 120)
+    const titleFallback = (document.title || '').replace(/\s*\|\s*Aarfa Marine.*$/i, '').trim()
+    const slugSegment = parts[1]
+    const slugFallback = /^[0-9a-fA-F]{24}$/.test(slugSegment) ? '' : humanizeSlug(slugSegment)
+    const name = (h1 || titleFallback || slugFallback).slice(0, 120)
+    if (isSafePrefillText(name)) {
+      return { name, url: `${window.location.origin}${pathname}` }
+    }
   }
-  return ''
+
+  // 2. Search or query parameter entry (?product=, ?item=, ?search=, ?q=)
+  if (asPathWithQuery && asPathWithQuery.includes('?')) {
+    try {
+      const qs = new URLSearchParams(asPathWithQuery.split('?')[1].split('#')[0])
+      const paramValue = (qs.get('product') || qs.get('item') || qs.get('search') || qs.get('q') || '').trim()
+      if (isSafePrefillText(paramValue)) {
+        return { name: paramValue.slice(0, 120), url: `${window.location.origin}${pathname}` }
+      }
+    } catch {
+      // Ignore malformed query string
+    }
+  }
+
+  return null
 }
 
 function isAnotherDialogOpen(): boolean {
@@ -110,69 +181,89 @@ export const WelcomePopup: FC = () => {
   const [contactName, setContactName] = useState('')
   const [contactInfo, setContactInfo] = useState('')
   const [productName, setProductName] = useState('')
+  const [sourceProductUrl, setSourceProductUrl] = useState('')
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const cleanPath = (router.asPath || '/').split('?')[0].split('#')[0]
-    if (isExcludedPath(cleanPath) || isSuppressed()) return
+    const asPath = router.asPath || '/'
+    const cleanPath = asPath.split('?')[0].split('#')[0]
 
-    const visitedCount = recordVisitedPage(cleanPath)
-    let cancelled = false
-    let opened = false
-    let timerPassed = false
-    let hasScrolledEnough = false
-    let retryTimer: number | null = null
+    // Always remember last viewed product / search query even on first page before popup triggers
+    if (!isExcludedPath(cleanPath)) {
+      const remember = (): void => {
+        const currentCtx = detectCurrentProductName(cleanPath, asPath)
+        if (currentCtx) {
+          saveLastProductContext(currentCtx.name, currentCtx.url)
+        }
+      }
+      // Run immediately (slug/query) and once more after hydration so <h1> is accurate
+      remember()
+      const rememberTimer = window.setTimeout(remember, 350)
+      if (isSuppressed()) {
+        return () => window.clearTimeout(rememberTimer)
+      }
 
-    const tryOpen = (): void => {
-      if (cancelled || opened || isSuppressed()) return
-      if (isAnotherDialogOpen()) {
-        retryTimer = window.setTimeout(tryOpen, 4000)
-        return
-      }
-      opened = true
-      try {
-        window.sessionStorage.setItem(SESSION_SHOWN_KEY, '1')
-      } catch {
-        // Ignore storage errors
-      }
-      const detected = detectCurrentProductName(cleanPath)
-      if (detected) {
-        setProductName((prev) => prev || detected)
-      }
-      setOpen(true)
-    }
+      const visitedCount = recordVisitedPage(cleanPath)
+      let cancelled = false
+      let opened = false
+      let timerPassed = false
+      let hasScrolledEnough = false
+      let retryTimer: number | null = null
 
-    if (visitedCount >= 2) {
-      const multiTimer = window.setTimeout(tryOpen, MULTI_PAGE_DELAY_MS)
+      const tryOpen = (): void => {
+        if (cancelled || opened || isSuppressed()) return
+        if (isAnotherDialogOpen()) {
+          retryTimer = window.setTimeout(tryOpen, 4000)
+          return
+        }
+        opened = true
+        try {
+          window.sessionStorage.setItem(SESSION_SHOWN_KEY, '1')
+        } catch {
+          // Ignore storage errors
+        }
+        const detected = detectCurrentProductName(cleanPath, asPath) || readLastProductContext()
+        if (detected) {
+          setProductName((prev) => prev || detected.name)
+          setSourceProductUrl((prev) => prev || detected.url)
+        }
+        setOpen(true)
+      }
+
+      if (visitedCount >= 2) {
+        const multiTimer = window.setTimeout(tryOpen, MULTI_PAGE_DELAY_MS)
+        return () => {
+          cancelled = true
+          window.clearTimeout(rememberTimer)
+          window.clearTimeout(multiTimer)
+          if (retryTimer !== null) window.clearTimeout(retryTimer)
+        }
+      }
+
+      const handleScroll = (): void => {
+        const doc = document.documentElement
+        const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight)
+        if (window.scrollY / scrollable >= MIN_SCROLL_RATIO) {
+          hasScrolledEnough = true
+          if (timerPassed) tryOpen()
+        }
+      }
+
+      const singleTimer = window.setTimeout(() => {
+        timerPassed = true
+        if (hasScrolledEnough) tryOpen()
+      }, SINGLE_PAGE_DELAY_MS)
+
+      window.addEventListener('scroll', handleScroll, { passive: true })
       return () => {
         cancelled = true
-        window.clearTimeout(multiTimer)
+        window.clearTimeout(rememberTimer)
+        window.clearTimeout(singleTimer)
         if (retryTimer !== null) window.clearTimeout(retryTimer)
+        window.removeEventListener('scroll', handleScroll)
       }
-    }
-
-    const handleScroll = (): void => {
-      const doc = document.documentElement
-      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight)
-      if (window.scrollY / scrollable >= MIN_SCROLL_RATIO) {
-        hasScrolledEnough = true
-        if (timerPassed) tryOpen()
-      }
-    }
-
-    const singleTimer = window.setTimeout(() => {
-      timerPassed = true
-      if (hasScrolledEnough) tryOpen()
-    }, SINGLE_PAGE_DELAY_MS)
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => {
-      cancelled = true
-      window.clearTimeout(singleTimer)
-      if (retryTimer !== null) window.clearTimeout(retryTimer)
-      window.removeEventListener('scroll', handleScroll)
     }
   }, [router.asPath])
 
@@ -211,6 +302,7 @@ export const WelcomePopup: FC = () => {
     try {
       const messageParts = [`Request Type: ${reason}`]
       if (cleanProduct) messageParts.push(`Product: ${cleanProduct}`)
+      if (sourceProductUrl) messageParts.push(`Link: ${sourceProductUrl}`)
       messageParts.push('Submitted via Welcome Popup')
 
       const res = await fetch('/api/inquiries', {
