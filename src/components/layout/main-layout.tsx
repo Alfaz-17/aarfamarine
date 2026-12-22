@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import WhatsAppButton from '@/components/common/whatsapp-button'
+import WelcomePopup from '@/components/common/welcome-popup'
 
 interface Props {
   children: ReactNode
@@ -15,6 +16,7 @@ const MainLayout: FC<Props> = ({ children }) => {
       {children}
       <Footer />
       <WhatsAppButton />
+      <WelcomePopup />
     </Box>
   )
 }
