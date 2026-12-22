@@ -12,11 +12,18 @@ import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import { Building2, Mail, Phone, Send, Minus, Plus } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/site-config'
-import { trackEvent } from '@/lib/analytics'
+import {
+  trackContactClick,
+  trackFormStart,
+  trackFormSubmitAttempt,
+  trackLeadGenerated,
+} from '@/lib/analytics'
 
 export interface ProductInquiryCardProps {
   productId: string
   productTitle: string
+  productModel?: string
+  productCategory?: string
   brandName?: string
   availabilityLabel?: string
   variant?: 'card' | 'modal'
@@ -27,6 +34,8 @@ export interface ProductInquiryCardProps {
 export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
   productId,
   productTitle,
+  productModel,
+  productCategory,
   brandName,
   availabilityLabel,
   variant = 'card',
@@ -45,8 +54,19 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
     setQuantity((prev) => Math.max(1, prev + delta))
   }
 
+  const formContext = {
+    form_id: variant === 'modal' ? 'product_inquiry_modal' : 'product_inquiry_card',
+    form_source: variant === 'modal' ? 'product_modal' : 'product_page_card',
+    lead_type: 'product_quote' as const,
+    product_name: productTitle,
+    product_model: productModel,
+    product_category: productCategory,
+    manufacturer: brandName,
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setError('')
     setSuccess(false)
 
@@ -61,6 +81,7 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
 
     const isEmail = cleanContact.includes('@')
     setLoading(true)
+    trackFormSubmitAttempt({ ...formContext, quantity: cleanQty })
 
     try {
       const res = await fetch('/api/orders', {
@@ -88,11 +109,8 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
         throw new Error(data.error || 'Failed to submit quote request')
       }
 
-      trackEvent('quote_request_submit', {
-        product: productTitle,
-        quantity: cleanQty,
-        company: cleanName,
-      })
+      const submissionId = String(data?._id || `${formContext.form_id}:${productId || productTitle}:${Date.now()}`)
+      trackLeadGenerated(submissionId, { ...formContext, quantity: cleanQty })
 
       setSuccess(true)
       setContactPersonOrCompany('')
@@ -175,7 +193,7 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} onFocus={() => trackFormStart(formContext)}>
           <Grid container spacing={2}>
             {/* Auto-saved 4th field */}
             <Grid item xs={12}>
@@ -307,7 +325,18 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
             <Box
               component="a"
               href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
-              onClick={() => trackEvent('phone_click', { location: 'product_inquiry_card', product: productTitle })}
+              data-analytics-tracked="true"
+              onClick={() =>
+                trackContactClick('phone', {
+                  location: 'product_inquiry_card',
+                  link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+                  link_text: SITE_CONFIG.primaryPhone,
+                  product_name: productTitle,
+                  product_model: productModel,
+                  product_category: productCategory,
+                  manufacturer: brandName,
+                })
+              }
               sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'primary.main', fontWeight: 600, textDecoration: 'none' }}
             >
               <Phone size={14} />
@@ -316,7 +345,18 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
             <Box
               component="a"
               href={`mailto:${SITE_CONFIG.primaryEmail}`}
-              onClick={() => trackEvent('email_click', { location: 'product_inquiry_card', product: productTitle })}
+              data-analytics-tracked="true"
+              onClick={() =>
+                trackContactClick('email', {
+                  location: 'product_inquiry_card',
+                  link_url: `mailto:${SITE_CONFIG.primaryEmail}`,
+                  link_text: SITE_CONFIG.primaryEmail,
+                  product_name: productTitle,
+                  product_model: productModel,
+                  product_category: productCategory,
+                  manufacturer: brandName,
+                })
+              }
               sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'primary.main', fontWeight: 600, textDecoration: 'none' }}
             >
               <Mail size={14} />

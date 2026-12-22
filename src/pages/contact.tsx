@@ -20,7 +20,13 @@ import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { client } from '@/lib/sanity'
 import { SITE_CONFIG } from '@/lib/site-config'
-import { trackEvent } from '@/lib/analytics'
+import {
+  trackContactClick,
+  trackEvent,
+  trackFormStart,
+  trackFormSubmitAttempt,
+  trackLeadGenerated,
+} from '@/lib/analytics'
 
 const PageHero = dynamic(() => import('@/components/page-hero'))
 
@@ -41,6 +47,16 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
   const [submitting, setSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
+  const formContext = {
+    form_id: 'contact_page_form',
+    form_source: 'contact_page',
+    lead_type: 'general_contact' as const,
+  }
+
+  useEffect(() => {
+    trackEvent('contact_page_view', { location: 'contact_page' }, { onceKey: 'contact_page_view:/contact' })
+  }, [])
+
   useEffect(() => {
     if (router.isReady && router.query.message) {
       setFormState((prev) => ({ ...prev, message: router.query.message as string }))
@@ -49,6 +65,7 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submitting) return
     if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
       setSubmitStatus({ type: 'error', text: 'Please fill in your name, email address, and message.' })
       return
@@ -56,6 +73,7 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
 
     setSubmitting(true)
     setSubmitStatus(null)
+    trackFormSubmitAttempt(formContext)
 
     try {
       const fullMessage = formState.port.trim()
@@ -75,12 +93,13 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
         }),
       })
 
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to submit inquiry')
       }
 
-      trackEvent('contact_form_submit', { source: 'contact_page' })
+      const submissionId = String(data?._id || `contact_page_form:${Date.now()}`)
+      trackLeadGenerated(submissionId, formContext)
       setSubmitStatus({
         type: 'success',
         text: 'Thank you! Your inquiry has been received. Our marine sales team will reply shortly.',
@@ -152,11 +171,11 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
                   </Box>
                   <Box>
                     <Typography variant="h6" sx={{ mb: 0.5, color: 'text.primary' }}>Email Us</Typography>
-                    <Typography component="a" href={`mailto:${primaryEmail}`} onClick={() => trackEvent('email_click', { location: 'contact_page' })} sx={{ display: 'block', color: 'text.secondary', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
+                    <Typography component="a" href={`mailto:${primaryEmail}`} data-analytics-tracked="true" onClick={() => trackContactClick('email', { location: 'contact_page', link_url: `mailto:${primaryEmail}`, link_text: primaryEmail })} sx={{ display: 'block', color: 'text.secondary', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
                       {primaryEmail}
                     </Typography>
                     {SITE_CONFIG.secondaryEmails.map((em) => (
-                      <Typography key={em} component="a" href={`mailto:${em}`} onClick={() => trackEvent('email_click', { location: 'contact_page_secondary' })} sx={{ display: 'block', color: 'text.secondary', fontSize: '0.9rem', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
+                      <Typography key={em} component="a" href={`mailto:${em}`} data-analytics-tracked="true" onClick={() => trackContactClick('email', { location: 'contact_page_secondary', link_url: `mailto:${em}`, link_text: em })} sx={{ display: 'block', color: 'text.secondary', fontSize: '0.9rem', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
                         {em}
                       </Typography>
                     ))}
@@ -169,11 +188,11 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
                   </Box>
                   <Box>
                     <Typography variant="h6" sx={{ mb: 0.5, color: 'text.primary' }}>Call Us 24/7</Typography>
-                    <Typography component="a" href={`tel:${SITE_CONFIG.primaryPhoneRaw}`} onClick={() => trackEvent('phone_click', { location: 'contact_page' })} sx={{ display: 'block', color: 'text.secondary', textDecoration: 'none', fontWeight: 600, '&:hover': { color: 'primary.main' } }}>
+                    <Typography component="a" href={`tel:${SITE_CONFIG.primaryPhoneRaw}`} data-analytics-tracked="true" onClick={() => trackContactClick('phone', { location: 'contact_page', link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`, link_text: primaryPhone })} sx={{ display: 'block', color: 'text.secondary', textDecoration: 'none', fontWeight: 600, '&:hover': { color: 'primary.main' } }}>
                       {primaryPhone} (Main Sales &amp; WhatsApp)
                     </Typography>
                     {SITE_CONFIG.secondaryPhones.map((ph) => (
-                      <Typography key={ph} component="a" href={`tel:${ph.replace(/\s+/g, '')}`} onClick={() => trackEvent('phone_click', { location: 'contact_page_secondary' })} sx={{ display: 'block', color: 'text.secondary', fontSize: '0.9rem', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
+                      <Typography key={ph} component="a" href={`tel:${ph.replace(/\s+/g, '')}`} data-analytics-tracked="true" onClick={() => trackContactClick('phone', { location: 'contact_page_secondary', link_url: `tel:${ph.replace(/\s+/g, '')}`, link_text: ph })} sx={{ display: 'block', color: 'text.secondary', fontSize: '0.9rem', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
                         {ph}
                       </Typography>
                     ))}
@@ -198,6 +217,7 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
               <Box
                 component="form"
                 onSubmit={handleSubmit}
+                onFocus={() => trackFormStart(formContext)}
                 sx={{
                   bgcolor: 'common.white',
                   border: '1px solid rgba(10,25,47,0.1)',

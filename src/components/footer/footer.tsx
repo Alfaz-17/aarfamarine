@@ -12,7 +12,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn'
 import { FooterSocialLinks } from '@/components/footer'
 import { Logo } from '@/components/logo'
 import { SITE_CONFIG } from '@/lib/site-config'
-import { trackEvent } from '@/lib/analytics'
+import { trackContactClick } from '@/lib/analytics'
 
 const Footer: FC = () => {
   return (
@@ -191,7 +191,14 @@ const Footer: FC = () => {
                   </Box>
                   <Link
                     href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
-                    onClick={() => trackEvent('phone_click', { location: 'footer' })}
+                    data-analytics-tracked="true"
+                    onClick={() =>
+                      trackContactClick('phone', {
+                        location: 'footer',
+                        link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+                        link_text: SITE_CONFIG.primaryPhone,
+                      })
+                    }
                     sx={{ display: 'block', color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem', textDecoration: 'none', '&:hover': { color: 'primary.light' } }}
                   >
                     {SITE_CONFIG.primaryPhone}
@@ -207,7 +214,14 @@ const Footer: FC = () => {
                   </Box>
                   <Link
                     href={`mailto:${SITE_CONFIG.primaryEmail}`}
-                    onClick={() => trackEvent('email_click', { location: 'footer' })}
+                    data-analytics-tracked="true"
+                    onClick={() =>
+                      trackContactClick('email', {
+                        location: 'footer',
+                        link_url: `mailto:${SITE_CONFIG.primaryEmail}`,
+                        link_text: SITE_CONFIG.primaryEmail,
+                      })
+                    }
                     sx={{ display: 'block', color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem', textDecoration: 'none', '&:hover': { color: 'primary.light' } }}
                   >
                     {SITE_CONFIG.primaryEmail}

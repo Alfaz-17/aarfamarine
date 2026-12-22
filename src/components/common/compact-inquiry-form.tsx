@@ -9,7 +9,11 @@ import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import { Minus, Plus, Send } from 'lucide-react'
-import { trackEvent } from '@/lib/analytics'
+import {
+  trackFormStart,
+  trackFormSubmitAttempt,
+  trackLeadGenerated,
+} from '@/lib/analytics'
 
 interface CompactInquiryFormProps {
   source: string
@@ -41,9 +45,16 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
   const [error, setError] = useState('')
 
   const resolvedItemName = (itemName || source || 'Marine Equipment / Service Inquiry').trim()
+  const formContext = {
+    form_id: isModal ? 'service_inquiry_modal' : 'compact_inquiry_form',
+    form_source: source,
+    lead_type: 'service_inquiry' as const,
+    product_name: resolvedItemName,
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setError('')
     setSuccess(false)
 
@@ -58,6 +69,7 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
 
     const isEmail = cleanContact.includes('@')
     setLoading(true)
+    trackFormSubmitAttempt({ ...formContext, quantity: cleanQty })
 
     try {
       const autoMessage = defaultMessage
@@ -85,7 +97,8 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
         throw new Error(data.error || 'Failed to send inquiry')
       }
 
-      trackEvent('contact_form_submit', { source, itemName: resolvedItemName, quantity: cleanQty })
+      const submissionId = String(data?._id || `${formContext.form_id}:${resolvedItemName}:${Date.now()}`)
+      trackLeadGenerated(submissionId, { ...formContext, quantity: cleanQty })
       setSuccess(true)
       setContactPersonOrCompany('')
       setContact('')
@@ -131,7 +144,7 @@ export const CompactInquiryForm: FC<CompactInquiryFormProps> = ({
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} onFocus={() => trackFormStart(formContext)}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TextField

@@ -4,7 +4,7 @@ import IconButton from '@mui/material/IconButton'
 import LinkedIn from '@mui/icons-material/LinkedIn'
 import WhatsApp from '@mui/icons-material/WhatsApp'
 import { SITE_CONFIG } from '@/lib/site-config'
-import { trackEvent } from '@/lib/analytics'
+import { trackContactClick, trackEvent } from '@/lib/analytics'
 
 const SocialLinks: FC = () => {
   return (
@@ -43,7 +43,14 @@ const SocialLinks: FC = () => {
         href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackEvent('whatsapp_click', { location: 'footer' })}
+        data-analytics-tracked="true"
+        onClick={() =>
+          trackContactClick('whatsapp', {
+            location: 'footer',
+            link_url: `https://wa.me/${SITE_CONFIG.whatsappNumber}`,
+            link_text: 'Footer WhatsApp',
+          })
+        }
         aria-label="WhatsApp Aarfa Marine"
         size="small"
         sx={{ 

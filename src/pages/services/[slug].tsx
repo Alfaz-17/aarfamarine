@@ -23,6 +23,7 @@ import connectToDatabase from '@/lib/db'
 import { Service } from '@/lib/models'
 import { getServiceSEOProfile } from '@/data/services-seo'
 import { SITE_CONFIG, toSlug } from '@/lib/site-config'
+import { trackContactClick, trackProductEnquiryClick } from '@/lib/analytics'
 
 interface ServiceDetailProps {
   service: any
@@ -134,12 +135,36 @@ const ServiceDetailPage: NextPageWithLayout<ServiceDetailProps> = ({ service, ot
                 <Typography sx={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.92rem', lineHeight: 1.7, mb: 3 }}>
                   Need urgent attendance at Alang, Bhavnagar, Pipavav, Hazira, Kandla, Mundra, or Mumbai? Send vessel ETA and fault details.
                 </Typography>
-                <Button variant="contained" fullWidth size="large" onClick={() => setModalOpen(true)} sx={{ fontWeight: 700, mb: 1.5 }}>
+                <Button
+                  variant="contained"
+                  fullWidth
+                  size="large"
+                  onClick={() => {
+                    trackProductEnquiryClick({
+                      location: 'service_detail_cta',
+                      link_text: 'Request Engineer Dispatch',
+                      product_name: `${cleanName} Installation & Commissioning`,
+                      product_category: 'Marine Services',
+                    })
+                    setModalOpen(true)
+                  }}
+                  sx={{ fontWeight: 700, mb: 1.5 }}
+                >
                   Request Engineer Dispatch
                 </Button>
                 <Button
                   component="a"
                   href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
+                  data-analytics-tracked="true"
+                  onClick={() =>
+                    trackContactClick('phone', {
+                      location: 'service_detail_cta',
+                      link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+                      link_text: `Call ${SITE_CONFIG.primaryPhone}`,
+                      product_name: `${cleanName} Installation & Commissioning`,
+                      product_category: 'Marine Services',
+                    })
+                  }
                   variant="outlined"
                   fullWidth
                   sx={{ color: 'common.white', borderColor: 'rgba(255,255,255,0.3)', fontWeight: 700 }}

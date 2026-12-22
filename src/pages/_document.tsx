@@ -7,13 +7,21 @@ import { createEmotionCache } from '@/utils'
 import createEmotionServer from '@emotion/server/create-instance'
 import { AppContextType, AppPropsType } from 'next/dist/shared/lib/utils'
 import Document, { Html, Head, Main, NextScript, DocumentContext } from 'next/document'
+import { SITE_CONFIG } from '@/lib/site-config'
+import { isAnalyticsEnabledForRuntime, isExcludedRoute, isValidGtmId } from '@/lib/analytics'
 
 interface DocumentProps {
   emotionStyleTags: any[]
+  includeGtmNoScript: boolean
 }
 
 class MyDocument extends Document<DocumentProps> {
   render(): any {
+    const showGtmNoScript =
+      this.props.includeGtmNoScript &&
+      isAnalyticsEnabledForRuntime() &&
+      isValidGtmId(SITE_CONFIG.gtmContainerId)
+
     return (
       <Html lang="en">
         <Head>
@@ -35,6 +43,17 @@ class MyDocument extends Document<DocumentProps> {
           {this.props.emotionStyleTags}
         </Head>
         <body>
+          {showGtmNoScript && (
+            <noscript>
+              <iframe
+                src={`https://www.googletagmanager.com/ns.html?id=${SITE_CONFIG.gtmContainerId}`}
+                height="0"
+                width="0"
+                style={{ display: 'none', visibility: 'hidden' }}
+                title="Google Tag Manager"
+              />
+            </noscript>
+          )}
           <Main />
           <NextScript />
         </body>
@@ -104,6 +123,7 @@ MyDocument.getInitialProps = async (ctx: DocumentContext) => {
   return {
     ...initialProps,
     emotionStyleTags,
+    includeGtmNoScript: !isExcludedRoute(ctx.pathname),
   }
 }
 

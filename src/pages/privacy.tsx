@@ -1,5 +1,6 @@
 import React from 'react'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import { NextPageWithLayout } from '@/interfaces/layout'
@@ -8,6 +9,7 @@ import PageHero from '@/components/page-hero'
 import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { SITE_CONFIG } from '@/lib/site-config'
+import { openConsentPreferences } from '@/lib/consent'
 
 const PrivacyPage: NextPageWithLayout = () => {
   return (
@@ -44,6 +46,15 @@ const PrivacyPage: NextPageWithLayout = () => {
             <Typography sx={{ color: 'text.secondary', mb: 3, lineHeight: 1.8 }}>
               We do not sell, rent, or trade client contact information to third parties. Information is used exclusively for quotation preparation, shipping documentation, technical coordination, and customer service.
             </Typography>
+            <Typography variant="h4" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
+              Cookies &amp; Website Analytics
+            </Typography>
+            <Typography sx={{ color: 'text.secondary', mb: 2, lineHeight: 1.8 }}>
+              With your permission, we use Google Analytics 4 and/or Google Tag Manager to understand aggregate traffic, page engagement, product views, and anonymized enquiry counts. We configure tracking not to transmit personal names, email addresses, phone numbers, or quotation message contents to analytics platforms.
+            </Typography>
+            <Button variant="outlined" size="small" onClick={openConsentPreferences} sx={{ mb: 3, fontWeight: 600 }}>
+              Manage Cookie Preferences
+            </Button>
             <Typography variant="h4" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
               Contact Us
             </Typography>

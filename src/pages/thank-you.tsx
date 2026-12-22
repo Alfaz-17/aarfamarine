@@ -11,6 +11,7 @@ import { MainLayout } from '@/components/layout'
 import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { SITE_CONFIG } from '@/lib/site-config'
+import { trackContactClick } from '@/lib/analytics'
 
 const ThankYouPage: NextPageWithLayout = () => {
   const router = useRouter()
@@ -95,6 +96,15 @@ const ThankYouPage: NextPageWithLayout = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-analytics-tracked="true"
+                onClick={() =>
+                  trackContactClick('whatsapp', {
+                    location: 'thank_you_page',
+                    link_url: whatsappUrl,
+                    link_text: 'Follow Up on WhatsApp',
+                    product_name: item || undefined,
+                  })
+                }
                 variant="contained"
                 size="large"
                 startIcon={<MessageCircle size={18} />}
@@ -105,6 +115,15 @@ const ThankYouPage: NextPageWithLayout = () => {
               <Button
                 component="a"
                 href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
+                data-analytics-tracked="true"
+                onClick={() =>
+                  trackContactClick('phone', {
+                    location: 'thank_you_page',
+                    link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+                    link_text: SITE_CONFIG.primaryPhone,
+                    product_name: item || undefined,
+                  })
+                }
                 variant="outlined"
                 size="large"
                 startIcon={<Phone size={16} />}

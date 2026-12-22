@@ -17,7 +17,7 @@ import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import Typography from '@mui/material/Typography'
-import { trackEvent } from '@/lib/analytics'
+import { trackContactClick, trackEvent } from '@/lib/analytics'
 import { SITE_CONFIG } from '@/lib/site-config'
 
 const Header: FC = () => {
@@ -291,7 +291,14 @@ const Header: FC = () => {
                   href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackEvent('whatsapp_click', { location: 'header' })}
+                  data-analytics-tracked="true"
+                  onClick={() =>
+                    trackContactClick('whatsapp', {
+                      location: 'header',
+                      link_url: `https://wa.me/${SITE_CONFIG.whatsappNumber}`,
+                      link_text: 'Header WhatsApp',
+                    })
+                  }
                   aria-label="Contact Aarfa Marine on WhatsApp"
                   size="small"
                   sx={{ 

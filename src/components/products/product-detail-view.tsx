@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
@@ -42,7 +42,11 @@ import {
 } from '@/lib/catalog-seo'
 import { getProductSEOOverride } from '@/data/product-seo-overrides'
 import { SITE_CONFIG, toSlug } from '@/lib/site-config'
-import { trackEvent } from '@/lib/analytics'
+import {
+  trackContactClick,
+  trackProductEnquiryClick,
+  trackProductView,
+} from '@/lib/analytics'
 
 interface ProductDetailViewProps {
   product: any
@@ -115,7 +119,25 @@ export default function ProductDetailView({
 
   const allSpecRows = [...coreSpecRows, ...customSpecRows]
 
-  const handleRequestQuoteClick = () => {
+  useEffect(() => {
+    trackProductView({
+      product_id: String(product._id || product.slug || ''),
+      product_name: product.title,
+      product_model: modelCode || undefined,
+      product_category: categoryName || undefined,
+      manufacturer: brandName || undefined,
+    })
+  }, [product._id, product.slug, product.title, modelCode, categoryName, brandName])
+
+  const handleRequestQuoteClick = (location = 'product_page_cta') => {
+    trackProductEnquiryClick({
+      location,
+      link_text: 'Request Quote',
+      product_name: product.title,
+      product_model: modelCode || undefined,
+      product_category: categoryName || undefined,
+      manufacturer: brandName || undefined,
+    })
     setIsModalOpen(true)
   }
 
@@ -283,7 +305,7 @@ export default function ProductDetailView({
                     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.25, justifyContent: 'center' }}>
                       <Button
                         type="button"
-                        onClick={handleRequestQuoteClick}
+                        onClick={() => handleRequestQuoteClick('photos_on_request_cta')}
                         variant="contained"
                         sx={{ fontWeight: 700, px: 3 }}
                       >
@@ -421,7 +443,7 @@ export default function ProductDetailView({
               {/* Primary CTA */}
               <Box sx={{ display: 'flex', gap: 1.5, mb: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                 <Button
-                  onClick={handleRequestQuoteClick}
+                  onClick={() => handleRequestQuoteClick('product_page_cta')}
                   variant="contained"
                   size="large"
                   sx={{ py: 1.5, px: 4, fontWeight: 700, flex: 1 }}
@@ -434,7 +456,18 @@ export default function ProductDetailView({
                 <Box
                   component="a"
                   href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
-                  onClick={() => trackEvent('phone_click', { location: 'product_page', product: product.title })}
+                  data-analytics-tracked="true"
+                  onClick={() =>
+                    trackContactClick('phone', {
+                      location: 'product_page',
+                      link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+                      link_text: SITE_CONFIG.primaryPhone,
+                      product_name: product.title,
+                      product_model: modelCode || undefined,
+                      product_category: categoryName || undefined,
+                      manufacturer: brandName || undefined,
+                    })
+                  }
                   sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: 'inherit', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
                 >
                   <Phone size={15} /> {SITE_CONFIG.primaryPhone}
@@ -442,7 +475,18 @@ export default function ProductDetailView({
                 <Box
                   component="a"
                   href={`mailto:${SITE_CONFIG.primaryEmail}?subject=${encodeURIComponent(`Quote Request: ${product.title}`)}`}
-                  onClick={() => trackEvent('email_click', { location: 'product_page', product: product.title })}
+                  data-analytics-tracked="true"
+                  onClick={() =>
+                    trackContactClick('email', {
+                      location: 'product_page',
+                      link_url: `mailto:${SITE_CONFIG.primaryEmail}`,
+                      link_text: SITE_CONFIG.primaryEmail,
+                      product_name: product.title,
+                      product_model: modelCode || undefined,
+                      product_category: categoryName || undefined,
+                      manufacturer: brandName || undefined,
+                    })
+                  }
                   sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: 'inherit', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
                 >
                   <Mail size={15} /> {SITE_CONFIG.primaryEmail}
@@ -586,7 +630,18 @@ export default function ProductDetailView({
                     <Button
                       component="a"
                       href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
-                      onClick={() => trackEvent('phone_click', { location: 'product_bottom_cta', product: product.title })}
+                      data-analytics-tracked="true"
+                      onClick={() =>
+                        trackContactClick('phone', {
+                          location: 'product_bottom_cta',
+                          link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+                          link_text: 'Call Dispatch',
+                          product_name: product.title,
+                          product_model: modelCode || undefined,
+                          product_category: categoryName || undefined,
+                          manufacturer: brandName || undefined,
+                        })
+                      }
                       variant="outlined"
                       size="large"
                       sx={{ color: 'common.white', borderColor: 'rgba(255,255,255,0.35)', fontWeight: 700 }}
@@ -600,6 +655,8 @@ export default function ProductDetailView({
                 <ProductInquiryCard
                   productId={String(product._id || '')}
                   productTitle={product.title}
+                  productModel={modelCode || undefined}
+                  productCategory={categoryName || undefined}
                   brandName={brandName}
                   availabilityLabel={availabilityLabel}
                 />
@@ -648,7 +705,7 @@ export default function ProductDetailView({
         }}
       >
         <Button
-          onClick={handleRequestQuoteClick}
+          onClick={() => handleRequestQuoteClick('mobile_sticky_bar')}
           variant="contained"
           size="small"
           sx={{ flex: 1, py: 1.1, fontWeight: 700, fontSize: '0.85rem' }}
@@ -658,7 +715,18 @@ export default function ProductDetailView({
         <Button
           component="a"
           href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
-          onClick={() => trackEvent('phone_click', { location: 'mobile_sticky_bar', product: product.title })}
+          data-analytics-tracked="true"
+          onClick={() =>
+            trackContactClick('phone', {
+              location: 'mobile_sticky_bar',
+              link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
+              link_text: 'Call Aarfa Marine',
+              product_name: product.title,
+              product_model: modelCode || undefined,
+              product_category: categoryName || undefined,
+              manufacturer: brandName || undefined,
+            })
+          }
           variant="outlined"
           size="small"
           aria-label="Call Aarfa Marine"
@@ -694,6 +762,8 @@ export default function ProductDetailView({
           <ProductInquiryCard
             productId={String(product._id || '')}
             productTitle={product.title}
+            productModel={modelCode || undefined}
+            productCategory={categoryName || undefined}
             brandName={brandName}
             availabilityLabel={availabilityLabel}
             variant="modal"

@@ -2,7 +2,11 @@ import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { X, ShoppingCart, Check, Loader2 } from "lucide-react"
 import api from "@/lib/api"
-import { trackEvent } from "@/lib/analytics"
+import {
+  trackFormStart,
+  trackFormSubmitAttempt,
+  trackLeadGenerated,
+} from "@/lib/analytics"
 
 interface OrderFormProps {
   productId: string
@@ -25,13 +29,22 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
     notes: ""
   })
 
+  const formContext = {
+    form_id: "legacy_order_form",
+    form_source: "order_form",
+    lead_type: "product_quote" as const,
+    product_name: productTitle,
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setError("")
+    trackFormSubmitAttempt({ ...formContext, quantity: formData.quantity })
 
     try {
-      await api.post("/orders", {
+      const res = await api.post("/orders", {
         customerName: formData.customerName,
         company: formData.company,
         customerPhone: formData.customerPhone,
@@ -44,7 +57,8 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
         notes: formData.notes
       })
 
-      trackEvent("quote_request_submit", { product: productTitle })
+      const submissionId = String(res?.data?._id || `legacy_order_form:${productId || productTitle}:${Date.now()}`)
+      trackLeadGenerated(submissionId, { ...formContext, quantity: formData.quantity })
       setSuccess(true)
       setTimeout(() => {
         setIsOpen(false)

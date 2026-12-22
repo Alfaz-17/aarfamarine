@@ -20,6 +20,7 @@ import { InquiryModal } from '@/components/common/inquiry-modal'
 import connectToDatabase from '@/lib/db'
 import { Service } from '@/lib/models'
 import { toSlug } from '@/lib/site-config'
+import { trackProductEnquiryClick } from '@/lib/analytics'
 
 const PageHero = dynamic(() => import('@/components/page-hero'))
 
@@ -35,7 +36,14 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
   const handleServiceQuote = (e: React.MouseEvent, serviceName: string) => {
     e.preventDefault()
     e.stopPropagation()
-    setSelectedServiceName(`${serviceName} Installation & Service`)
+    const fullName = `${serviceName} Installation & Service`
+    trackProductEnquiryClick({
+      location: 'services_list_card',
+      link_text: 'Book Engineer',
+      product_name: fullName,
+      product_category: 'Marine Services',
+    })
+    setSelectedServiceName(fullName)
     setInquiryMessage(`I am inquiring about ${serviceName} installation and commissioning service.`)
     setIsModalOpen(true)
   }
