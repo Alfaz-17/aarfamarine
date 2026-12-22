@@ -218,7 +218,9 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
                 fullWidth
                 size="small"
                 label="Company Name / Person Name"
-                name="contactPersonOrCompany"
+                name="name"
+                type="text"
+                autoComplete="name"
                 value={contactPersonOrCompany}
                 onChange={(e) => setContactPersonOrCompany(e.target.value)}
                 required
@@ -232,7 +234,9 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
                 fullWidth
                 size="small"
                 label="Email / Contact Number"
-                name="contact"
+                name="email"
+                type="text"
+                autoComplete="email"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 required

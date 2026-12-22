@@ -144,7 +144,9 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
                         Your Name *
                       </label>
                       <input
+                        name="name"
                         type="text"
+                        autoComplete="name"
                         required
                         value={formData.customerName}
                         onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
@@ -158,7 +160,9 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
                         Company / Vessel Name *
                       </label>
                       <input
+                        name="company"
                         type="text"
+                        autoComplete="organization"
                         required
                         value={formData.company}
                         onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -172,7 +176,9 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
                         Contact Phone / WhatsApp *
                       </label>
                       <input
+                        name="phone"
                         type="tel"
+                        autoComplete="tel"
                         required
                         value={formData.customerPhone}
                         onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
@@ -186,7 +192,9 @@ export function OrderForm({ productId, productTitle, onClose }: OrderFormProps) 
                         Email Address *
                       </label>
                       <input
+                        name="email"
                         type="email"
+                        autoComplete="email"
                         required
                         value={formData.customerEmail}
                         onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}

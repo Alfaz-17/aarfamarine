@@ -17,7 +17,6 @@ import { GlobalStructuredData } from '@/components/seo/structured-data'
 import { NextPageWithLayout } from '@/interfaces/layout'
 import { TopProgressBar } from '@/components/common/top-progress-bar'
 import { AnalyticsProvider } from '@/components/analytics/analytics-provider'
-import { ConsentBanner } from '@/components/common/consent-banner'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { getAnalyticsMode, isAnalyticsEnabledForRuntime, isExcludedRoute } from '@/lib/analytics'
 
@@ -52,14 +51,11 @@ const App: FC<AppPropsWithLayout> = (props: AppPropsWithLayout) => {
             {`
               window.dataLayer = window.dataLayer || [];
               window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
-              var storedConsent = null;
-              try { storedConsent = window.localStorage.getItem('aarfa_analytics_consent'); } catch (e) {}
               window.gtag('consent', 'default', {
-                analytics_storage: storedConsent === 'granted' ? 'granted' : 'denied',
+                analytics_storage: 'granted',
                 ad_storage: 'denied',
                 ad_user_data: 'denied',
-                ad_personalization: 'denied',
-                wait_for_update: 500
+                ad_personalization: 'denied'
               });
               window.gtag('js', new Date());
             `}
@@ -105,7 +101,6 @@ const App: FC<AppPropsWithLayout> = (props: AppPropsWithLayout) => {
         <AuthProvider>
           {getLayout(<Component {...pageProps} />)}
         </AuthProvider>
-        {!isPrivateRoute && <ConsentBanner />}
       </MUIProvider>
     </CacheProvider>
   )

@@ -241,6 +241,9 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
                     <TextField
                       fullWidth
                       required
+                      name="name"
+                      type="text"
+                      autoComplete="name"
                       label="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
@@ -251,6 +254,9 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
                   <Grid item xs={12} sm={6}>
                     <TextField
                       fullWidth
+                      name="company"
+                      type="text"
+                      autoComplete="organization"
                       label="Company / Vessel Name"
                       value={formState.company}
                       onChange={(e) => setFormState((prev) => ({ ...prev, company: e.target.value }))}
@@ -262,7 +268,9 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
                     <TextField
                       fullWidth
                       required
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       label="Email Address"
                       value={formState.email}
                       onChange={(e) => setFormState((prev) => ({ ...prev, email: e.target.value }))}
@@ -273,6 +281,9 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
                   <Grid item xs={12} sm={6}>
                     <TextField
                       fullWidth
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
                       label="Phone / WhatsApp"
                       value={formState.phone}
                       onChange={(e) => setFormState((prev) => ({ ...prev, phone: e.target.value }))}

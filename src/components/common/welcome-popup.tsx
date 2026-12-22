@@ -449,6 +449,9 @@ export const WelcomePopup: FC = () => {
                 fullWidth
                 required
                 size="small"
+                name="name"
+                type="text"
+                autoComplete="name"
                 label="Name / Company Name"
                 placeholder="Your name or company / vessel name"
                 value={contactName}
@@ -459,6 +462,9 @@ export const WelcomePopup: FC = () => {
                 fullWidth
                 required
                 size="small"
+                name="email"
+                type="text"
+                autoComplete="email"
                 label="Email / Phone Number"
                 placeholder="Email address or WhatsApp / phone"
                 value={contactInfo}
@@ -468,6 +474,9 @@ export const WelcomePopup: FC = () => {
               <TextField
                 fullWidth
                 size="small"
+                name="product"
+                type="text"
+                autoComplete="off"
                 label="Product Name (Optional)"
                 placeholder="e.g. Furuno GP-90, JRC Radar, or leave blank"
                 value={productName}
