@@ -62,8 +62,8 @@ const Home: NextPageWithLayout<HomeProps> = ({ featuredProducts, brands, homePag
   return (
     <>
       <SEO
-        title="Marine Navigation Equipment Supplier"
-        description="Used and reconditioned marine navigation, communication and automation equipment sourced from Alang, Bhavnagar. Request a quote for worldwide supply."
+        title="Used Marine Navigation Equipment Supplier"
+        description="Used and reconditioned marine radar, GPS, AIS, gyro compass and automation equipment from Bhavnagar, India. Request a quote."
         canonicalUrl="/"
       />
       <BreadcrumbStructuredData items={[{ name: 'Home', url: '/' }]} />
@@ -88,7 +88,7 @@ const Home: NextPageWithLayout<HomeProps> = ({ featuredProducts, brands, homePag
                 Used &amp; Reconditioned Marine Electronics from Alang
               </Typography>
               <Typography sx={{ color: 'text.secondary', lineHeight: 1.75, mb: 2 }}>
-                {SITE_CONFIG.warrantyStatement} Whether you are sourcing a Furuno or JRC marine radar component, a Raytheon Anschutz gyro compass repeater, an ECDIS display, or engine-room automation spares, contact our Bhavnagar sales desk to confirm current stock and condition.
+                Aarfa Marine supplies used and reconditioned marine electronics from Bhavnagar, Gujarat, near the Alang shipbreaking yard. Ship owners, ship managers and service teams can ask us for radar, ECDIS, gyro compass, GPS, AIS, VDR and automation spares, alongside installation and after-sales service. {SITE_CONFIG.warrantyStatement}
               </Typography>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 3 }}>
                 <Link href="/products/navigation" passHref>

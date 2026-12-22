@@ -38,7 +38,7 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
   return (
     <>
       <SEO
-        title={post.title}
+        title={post.seoTitle || post.title}
         description={post.metaDescription}
         canonicalUrl={`/blog/${post.slug}`}
         ogImage={post.image}

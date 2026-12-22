@@ -17,8 +17,17 @@ interface BrandDetailPageProps {
 const BrandDetailPage: NextPageWithLayout<BrandDetailPageProps> = ({ brand, products, allBrands }) => {
   const cleanName = brand.name.trim()
   const slug = toSlug(cleanName)
-  const displayName = slug === 'tokyo-keiki' ? 'Tokyo Keiki / Tokimec' : cleanName
   const copy = buildBrandCopy(cleanName)
+  const displayName =
+    slug === 'tokyo-keiki'
+      ? 'Tokyo Keiki / Tokimec'
+      : slug === 'consillium'
+        ? 'Consilium'
+        : slug === 'saillor'
+          ? 'Sailor'
+          : slug === 'anchutz'
+            ? 'Anschütz'
+            : cleanName
 
   return (
     <CategoryCatalogView

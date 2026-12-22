@@ -122,8 +122,8 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
   return (
     <>
       <SEO
-        title="Contact Us & Request a Quote"
-        description="Contact Aarfa Marine in Bhavnagar near Alang Shipyard for used and reconditioned marine navigation, communication, and automation quotes."
+        title="Contact Aarfa Marine | Request a Marine Equipment Quote"
+        description="Send the brand, model, quantity and delivery port. WhatsApp or call +91 9081811248, or email sales@aarfamarine.com."
         canonicalUrl="/contact"
       />
       <BreadcrumbStructuredData
@@ -135,7 +135,7 @@ const Contact: NextPageWithLayout<ContactProps> = ({ settings }) => {
 
       <PageHero
         title="Contact Aarfa Marine"
-        subtitle="Reach out to our marine electronics experts for consultation, quotes, or urgent port dispatch."
+        subtitle="Send your requirement by WhatsApp, phone, or email. Include the brand, model, quantity, and delivery port."
         image="/images/why-choose-us.jpg"
       />
 

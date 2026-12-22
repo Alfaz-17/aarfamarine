@@ -41,6 +41,8 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
     { path: '/projects', changefreq: 'monthly', priority: '0.75' },
     { path: '/gallery', changefreq: 'monthly', priority: '0.7' },
     { path: '/new-arrivals', changefreq: 'daily', priority: '0.8' },
+    { path: '/marine-electronics-kandla', changefreq: 'monthly', priority: '0.8' },
+    { path: '/marine-electronics-hazira', changefreq: 'monthly', priority: '0.8' },
   ]
 
   return `<?xml version="1.0" encoding="UTF-8"?>

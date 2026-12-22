@@ -272,8 +272,8 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
   return (
     <>
       <SEO
-        title="Used & Reconditioned Marine Electronics Catalog"
-        description="Browse tested used and reconditioned marine radar, ECDIS, GPS, AIS, gyro compasses, and automation spares from Alang Shipyard, Bhavnagar."
+        title="Used Marine Navigation Equipment in India"
+        description="Browse used and reconditioned radar, ECDIS, GPS, AIS, NAVTEX, echo sounders, and gyro compass units. Send a model number for price and availability."
         canonicalUrl="/products"
       />
       <BreadcrumbStructuredData
@@ -284,8 +284,8 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
       />
 
       <PageHero
-        title="Products Catalog"
-        subtitle="High-quality marine navigation, communication, and automation systems."
+        title="Marine Navigation Equipment and Spares"
+        subtitle="Choose a category or brand below. If your part is not listed, send us the model number and we will check stock for you."
         image="/images/marine-radio.jpg"
         compact
       />

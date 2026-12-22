@@ -72,8 +72,8 @@ const AboutUs: NextPageWithLayout<AboutUsProps> = ({ brands, teamMembers }) => {
   return (
     <>
       <SEO 
-        title="About Aarfa Marine — Bhavnagar & Alang Spares Supplier"
-        description="Learn about Aarfa Marine, founded by marine electronics engineer Mr. Afjal Sarvaiya in Bhavnagar near Alang Shipbreaking Yard."
+        title="About Aarfa Marine | Marine Electronics Supplier"
+        description="Meet Aarfa Marine, a supplier of used marine navigation and automation equipment in Bhavnagar, Gujarat."
         canonicalUrl="/about"
       />
       <BreadcrumbStructuredData

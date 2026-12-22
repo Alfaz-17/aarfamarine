@@ -288,6 +288,44 @@ export function extractModelCode(product: any): string {
   return matches.join(' / ').slice(0, 60)
 }
 
+const TYPO_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/\btunnimg\b/gi, 'Tuning'],
+  [/\bsaillor\b/gi, 'Sailor'],
+  [/\banchutz\b/gi, 'Anschütz'],
+  [/\bconsillium\b/gi, 'Consilium'],
+]
+
+function fixCommonMarineTypos(text: string): string {
+  let out = text
+  for (const [pattern, replacement] of TYPO_REPLACEMENTS) {
+    out = out.replace(pattern, replacement)
+  }
+  return out
+}
+
+const SUBCATEGORY_INTROS: Array<{ keys: string[]; intro: string }> = [
+  { keys: ['marine radar', 'radar'], intro: 'Used marine radar displays, scanners and processors. Tell us which part you need and your radar model.' },
+  { keys: ['marine ecdis', 'ecdis'], intro: 'Used ECDIS units and displays. Confirm model, software and chart requirements before ordering.' },
+  { keys: ['gyro compass'], intro: 'Used gyro compass units and parts. Send the model and part number.' },
+  { keys: ['satellite compass', 'gps compass'], intro: 'Used satellite compass sets and sensors. Each listing states what is included; confirm cables and accessories on quotation.' },
+  { keys: ['gps', 'dgps'], intro: 'Used GPS and DGPS navigators, displays and antennas from Furuno, JRC, Koden and others.' },
+  { keys: ['ais'], intro: 'Used AIS transponders, display units and junction boxes. Check whether you need a full set.' },
+  { keys: ['autopilots', 'autopilot'], intro: 'Used autopilot units. Share your steering system details for compatibility.' },
+  { keys: ['vdr svdr', 'vdr', 'svdr'], intro: 'Used VDR and S-VDR units and spares. Confirm approval needs with your surveyor.' },
+  { keys: ['echo sounders', 'echo sounder'], intro: 'Used echo sounder units. Ask which transducer or printer parts are included.' },
+  { keys: ['doppler speedlog', 'speed log', 'speed logs', 'speedlog'], intro: 'Used Doppler speed log units and spares.' },
+  { keys: ['navtex'], intro: 'Used NAVTEX receivers, antennas and full sets.' },
+  { keys: ['printer', 'printers'], intro: 'Marine printers for NAVTEX, radio and navigation systems. Send your equipment model.' },
+  { keys: ['d fax', 'dfax', 'weather fax'], intro: 'Used weather fax units.' },
+  { keys: ['atu', 'antenna tuning unit'], intro: 'Antenna tuning units for MF/HF radio. Send your radio model.' },
+  { keys: ['antenna', 'antennas'], intro: 'Used marine antennas. Check the matching terminal or receiver.' },
+  { keys: ['bearing repeater', 'bearing repeaters', 'gyro repeater'], intro: 'Used gyro repeaters. Send a nameplate photo to match the part number.' },
+  { keys: ['magnetic compass'], intro: 'Used magnetic compasses. Ask for photos and dimensions.' },
+  { keys: ['anemometer'], intro: 'Used wind sensors and displays.' },
+  { keys: ['bnwas'], intro: 'Used bridge watch alarm units and parts.' },
+  { keys: ['magnetron', 'magnetrons'], intro: 'Radar magnetrons. Send the radar model and magnetron type.' },
+]
+
 /**
  * Converts shouting ALL-CAPS product titles or descriptions into natural casing while preserving acronyms and model numbers.
  */
@@ -297,23 +335,25 @@ export function toReadableTitle(text: string): string {
 
   const letters = trimmed.replace(/[^a-zA-Z]/g, '')
   const isAllCaps = letters.length > 4 && letters === letters.toUpperCase()
-  if (!isAllCaps) return trimmed
+  if (!isAllCaps) return fixCommonMarineTypos(trimmed)
 
   const words = trimmed.split(' ')
-  return words
-    .map((word, idx) => {
-      const cleanToken = word.replace(/[^A-Za-z0-9-]/g, '')
-      const nextToken = words[idx + 1] || ''
-      if (UPPERCASE_TOKENS.has(cleanToken.toUpperCase())) return word.toUpperCase()
-      if (/[0-9]/.test(cleanToken) && cleanToken.length <= 16) return word.toUpperCase()
-      if (/^[A-Z]{2,5}$/i.test(cleanToken) && /^[0-9]/.test(nextToken)) return word.toUpperCase()
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-    })
-    .join(' ')
+  return fixCommonMarineTypos(
+    words
+      .map((word, idx) => {
+        const cleanToken = word.replace(/[^A-Za-z0-9-]/g, '')
+        const nextToken = words[idx + 1] || ''
+        if (UPPERCASE_TOKENS.has(cleanToken.toUpperCase())) return word.toUpperCase()
+        if (/[0-9]/.test(cleanToken) && cleanToken.length <= 16) return word.toUpperCase()
+        if (/^[A-Z]{2,5}$/i.test(cleanToken) && /^[0-9]/.test(nextToken)) return word.toUpperCase()
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+      })
+      .join(' ')
+  )
 }
 
 /**
- * Strips raw Markdown tokens (#, **, bullets) from CMS/DB text into plain clean sentences or paragraphs.
+ * Strips raw Markdown tokens (#, **, bullets) and visible keyword-dump lines from CMS/DB text into clean plain paragraphs.
  */
 export function cleanProductTextBlocks(raw: string): string[] {
   const normalized = String(raw || '').replace(/\r\n/g, '\n').trim()
@@ -326,10 +366,17 @@ export function cleanProductTextBlocks(raw: string): string[] {
         .replace(/^#{1,6}\s+/gm, '')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
         .replace(/^\s*[-*]\s+/gm, '• ')
+        .replace(/\b(meta\s+keywords?|seo\s+keywords?|target\s+keywords?)\s*:[\s\S]*$/gi, '')
         .replace(/\s+/g, ' ')
         .trim()
     )
-    .filter(Boolean)
+    .filter((block) => {
+      if (!block) return false
+      if (/^(meta\s+keywords?|seo\s+keywords?|keywords?)\s*:/i.test(block)) return false
+      const commaCount = (block.match(/,/g) || []).length
+      if (commaCount >= 6 && block.split(/[.!?]/).length <= 2) return false
+      return true
+    })
 
   // Drop a redundant first heading line that simply repeats the product title
   if (blocks.length > 1 && blocks[0].length < 95 && /used\s*\/?\s*reconditioned|–\s*used$/i.test(blocks[0])) {
@@ -337,12 +384,13 @@ export function cleanProductTextBlocks(raw: string): string[] {
   }
 
   return blocks.map((b) => {
-    const letters = b.replace(/[^a-zA-Z]/g, '')
+    const fixed = fixCommonMarineTypos(b)
+    const letters = fixed.replace(/[^a-zA-Z]/g, '')
     if (letters.length > 20 && letters === letters.toUpperCase()) {
-      const lower = b.toLowerCase()
-      return lower.charAt(0).toUpperCase() + lower.slice(1)
+      const lower = fixed.toLowerCase()
+      return fixCommonMarineTypos(lower.charAt(0).toUpperCase() + lower.slice(1))
     }
-    return b
+    return fixed
   })
 }
 
@@ -635,13 +683,13 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
 } {
   if (slug === 'navigation') {
     return {
-      title: 'Used Marine Navigation Equipment | Aarfa Marine',
-      h1: 'Used Marine Navigation Equipment & Ship Bridge Spares',
+      title: 'Used Marine Navigation Equipment and Spares | Aarfa Marine',
+      h1: 'Used Marine Navigation Equipment',
       metaDescription:
-        'Used and reconditioned marine navigation equipment from Alang shipyard: marine radar, ECDIS, GPS, gyro compass, AIS, autopilot, VDR. Request a quote.',
+        'Browse used and reconditioned radar, ECDIS, gyro compass, GPS, AIS, autopilot, VDR, echo sounder and NAVTEX units. Request a quote.',
       introParagraphs: [
-        'Aarfa Marine supplies used and reconditioned marine navigation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India. Ship owners, ship managers, and marine service teams contact us for bridge spares and replacement assemblies across brands including Furuno, JRC, Raytheon Anschutz, Sperry Marine, Tokyo Keiki, Simrad, Koden, and Kelvin Hughes.',
-        'Browse our navigation subcategories below—covering marine radar, ECDIS, gyro compasses, satellite compasses, GPS navigators, AIS, autopilots, VDR and SVDR, echo sounders, speed logs, NAVTEX, BNWAS, magnetrons, and marine displays. Request a quote for stock availability, photos, and dispatch details.',
+        'Browse used and reconditioned radar, ECDIS, gyro compass, GPS, AIS, autopilot, VDR, echo sounder and NAVTEX units. Brands include Furuno, JRC, Raytheon Anschütz, Sperry Marine, Tokyo Keiki, Koden and Samyung. Open an item to see its details, or send us the model you need.',
+        'Aarfa Marine supplies marine navigation equipment from Bhavnagar, Gujarat, India, sourced from the nearby Alang shipbreaking yard. Request a quote for current availability, photos, condition notes, and dispatch details.',
       ],
       faqs: [
         {
@@ -665,13 +713,13 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
 
   if (slug === 'communication') {
     return {
-      title: 'Marine Communication & GMDSS Equipment | Aarfa Marine',
-      h1: 'Marine Communication, GMDSS & Satellite Equipment',
+      title: 'Used Marine Communication Equipment | Aarfa Marine',
+      h1: 'Used Marine Communication Equipment',
       metaDescription:
-        'Used and reconditioned marine communication equipment and navigation spare parts from Aarfa Marine, Bhavnagar. Request a quote for worldwide supply.',
+        'Used radio and satellite communication equipment and spares from Aarfa Marine, Bhavnagar. Send the model number to check stock and compatibility.',
       introParagraphs: [
-        'Aarfa Marine supplies used and reconditioned marine communication equipment and navigation spare parts from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipyard. Ship owners, fleet superintendents, and marine electronics technicians rely on our stock for GMDSS consoles, satellite terminals, antennas, and replacement assemblies.',
-        'Whether you are sourcing an obsolete communication unit, a replacement marine antenna, or a complete spare assembly, every listing is quoted with physical condition notes, shelf photographs, and dispatch options to Indian and international ports. Browse listed items below or send your OEM part number via our Request Quote form.',
+        'Used radio and satellite communication equipment and spares. Send the model number to check stock and compatibility.',
+        'Sourced from the Alang shipyard near Bhavnagar, Gujarat, India. Every listing is quoted with physical condition notes, shelf photographs, and dispatch options to Indian and international ports.',
       ],
       faqs: [
         {
@@ -688,13 +736,13 @@ export function buildMainCategoryCopy(slug: MainCategorySlug): {
   }
 
   return {
-    title: 'Marine Automation Spares Supplier | Aarfa Marine',
-    h1: 'Used Marine Automation & Engine Room Spares',
+    title: 'Used Marine Automation Spares | Aarfa Marine',
+    h1: 'Used Marine Automation Spares',
     metaDescription:
-      'Used and reconditioned marine automation spares from Alang: engine alarm monitoring, fire alarms, OMD, tank gauging, controllers. Request a quote.',
+      'Used automation parts for ship control, monitoring and alarm systems from Alang, Bhavnagar. Send maker, model and part number to check stock.',
     introParagraphs: [
-      'Aarfa Marine supplies used and reconditioned marine automation equipment sourced from Alang shipyard in Bhavnagar, Gujarat, India. Engineering superintendents, electrical officers, and ship repair teams browse our catalog for tested engine room control modules, alarm panels, and marine automation spares.',
-      'Our automation scope covers engine alarm monitoring systems, marine fire alarm panels, oil mist detectors (OMD), 15 PPM bilge monitors, tank gauging systems, AVR and generator control modules, governor controls, boiler and burner controllers, pressure and temperature transmitters, and vessel switchboard spares. Request a quote with your nameplate details.',
+      'Used automation parts for ship control, monitoring and alarm systems. Send the maker, model and part number to check compatibility.',
+      'Our automation inquiries cover engine alarm monitoring systems, marine fire alarm panels, oil mist detectors (OMD), 15 PPM bilge monitors, tank gauging systems, AVR and generator control modules, governor controls, boiler controllers, and pressure or temperature sensors.',
     ],
     faqs: [
       {
@@ -718,17 +766,28 @@ export function buildSubCategoryCopy(category: any): {
   introParagraphs: string[]
   faqs: FAQItem[]
 } {
-  const name = category?.name?.trim() || 'Marine Equipment'
+  const name = fixCommonMarineTypos(category?.name?.trim() || 'Marine Equipment')
   const mainCat = category?.mainCategory || 'Navigation'
+  const normalizedName = name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const matchedIntro = SUBCATEGORY_INTROS.find((entry) =>
+    entry.keys.some((k) => normalizedName === k || normalizedName.includes(k))
+  )?.intro
 
   return {
     title: `Used ${name} – ${mainCat} | Aarfa Marine`,
     h1: `Used & Reconditioned ${name}`,
-    metaDescription: `Used and reconditioned ${name} (${mainCat.toLowerCase()}) sourced from Alang shipyard by Aarfa Marine, Bhavnagar. Request a quote for stock and pricing.`,
-    introParagraphs: [
-      `Aarfa Marine supplies used and reconditioned ${name} equipment and shipboard spares from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipbreaking yard. Commercial vessels, workboats, offshore units, and repair workshops depend on ready stock when OEM lead times are too slow or older bridge models are discontinued.`,
-      `Browse available ${name.toLowerCase()} units below to check model compatibility and included components. Because Alang inventory updates daily, exact condition notes, bench test observations, inspection photos, and worldwide freight options are confirmed in writing on every quotation.`,
-    ],
+    metaDescription: matchedIntro
+      ? fitWithinChars(`${matchedIntro} Sourced from Alang, Bhavnagar. Request a quote.`, 155)
+      : `Used and reconditioned ${name} (${mainCat.toLowerCase()}) sourced from Alang shipyard by Aarfa Marine, Bhavnagar. Request a quote for stock and pricing.`,
+    introParagraphs: matchedIntro
+      ? [
+          matchedIntro,
+          `Aarfa Marine supplies used and reconditioned ${name.toLowerCase()} equipment from Bhavnagar, Gujarat, India, sourced from the nearby Alang shipbreaking yard. Condition notes, inspection photos, and dispatch timing are confirmed in writing on each quotation.`,
+        ]
+      : [
+          `Aarfa Marine supplies used and reconditioned ${name} equipment and shipboard spares from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipbreaking yard. Commercial vessels, workboats, offshore units, and repair workshops depend on ready stock when OEM lead times are too slow or older bridge models are discontinued.`,
+          `Browse available ${name.toLowerCase()} units below to check model compatibility and included components. Because Alang inventory updates daily, exact condition notes, bench test observations, inspection photos, and worldwide freight options are confirmed in writing on every quotation.`,
+        ],
     faqs: [
       {
         question: `How can I order used ${name} equipment from Aarfa Marine?`,
@@ -753,7 +812,7 @@ export function buildBrandCopy(brandName: string): {
   introParagraphs: string[]
   faqs: FAQItem[]
 } {
-  const cleanName = brandName.trim()
+  const cleanName = fixCommonMarineTypos(brandName.trim())
   const isTokyoKeiki = cleanName.toLowerCase() === 'tokyo keiki' || cleanName.toLowerCase() === 'tokimec'
   const displayName = isTokyoKeiki ? 'Tokyo Keiki / Tokimec' : cleanName
 
@@ -762,8 +821,8 @@ export function buildBrandCopy(brandName: string): {
     h1: `Used & Reconditioned ${displayName} Marine Equipment`,
     metaDescription: `Used and reconditioned ${displayName} marine navigation, communication, and automation spares at Aarfa Marine, Bhavnagar. Request a quote.`,
     introParagraphs: [
-      `Aarfa Marine supplies used and reconditioned ${displayName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard for vessel repair, refit, and shipboard spare requirements.${isTokyoKeiki ? ' (Tokimec navigation and steering systems operate under the Tokyo Keiki brand.)' : ''} Technical buyers and ship superintendents source both complete units and replacement modules to keep existing installations operating reliably.`,
-      `Browse listed ${displayName} models below to check unit scope and availability. Send us your ${displayName} model code or a nameplate photo to confirm connector compatibility, real unit photographs, condition details, and worldwide dispatch to your vessel or port agent.`,
+      `We supply used and reconditioned ${displayName} marine equipment from Bhavnagar, Gujarat, India, sourced from Alang shipyard for replacement and spare needs.${isTokyoKeiki ? ' (Tokimec navigation and steering systems operate under the Tokyo Keiki brand.)' : ''} Send the model or part number to check stock and compatibility.`,
+      `Aarfa Marine is an independent supplier. Condition notes, available unit photographs, and quotation terms are confirmed in writing before dispatch.`,
     ],
     faqs: [
       {

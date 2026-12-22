@@ -13,6 +13,7 @@ export interface BlogSection {
 export interface BlogPost {
   slug: string
   title: string
+  seoTitle?: string
   metaDescription: string
   primaryKeyword: string
   category: string
@@ -319,32 +320,50 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'gyro-compass-troubleshooting',
-    title: 'Gyro Compass Troubleshooting Basics',
+    title: 'Gyro Compass Not Working? Basic Troubleshooting Steps',
+    seoTitle: 'Gyro Compass Not Working? Basic Steps | Aarfa Marine',
     metaDescription:
-      'Basic shipboard gyro compass troubleshooting checks: power supply, speed/latitude inputs, and isolating master unit vs repeater faults.',
+      'Safe first checks for a gyro compass fault: check alarms, power supply, heading comparison, and repeaters—plus when to call a technician.',
     primaryKeyword: 'gyro compass troubleshooting',
     category: 'Navigation Troubleshooting',
     image: '/images/marine-bridge.jpg',
     publishedAt: '2026-11-20',
-    updatedAt: '2026-12-11',
-    readingTime: '4 min read',
+    updatedAt: '2026-12-22',
+    readingTime: '5 min read',
     author: 'Javed Deraiya',
     authorRole: 'Service Engineer Manager',
     excerpt:
-      'Diagnostic basics for isolating master gyro compass faults versus bearing repeater and distribution issues on board.',
+      'Safe first checks when a gyro compass stops working, how to isolate master unit vs repeater faults, and what details to send a technician.',
     sections: [
       {
-        id: 'gyro-fault-checks',
-        heading: 'How do you isolate common marine gyro compass faults?',
+        id: 'safe-first-checks',
+        heading: 'What should you check first when a gyro compass is not working?',
         answerLead:
-          'Check main and backup DC power stability, verify speed and latitude correction inputs, and compare the master gyro readout against bridge-wing repeaters to separate master unit faults from single-repeater faults.',
+          'A gyro compass fault affects navigation, so inform the officer in charge immediately and switch to your approved backup heading source before running any basic external checks.',
         paragraphs: [
-          'If only one steering or bearing repeater differs from the master gyro heading, the issue often lies in that repeater or its wiring rather than the master compass.',
+          'Once navigation safety is covered, work through these safe first checks from the bridge before disconnecting cables or ordering replacement parts:',
+          'Never open sealed gyro spheres or sensitive internal assemblies on board. If the fault does not clear with external checks, contact a qualified technician with the exact model number and alarm or error code.',
         ],
         bullets: [
-          'Compare Master vs Repeater headings before ordering parts.',
-          'Verify power supply fuses and changeover switch connections.',
-          'Confirm exact repeater signal format before sourcing a replacement.',
+          'Note any alarm message or error code shown on the control panel (take a clear photo if safe).',
+          'Check the main and backup power supply and breakers as described in the vessel manual.',
+          'Compare the displayed heading against another reliable heading reference (such as the magnetic compass).',
+          'Check whether bridge-wing and steering repeaters match the master compass heading.',
+          'Do not open sealed units; call a qualified technician with the model number, vessel port, and error code.',
+        ],
+      },
+      {
+        id: 'gyro-fault-checks',
+        heading: 'How do you isolate master gyro compass faults from repeater faults?',
+        answerLead:
+          'Check main and backup power stability, verify speed and latitude correction inputs, and compare the master gyro readout against each repeater to separate a master unit fault from a single-repeater or wiring issue.',
+        paragraphs: [
+          'If only one steering or bearing repeater differs from the master gyro heading, the issue often lies in that repeater or its signal line rather than the master compass itself.',
+        ],
+        bullets: [
+          'Compare Master vs Repeater headings before requesting spare parts.',
+          'Verify power supply fuses and changeover switch connections as shown in your manual.',
+          'Confirm the exact repeater signal format and nameplate details before sourcing a replacement.',
         ],
       },
     ],
@@ -352,13 +371,19 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'Can I replace one faulty gyro repeater without changing the master compass?',
         answer:
-          'Yes, provided the replacement repeater matches your master gyro model and signal format.',
+          'Yes, provided the replacement repeater matches your master gyro model and signal format. Share a nameplate photo so compatibility can be checked before quoting.',
+      },
+      {
+        question: 'What details should I send when requesting gyro compass support or spares?',
+        answer:
+          'Send the brand and exact model number, a photo of any alarm or error code, vessel name, port, arrival date, and whether the issue affects the master unit or a single repeater.',
       },
     ],
     internalLinks: [
       { label: 'Gyro Compass Inventory', href: '/products/navigation/gyro-compass' },
       { label: 'Bearing Repeaters', href: '/products/navigation/bearing-repeater' },
       { label: 'Raytheon Anschutz Spares', href: '/brands/raytheon-anschutz' },
+      { label: 'Marine Electronics Services', href: '/services' },
     ],
   },
   {

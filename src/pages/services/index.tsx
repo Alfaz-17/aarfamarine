@@ -51,8 +51,8 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
   return (
     <>
       <SEO
-        title="Marine Electronics Installation & Commissioning Services"
-        description="On-board marine radar installation, ECDIS commissioning, gyro compass calibration, AIS, VDR, and automation repair by Aarfa Marine engineers in Bhavnagar & worldwide."
+        title="Marine Electronics Installation and Service"
+        description="Installation, commissioning and support for marine navigation equipment. Send your port, vessel name, arrival date, model and fault."
         canonicalUrl="/services"
       />
       <BreadcrumbStructuredData
@@ -63,8 +63,8 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
       />
 
       <PageHero
-        title="Marine Installation & Commissioning Services"
-        subtitle="Supply, on-board installation, troubleshooting, and testing of maritime navigation and communication systems."
+        title="Marine Electronics Services"
+        subtitle="Our engineers support radar, ECDIS, AIS, autopilot, GPS, VDR, speed log, satellite compass, NAVTEX, BNWAS and echo sounder work. Send the vessel name, port, arrival date, model and fault. We will confirm whether we can attend."
         image="/images/marine-radio.jpg"
         headingComponent="div"
       />
@@ -190,6 +190,27 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
               </Box>
             )}
           </Grid>
+
+          <Box sx={{ mt: 7, p: { xs: 3, md: 4 }, bgcolor: 'common.white', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h2" sx={{ fontSize: { xs: '1.25rem', md: '1.5rem' }, fontWeight: 800, color: 'primary.main', mb: 1 }}>
+              Gujarat Port Supply &amp; Service Pages
+            </Typography>
+            <Typography sx={{ color: 'text.secondary', mb: 2.5, maxWidth: 760, lineHeight: 1.7 }}>
+              Operating from Bhavnagar beside Alang Shipbreaking Yard, we handle equipment inquiries and engineer coordination for vessels calling at Gujarat ports including Alang, Bhavnagar, Pipavav, Hazira, Kandla, Sikka, Mundra, and Mumbai.
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+              <Link href="/marine-electronics-kandla" passHref>
+                <Button component="a" variant="outlined" sx={{ fontWeight: 700 }}>
+                  Kandla Port Supply &amp; Service
+                </Button>
+              </Link>
+              <Link href="/marine-electronics-hazira" passHref>
+                <Button component="a" variant="outlined" sx={{ fontWeight: 700 }}>
+                  Hazira Port Supply &amp; Service
+                </Button>
+              </Link>
+            </Box>
+          </Box>
         </Container>
       </Box>
 

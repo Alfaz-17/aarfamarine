@@ -22,8 +22,8 @@ const NewArrivals: NextPageWithLayout<NewArrivalsProps> = ({ products }) => {
   return (
     <>
       <SEO
-        title="New Marine Equipment Arrivals"
-        description="Check the latest tested used and reconditioned marine navigation, communication, and automation arrivals from Alang Shipyard."
+        title="Marine Equipment Now in Stock"
+        description="See recently added used and reconditioned marine electronics and spares from Alang, Bhavnagar. Contact us to confirm current availability."
         canonicalUrl="/new-arrivals"
       />
       <BreadcrumbStructuredData
@@ -34,8 +34,8 @@ const NewArrivals: NextPageWithLayout<NewArrivalsProps> = ({ products }) => {
       />
 
       <PageHero 
-        title="New Arrivals" 
-        subtitle="The latest additions to our inventory, freshly sourced and rigorously tested for immediate deployment."
+        title="Recently Added Marine Equipment" 
+        subtitle="Recently added used and reconditioned marine electronics and spares. Contact us to confirm availability and condition."
         image="/images/bridge-nav.jpg"
       />
 
