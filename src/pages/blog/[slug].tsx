@@ -14,6 +14,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Paper from '@mui/material/Paper'
+import Grid from '@mui/material/Grid'
 import Accordion from '@mui/material/Accordion'
 import AccordionSummary from '@mui/material/AccordionSummary'
 import AccordionDetails from '@mui/material/AccordionDetails'
@@ -22,6 +23,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { NextPageWithLayout } from '@/interfaces/layout'
 import { MainLayout } from '@/components/layout'
 import PageHero from '@/components/page-hero'
+import { BlogProductMiniCard, type BlogMiniProduct } from '@/components/blog/blog-product-mini-card'
 import { SEO } from '@/components/seo/SEO'
 import {
   ArticleStructuredData,
@@ -29,12 +31,16 @@ import {
   FAQStructuredData,
 } from '@/components/seo/structured-data'
 import { BLOG_POSTS, getBlogPostBySlug, type BlogPost } from '@/data/blog-posts'
+import connectToDatabase from '@/lib/db'
+import { Brand, Category, Product } from '@/lib/models'
+import { MAIN_CATEGORY_MAP, isMainCategorySlug, toSlug } from '@/lib/site-config'
 
 interface BlogDetailProps {
   post: BlogPost
+  relatedProducts: BlogMiniProduct[]
 }
 
-const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
+const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post, relatedProducts }) => {
   return (
     <>
       <SEO
@@ -180,6 +186,25 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
               </Box>
             ))}
 
+            {/* Mini Product Image Cards matching this blog post */}
+            {relatedProducts && relatedProducts.length > 0 && (
+              <Box sx={{ mt: 5, pt: 4, borderTop: '1px solid', borderColor: 'divider' }}>
+                <Typography component="h2" sx={{ fontSize: '1.35rem', fontWeight: 800, mb: 0.75, color: 'text.primary' }}>
+                  Matching Equipment in Stock
+                </Typography>
+                <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', mb: 2.5 }}>
+                  Open any unit below to check specifications, photos, and request a quotation.
+                </Typography>
+                <Grid container spacing={2}>
+                  {relatedProducts.map((product) => (
+                    <Grid item xs={12} sm={6} key={product._id}>
+                      <BlogProductMiniCard product={product} />
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
+            )}
+
             {/* FAQs */}
             {post.faqs.length > 0 && (
               <Box sx={{ mt: 5, pt: 4, borderTop: '1px solid', borderColor: 'divider' }}>
@@ -275,11 +300,176 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }
 }
 
+async function fetchBlogRelatedProducts(post: BlogPost): Promise<BlogMiniProduct[]> {
+  const MAX_CARDS = 4
+  const productSlugs: string[] = []
+  const subCategorySlugs: string[] = []
+  const mainCategoryNames: string[] = []
+  const brandSlugs: string[] = []
+
+  for (const link of post.internalLinks || []) {
+    const cleanHref = String(link.href || '').split('?')[0].split('#')[0].replace(/\/+$/, '')
+    const parts = cleanHref.split('/').filter(Boolean)
+    if (parts[0] === 'products' && parts.length === 2) {
+      const seg = parts[1].toLowerCase()
+      if (isMainCategorySlug(seg)) {
+        mainCategoryNames.push(MAIN_CATEGORY_MAP[seg].name)
+      } else {
+        productSlugs.push(parts[1])
+      }
+    } else if (parts[0] === 'products' && parts.length === 3) {
+      subCategorySlugs.push(parts[2].toLowerCase())
+    } else if (parts[0] === 'brands' && parts.length === 2) {
+      brandSlugs.push(parts[1].toLowerCase())
+    }
+  }
+
+  await connectToDatabase()
+
+  const selected: any[] = []
+  const seenIds = new Set<string>()
+  const baseCanonicalFilter: Record<string, unknown> = {
+    $or: [{ canonicalSlug: { $exists: false } }, { canonicalSlug: null }, { canonicalSlug: '' }],
+  }
+  const selectFields = 'title slug canonicalSlug image brand brandName condition category'
+
+  const pushUnique = (docs: any[]): void => {
+    for (const doc of docs) {
+      const id = String(doc._id)
+      const effectiveSlug = toSlug(doc.canonicalSlug || doc.slug || '')
+      if (!effectiveSlug || seenIds.has(id) || selected.length >= MAX_CARDS) continue
+      seenIds.add(id)
+      selected.push(doc)
+    }
+  }
+
+  // 1. Exact product links mentioned in the blog post (preserve post link order)
+  if (productSlugs.length > 0) {
+    const normalizedTargets = productSlugs.map((s) => toSlug(s))
+    const directDocs = await Product.find({
+      $or: [
+        { slug: { $in: productSlugs } },
+        { slug: { $in: normalizedTargets } },
+        { canonicalSlug: { $in: normalizedTargets } },
+      ],
+    })
+      .select(selectFields)
+      .populate('category', 'name mainCategory')
+      .populate('brand', 'name')
+      .lean()
+
+    const orderedDocs = normalizedTargets
+      .map((target) =>
+        directDocs.find((d: any) => toSlug(d.canonicalSlug || d.slug || '') === target)
+      )
+      .filter(Boolean)
+    pushUnique(orderedDocs)
+    pushUnique(directDocs)
+  }
+
+  // 2. Matching subcategory products (prefer products that have an image)
+  if (selected.length < MAX_CARDS && subCategorySlugs.length > 0) {
+    const allCats = await Category.find({}).select('name slug mainCategory').lean()
+    const matchedCatIds = allCats
+      .filter((c: any) => subCategorySlugs.includes(toSlug(c.slug || c.name)))
+      .map((c: any) => c._id)
+
+    if (matchedCatIds.length > 0) {
+      const withImg = await Product.find({
+        _id: { $nin: Array.from(seenIds) },
+        category: { $in: matchedCatIds },
+        image: { $exists: true, $ne: '' },
+        $and: [baseCanonicalFilter],
+      })
+        .select(selectFields)
+        .populate('category', 'name mainCategory')
+        .populate('brand', 'name')
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(MAX_CARDS - selected.length)
+        .lean()
+      pushUnique(withImg)
+
+      if (selected.length < MAX_CARDS) {
+        const anySub = await Product.find({
+          _id: { $nin: Array.from(seenIds) },
+          category: { $in: matchedCatIds },
+          $and: [baseCanonicalFilter],
+        })
+          .select(selectFields)
+          .populate('category', 'name mainCategory')
+          .populate('brand', 'name')
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(MAX_CARDS - selected.length)
+          .lean()
+        pushUnique(anySub)
+      }
+    }
+  }
+
+  // 3. Matching brand products (if still fewer than 4 cards)
+  if (selected.length < MAX_CARDS && brandSlugs.length > 0) {
+    const allBrands = await Brand.find({}).select('name').lean()
+    const matchedBrandIds = allBrands
+      .filter((b: any) => brandSlugs.includes(toSlug(b.name)))
+      .map((b: any) => b._id)
+
+    if (matchedBrandIds.length > 0) {
+      const brandDocs = await Product.find({
+        _id: { $nin: Array.from(seenIds) },
+        brand: { $in: matchedBrandIds },
+        image: { $exists: true, $ne: '' },
+        $and: [baseCanonicalFilter],
+      })
+        .select(selectFields)
+        .populate('category', 'name mainCategory')
+        .populate('brand', 'name')
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(MAX_CARDS - selected.length)
+        .lean()
+      pushUnique(brandDocs)
+    }
+  }
+
+  // 4. Matching main category products (navigation / automation / communication)
+  if (selected.length < MAX_CARDS && mainCategoryNames.length > 0) {
+    const mainCats = await Category.find({ mainCategory: { $in: mainCategoryNames } }).select('_id').lean()
+    const mainCatIds = mainCats.map((c: any) => c._id)
+    if (mainCatIds.length > 0) {
+      const mainDocs = await Product.find({
+        _id: { $nin: Array.from(seenIds) },
+        category: { $in: mainCatIds },
+        image: { $exists: true, $ne: '' },
+        $and: [baseCanonicalFilter],
+      })
+        .select(selectFields)
+        .populate('category', 'name mainCategory')
+        .populate('brand', 'name')
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(MAX_CARDS - selected.length)
+        .lean()
+      pushUnique(mainDocs)
+    }
+  }
+
+  return JSON.parse(JSON.stringify(selected))
+}
+
 export const getStaticProps: GetStaticProps = async (context) => {
   const { slug } = context.params as { slug: string }
   const post = getBlogPostBySlug(slug)
   if (!post) return { notFound: true }
-  return { props: { post } }
+
+  let relatedProducts: BlogMiniProduct[] = []
+  try {
+    relatedProducts = await fetchBlogRelatedProducts(post)
+  } catch (err) {
+    console.error(`Error fetching related products for blog "${slug}":`, err)
+  }
+
+  return {
+    props: { post, relatedProducts },
+    revalidate: 86400, // ISR: refresh once every 24h to keep Vercel CPU usage low
+  }
 }
 
 BlogDetailPage.getLayout = (page: React.ReactElement) => <MainLayout>{page}</MainLayout>
