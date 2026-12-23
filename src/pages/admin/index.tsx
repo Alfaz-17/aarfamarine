@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Package, Grid3X3, Award, ArrowUpRight, ShoppingCart } from 'lucide-react';
+import { Package, Grid3X3, Award, ArrowUpRight, ShoppingCart, MessageSquare } from 'lucide-react';
 import { useAdminCache } from '@/hooks/use-admin-cache';
 import Link from 'next/link';
 import AdminLayout from '@/components/admin/admin-layout';
@@ -20,7 +20,8 @@ export default function AdminDashboard() {
     { title: 'Total Inventory', value: stats.products, icon: Package, href: '/admin/products' },
     { title: 'Categories', value: stats.categories, icon: Grid3X3, href: '/admin/categories' },
     { title: 'Partner Brands', value: stats.brands, icon: Award, href: '/admin/brands' },
-    { title: 'Customer Inquiries', value: stats.orders || 0, icon: ShoppingCart, href: '/admin/orders' },
+    { title: 'Customer Inquiries', value: stats.inquiries || 0, icon: MessageSquare, href: '/admin/inquiries' },
+    { title: 'Orders', value: stats.orders || 0, icon: ShoppingCart, href: '/admin/orders' },
   ];
 
   return (
@@ -38,32 +39,33 @@ export default function AdminDashboard() {
       </div>
 
       {/* Grid of Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         {cards.map((card, index) => {
           const CardIcon = card.icon;
           return (
-            <motion.div
-              key={card.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-primary/50 p-8 border border-primary-light/20 group hover:border-primary-light transition-all relative overflow-hidden"
-            >
-              {/* Technical HUD visual style */}
-              <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-primary-light/40 group-hover:border-primary-light" />
-              <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary-light/40 group-hover:border-primary-light" />
-              <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-primary-light/40 group-hover:border-primary-light" />
-              <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-primary-light/40 group-hover:border-primary-light" />
-              
-              <CardIcon className="w-8 h-8 text-primary-light mb-6 group-hover:scale-110 transition-transform" />
-              <dt className="text-[9px] font-mono font-bold text-slate-400 uppercase tracking-widest mb-1">{card.title}</dt>
-              <dd className="text-4xl font-extrabold text-white tracking-tighter font-syne m-0">{card.value}</dd>
-              <Link href={card.href}>
-                 <a className="absolute top-4 right-4 p-2 opacity-20 group-hover:opacity-100 transition-opacity">
+            <Link key={card.title} href={card.href}>
+              <a className="block no-underline">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-primary/50 p-6 border border-primary-light/20 group hover:border-primary-light transition-all relative overflow-hidden h-full cursor-pointer"
+                >
+                  {/* Technical HUD visual style */}
+                  <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-primary-light/40 group-hover:border-primary-light" />
+                  <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary-light/40 group-hover:border-primary-light" />
+                  <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-primary-light/40 group-hover:border-primary-light" />
+                  <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-primary-light/40 group-hover:border-primary-light" />
+
+                  <CardIcon className="w-8 h-8 text-primary-light mb-5 group-hover:scale-110 transition-transform" />
+                  <dt className="text-[9px] font-mono font-bold text-slate-400 uppercase tracking-widest mb-1">{card.title}</dt>
+                  <dd className="text-4xl font-extrabold text-white tracking-tighter font-syne m-0">{card.value}</dd>
+                  <span className="absolute top-4 right-4 p-2 opacity-20 group-hover:opacity-100 transition-opacity">
                     <ArrowUpRight className="w-5 h-5 text-primary-light" />
-                 </a>
-              </Link>
-            </motion.div>
+                  </span>
+                </motion.div>
+              </a>
+            </Link>
           );
         })}
       </div>

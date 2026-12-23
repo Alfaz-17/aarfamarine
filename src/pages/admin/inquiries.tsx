@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import Head from 'next/head';
 import AdminLayout from '@/components/admin/admin-layout';
 import { useAdminCache } from '@/hooks/use-admin-cache';
-import { 
-  Typography, 
-  Box, 
-  Paper, 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableContainer, 
-  TableHead, 
+import api from '@/lib/api';
+import {
+  Typography,
+  Box,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
   TableRow,
   Chip,
   IconButton,
@@ -18,27 +19,62 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Button
+  Button,
+  Alert,
+  CircularProgress,
+  Tooltip
 } from '@mui/material';
-import { Eye, Mail, Phone, Calendar } from 'lucide-react';
+import { Eye, Mail, Phone, Calendar, Trash2 } from 'lucide-react';
 import { MarineLoader } from '@/components/common/marine-loader';
 
 export default function AdminInquiries() {
-  const { data, isLoading } = useAdminCache<any[]>('/inquiries');
+  const { data, isLoading, mutate } = useAdminCache<any[]>('/inquiries');
   const inquiries = data || [];
-  
+
   const [selectedInquiry, setSelectedInquiry] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-
-
-  const handleOpenDialog = (inquiry: any) => {
+  const handleOpenDialog = (inquiry: any): void => {
     setSelectedInquiry(inquiry);
     setDialogOpen(true);
   };
 
-  const handleCloseDialog = () => {
+  const handleCloseDialog = (): void => {
     setDialogOpen(false);
+  };
+
+  const handleRequestDelete = (inquiry: any): void => {
+    setDeleteError(null);
+    setDeleteTarget(inquiry);
+  };
+
+  const handleCancelDelete = (): void => {
+    if (deleting) return;
+    setDeleteTarget(null);
+    setDeleteError(null);
+  };
+
+  const handleConfirmDelete = async (): Promise<void> => {
+    if (!deleteTarget?._id) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api.delete(`/inquiries/${deleteTarget._id}`);
+      const nextList = inquiries.filter((item) => item._id !== deleteTarget._id);
+      await mutate(nextList);
+      if (selectedInquiry?._id === deleteTarget._id) {
+        setDialogOpen(false);
+        setSelectedInquiry(null);
+      }
+      setDeleteTarget(null);
+    } catch (err: any) {
+      setDeleteError(err?.response?.data?.error || 'Failed to delete inquiry. Please try again.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -121,9 +157,18 @@ export default function AdminInquiries() {
                     <Chip label={inquiry.source || 'Website'} size="small" variant="outlined" color="primary" />
                   </TableCell>
                   <TableCell align="right">
-                    <IconButton color="primary" onClick={() => handleOpenDialog(inquiry)} size="small">
-                      <Eye size={18} />
-                    </IconButton>
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                      <Tooltip title="View inquiry">
+                        <IconButton color="primary" onClick={() => handleOpenDialog(inquiry)} size="small" aria-label="View inquiry">
+                          <Eye size={18} />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete inquiry">
+                        <IconButton color="error" onClick={() => handleRequestDelete(inquiry)} size="small" aria-label="Delete inquiry">
+                          <Trash2 size={18} />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
                   </TableCell>
                 </TableRow>
               ))}
@@ -185,11 +230,48 @@ export default function AdminInquiries() {
                 <Typography sx={{ whiteSpace: 'pre-wrap' }}>{selectedInquiry.message}</Typography>
               </Box>
             </DialogContent>
-            <DialogActions sx={{ borderTop: '1px solid #e2e8f0', p: 2 }}>
+            <DialogActions sx={{ borderTop: '1px solid #e2e8f0', p: 2, justifyContent: 'space-between' }}>
+              <Button
+                color="error"
+                startIcon={<Trash2 size={16} />}
+                onClick={() => handleRequestDelete(selectedInquiry)}
+              >
+                Delete
+              </Button>
               <Button onClick={handleCloseDialog}>Close</Button>
             </DialogActions>
           </>
         )}
+      </Dialog>
+
+      <Dialog open={Boolean(deleteTarget)} onClose={handleCancelDelete} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontWeight: 700 }}>Delete Inquiry?</DialogTitle>
+        <DialogContent>
+          {deleteError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {deleteError}
+            </Alert>
+          )}
+          <Typography variant="body2" color="text.secondary">
+            Permanently delete the inquiry from{' '}
+            <strong>{deleteTarget?.name || 'this customer'}</strong>
+            {deleteTarget?.itemName ? ` (${deleteTarget.itemName})` : ''}? This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={handleCancelDelete} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={handleConfirmDelete}
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <Trash2 size={16} />}
+          >
+            {deleting ? 'Deleting...' : 'Delete'}
+          </Button>
+        </DialogActions>
       </Dialog>
     </AdminLayout>
   );
