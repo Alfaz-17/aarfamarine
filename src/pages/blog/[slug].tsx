@@ -238,6 +238,11 @@ const BlogDetailPage: NextPageWithLayout<BlogDetailProps> = ({ post }) => {
                     <Chip component="a" clickable label={link.label} color="primary" variant="outlined" sx={{ fontWeight: 600 }} />
                   </Link>
                 ))}
+                {!post.internalLinks.some((l) => l.href === '/contact') && (
+                  <Link href="/contact" passHref>
+                    <Chip component="a" clickable label="Contact Aarfa Marine" color="primary" variant="outlined" sx={{ fontWeight: 600 }} />
+                  </Link>
+                )}
               </Box>
 
               <Box sx={{ p: 3, bgcolor: '#0A192F', color: 'common.white', borderRadius: 1.5, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>

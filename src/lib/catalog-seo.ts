@@ -175,8 +175,18 @@ const CATEGORY_CHECKLIST_NOTES: Record<string, { role: string; verifyPoints: str
       'Check whether the listing supplies a display/control unit only, transponder only, junction box, or a complete AIS set.',
       'Match exact model and connector pinout against your ship’s existing AIS installation before ordering.',
     ],
-    blogHref: '/blog/how-to-check-used-ais-before-buying',
-    blogLabel: 'How to Check a Used Class A AIS Before Buying',
+    blogHref: '/blog/class-a-ais-guide',
+    blogLabel: 'Class A AIS Guide: Koden KAT-100 & NSR NSI-1000',
+  },
+  'magnetic compass': {
+    role: 'Primary independent magnetic heading backup used on commercial vessels alongside gyro and satellite compasses.',
+    verifyPoints: [
+      'Confirm bowl condition (no large bubbles or leaks), dial clarity, and gimbal ring integrity from actual photos.',
+      'Measure bowl diameter, flange pattern, and lighting voltage before ordering to ensure binnacle fit.',
+      'Deviation adjustment after installation must be completed by a qualified compass adjuster under flag/class rules.',
+    ],
+    blogHref: '/blog/marine-magnetic-compass-guide',
+    blogLabel: 'Marine Magnetic Compass: How to Choose & Check',
   },
   gps: {
     role: 'Commercial marine GPS and DGPS navigators, remote displays, and antennas providing position, COG, and SOG inputs.',
@@ -193,8 +203,8 @@ const CATEGORY_CHECKLIST_NOTES: Record<string, { role: string; verifyPoints: str
       'Confirm whether the unit supplied is the display/receiver unit only, complete with active antenna, or replacement thermal printer.',
       'Verify DC power input and printer/paper requirements with your ship’s radio/navigation officer prior to dispatch.',
     ],
-    blogHref: '/blog/used-navtex-what-to-check',
-    blogLabel: 'Used NAVTEX Receiver: What to Check Before Buying',
+    blogHref: '/blog/used-navtex-receiver-comparison',
+    blogLabel: 'Used NAVTEX: Furuno NX-700 vs Samyung SNX-300 vs JRC NCR-333',
   },
   printer: {
     role: 'Thermal and dot-matrix bridge printers used with GMDSS NAVTEX and communication consoles.',
@@ -552,7 +562,7 @@ export function buildProductOverviewContent(
   const defaultGuide =
     mainCat === 'automation'
       ? { label: 'Marine Automation Spares Buyer Checklist', href: '/blog/marine-automation-spares-checklist' }
-      : { label: 'Alang Ship Breaking Reusable Marine Electronics Guide', href: '/blog/alang-reusable-marine-electronics' }
+      : { label: 'Buying Used Marine Navigation Equipment: What to Check', href: '/blog/used-marine-navigation-equipment-checklist' }
 
   const verificationPoints = catProfile?.verifyPoints || [
     `Confirm the exact model code, part number, and voltage rating shown on your ship's existing ${getSingularCategoryLabel(product?.category?.name || '')} installation.`,
@@ -773,21 +783,32 @@ export function buildSubCategoryCopy(category: any): {
     entry.keys.some((k) => normalizedName === k || normalizedName.includes(k))
   )?.intro
 
+  const isNavtex = normalizedName === 'navtex'
+
   return {
-    title: `Used ${name} – ${mainCat} | Aarfa Marine`,
-    h1: `Used & Reconditioned ${name}`,
-    metaDescription: matchedIntro
-      ? fitWithinChars(`${matchedIntro} Sourced from Alang, Bhavnagar. Request a quote.`, 155)
-      : `Used and reconditioned ${name} (${mainCat.toLowerCase()}) sourced from Alang shipyard by Aarfa Marine, Bhavnagar. Request a quote for stock and pricing.`,
-    introParagraphs: matchedIntro
+    title: isNavtex
+      ? 'Used NAVTEX Receivers: Furuno, JRC & Samyung | Aarfa Marine'
+      : `Used ${name} – ${mainCat} | Aarfa Marine`,
+    h1: isNavtex ? 'Used NAVTEX Receivers, Antennas & Printer Spares' : `Used & Reconditioned ${name}`,
+    metaDescription: isNavtex
+      ? 'Compare and buy used Furuno NX-700, JRC NCR-333 and Samyung SNX-300 NAVTEX receivers, antennas and thermal printers. Request a quote.'
+      : matchedIntro
+        ? fitWithinChars(`${matchedIntro} Sourced from Alang, Bhavnagar. Request a quote.`, 155)
+        : `Used and reconditioned ${name} (${mainCat.toLowerCase()}) sourced from Alang shipyard by Aarfa Marine, Bhavnagar. Request a quote for stock and pricing.`,
+    introParagraphs: isNavtex
       ? [
-          matchedIntro,
-          `Aarfa Marine supplies used and reconditioned ${name.toLowerCase()} equipment from Bhavnagar, Gujarat, India, sourced from the nearby Alang shipbreaking yard. Condition notes, inspection photos, and dispatch timing are confirmed in writing on each quotation.`,
+          'Browse used Furuno NX-700A, Samyung SNX-300, and JRC NCR-333 NAVTEX receivers, matched active antennas (NAW-333 and SAN-300), and thermal printer spares (UTP-58E-FU). Confirm whether you need a display-only unit, printer module, antenna, or complete kit before requesting a quote.',
+          'All units are sourced from Alang Shipyard near Bhavnagar, Gujarat, India. Inspection details, actual unit photos, condition notes, and written quotation terms are confirmed prior to dispatch.',
         ]
-      : [
-          `Aarfa Marine supplies used and reconditioned ${name} equipment and shipboard spares from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipbreaking yard. Commercial vessels, workboats, offshore units, and repair workshops depend on ready stock when OEM lead times are too slow or older bridge models are discontinued.`,
-          `Browse available ${name.toLowerCase()} units below to check model compatibility and included components. Because Alang inventory updates daily, exact condition notes, bench test observations, inspection photos, and worldwide freight options are confirmed in writing on every quotation.`,
-        ],
+      : matchedIntro
+        ? [
+            matchedIntro,
+            `Aarfa Marine supplies used and reconditioned ${name.toLowerCase()} equipment from Bhavnagar, Gujarat, India, sourced from the nearby Alang shipbreaking yard. Condition notes, inspection photos, and dispatch timing are confirmed in writing on each quotation.`,
+          ]
+        : [
+            `Aarfa Marine supplies used and reconditioned ${name} equipment and shipboard spares from Bhavnagar, Gujarat, India, sourced directly from the nearby Alang shipbreaking yard. Commercial vessels, workboats, offshore units, and repair workshops depend on ready stock when OEM lead times are too slow or older bridge models are discontinued.`,
+            `Browse available ${name.toLowerCase()} units below to check model compatibility and included components. Because Alang inventory updates daily, exact condition notes, bench test observations, inspection photos, and worldwide freight options are confirmed in writing on every quotation.`,
+          ],
     faqs: [
       {
         question: `How can I order used ${name} equipment from Aarfa Marine?`,

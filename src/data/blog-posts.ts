@@ -672,6 +672,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'used-navtex-what-to-check',
     title: 'Used NAVTEX Receiver: What to Check Before Ordering',
+    seoTitle: 'Used NAVTEX Pre-Order Checklist | Aarfa Marine',
     metaDescription:
       'Checklist for buying a used GMDSS NAVTEX receiver (Furuno NX-700A, JRC NCR-333, Samyung SNX-300): frequencies, active antenna, thermal printer & display.',
     primaryKeyword: 'used NAVTEX receiver',
@@ -720,6 +721,456 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Used JRC NCR-333 Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
       { label: 'Used Samyung SNX-300 Full Set', href: '/products/samyung-snx-300-navtex-receiver-san-300-antenna-full-set-used' },
       { label: 'NAVTEX Installation & Service', href: '/services/navtex' },
+      { label: 'Furuno vs Samyung vs JRC NAVTEX', href: '/blog/used-navtex-receiver-comparison' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+  },
+  {
+    slug: 'used-navtex-receiver-comparison',
+    title: 'Furuno NX-700 vs Samyung SNX-300 vs JRC NCR-333',
+    seoTitle: 'Used NAVTEX: Furuno vs Samyung vs JRC | Aarfa Marine',
+    metaDescription:
+      'Compare Furuno NX-700, Samyung SNX-300 and JRC NCR-333 used NAVTEX receivers. Check the differences and ask Aarfa Marine for a quote.',
+    primaryKeyword: 'Furuno NX-700 vs Samyung SNX-300 vs JRC NCR-333',
+    category: 'GMDSS & NAVTEX',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-23',
+    updatedAt: '2026-12-23',
+    readingTime: '6 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Side-by-side comparison of three widely used GMDSS NAVTEX receivers—Furuno NX-700A, Samyung SNX-300, and JRC NCR-333—so buyers match the right receiver, antenna, and scope of supply.',
+    sections: [
+      {
+        id: 'quick-answer',
+        heading: 'Which used NAVTEX receiver should you choose: Furuno NX-700, Samyung SNX-300, or JRC NCR-333?',
+        answerLead:
+          'Choose the model that already matches your vessel’s mounted antenna, cable connectors, and bridge cutout. Furuno NX-700A is widely ordered when you want a built-in thermal printer, whereas JRC NCR-333 and Samyung SNX-300 are paperless LCD receivers commonly ordered as display-only spares or full kits with matched active antennas.',
+        paragraphs: [
+          'All three models are commercial shipboard NAVTEX receivers used to receive maritime safety broadcasts (commonly 518 kHz international and 490 / 4209.5 kHz local channels—always verify the exact band option against the maker’s manual and unit label for your vessel).',
+          'Because used units arrive from decommissioned ships at Alang Shipyard near Bhavnagar, never assume two listings for the same series carry the same accessories or software version. Always compare the exact scope of supply—display unit only, printer module, active antenna, or full set—before approving a quotation.',
+        ],
+        table: {
+          headers: ['Model', 'Message Output', 'Matched Antenna / Key Spare', 'What to Confirm Before Ordering'],
+          rows: [
+            [
+              'Furuno NX-700A',
+              'Built-in thermal printer (UTP-58E-FU) + display',
+              'Dedicated Furuno NAVTEX antenna; thermal printer spare available separately',
+              'Production year, printer roller/head condition, display vs full set, antenna cable',
+            ],
+            [
+              'Samyung SNX-300',
+              'Paperless LCD message display',
+              'Samyung SAN-300 active NAVTEX antenna',
+              'Whether listing is display-only or full set with SAN-300 antenna, mounting bracket, power lead',
+            ],
+            [
+              'JRC NCR-333',
+              'Paperless 5.7-inch LCD message display',
+              'JRC NAW-333 active NAVTEX antenna',
+              'Display-only vs full set with NAW-333 antenna, DC supply, coaxial cable condition',
+            ],
+          ],
+        },
+      },
+      {
+        id: 'printer-vs-paperless',
+        heading: 'Paper printer vs paperless LCD NAVTEX: what matters for replacement orders?',
+        answerLead:
+          'A built-in thermal printer (such as the Furuno NX-700A) keeps paper copies of safety warnings directly on the bridge, while paperless LCD receivers (JRC NCR-333 and Samyung SNX-300) eliminate printer paper refills and mechanical roller wear.',
+        paragraphs: [
+          'When replacing a failed unit on a working ship, sticking with your existing brand and series usually avoids re-running antenna coaxial cable up the mast or modifying the console panel cutout.',
+          'If your Furuno NX-700A still powers on and receives signals cleanly but stops feeding paper, ask for a replacement UTP-58E-FU thermal printer module rather than replacing the entire receiver.',
+        ],
+      },
+      {
+        id: 'antennas-and-cables',
+        heading: 'Do display-only NAVTEX listings include the active antenna and cables?',
+        answerLead:
+          'No—display-only listings cover the receiver/display unit alone. Active antennas (such as JRC NAW-333 or Samyung SAN-300), coaxial cables, and mounting brackets are excluded unless itemized in writing on your quotation.',
+        paragraphs: [
+          'Check your existing masthead antenna before ordering a complete set. If the fitted antenna and coax cable are still serviceable, ordering the matching display unit only saves weight and freight time. Conversely, if water ingress damaged the mast antenna, order the matching active antenna or complete kit.',
+        ],
+        bullets: [
+          'Send a clear photo of your existing NAVTEX front label, rear connectors, and antenna base.',
+          'State the exact production year or revision if your vessel requires matching spare boards.',
+          'Confirm DC input voltage and manual requirements against the manufacturer manual.',
+          'Check condition notes, available bench/power-up photos, and quotation warranty/return terms before dispatch.',
+        ],
+      },
+      {
+        id: 'condition-and-quote',
+        heading: 'How Aarfa Marine confirms condition and quotes used NAVTEX equipment',
+        answerLead:
+          'Aarfa Marine trades in used and reconditioned NAVTEX receivers, active antennas, and printer spares sourced from Alang Shipyard in Bhavnagar, Gujarat. Inspection details, actual unit photos, condition notes, and any warranty or return terms are confirmed in writing on each quotation.',
+        paragraphs: [
+          'We do not publish blanket fixed warranties or unverified stock counts online because recovered marine stock turns over regularly. Send the model number, quantity, and delivery port (or ship agent address) so our Bhavnagar sales desk can verify what is currently on the shelf.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I swap a Furuno NX-700 antenna directly onto a JRC NCR-333 display?',
+        answer:
+          'Do not mix antennas across brands without verifying electrical and connector compatibility in the maker’s manuals. Match JRC NAW-333 with NCR-333 and Samyung SAN-300 with SNX-300.',
+      },
+      {
+        question: 'What is the main difference between Furuno NX-700A, JRC NCR-333, and Samyung SNX-300?',
+        answer:
+          'The Furuno NX-700A uses a built-in thermal printer (UTP-58E-FU), whereas the JRC NCR-333 and Samyung SNX-300 are paperless LCD receivers commonly paired with NAW-333 and SAN-300 active antennas respectively.',
+      },
+      {
+        question: 'Can I request real photos of the unit before ordering?',
+        answer:
+          'Yes. Request a quote with the model number and our Bhavnagar team will share current shelf photos, connector views, and written condition notes when available.',
+      },
+      {
+        question: 'What details should I send to get a NAVTEX quote quickly?',
+        answer:
+          'Include the brand and model (Furuno NX-700A, Samyung SNX-300, or JRC NCR-333), whether you need a display only, printer module, antenna, or full set, quantity, and delivery port.',
+      },
+    ],
+    internalLinks: [
+      { label: 'Used Furuno NX-700A NAVTEX Receiver', href: '/products/furuno-nx-700a-navtex-receiver-used-2012' },
+      { label: 'Used Furuno NX-700A Thermal Printer', href: '/products/furuno-nx-700a-thermal-printer-used' },
+      { label: 'Used JRC NCR-333 NAVTEX Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
+      { label: 'Used Samyung SNX-300 NAVTEX Full Set', href: '/products/samyung-snx-300-navtex-receiver-san-300-antenna-full-set-used' },
+      { label: 'All Used NAVTEX Receivers', href: '/products/navigation/navtex' },
+      { label: 'Used NAVTEX Pre-Order Checklist', href: '/blog/used-navtex-what-to-check' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+    externalSources: [
+      { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
+    ],
+  },
+  {
+    slug: 'used-marine-navigation-equipment-checklist',
+    title: 'Buying Used Marine Navigation Equipment: What to Check',
+    seoTitle: 'Used Marine Navigation Buyer Checklist | Aarfa Marine',
+    metaDescription:
+      'Checklist for buying used marine navigation equipment: model match, nameplate photos, full set vs display only, testing notes and quote terms.',
+    primaryKeyword: 'buying used marine navigation equipment',
+    category: 'Buyer Guides',
+    image: '/images/bridge-nav.jpg',
+    publishedAt: '2026-12-23',
+    updatedAt: '2026-12-23',
+    readingTime: '6 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'A practical pre-purchase checklist for ship owners, fleet superintendents, and repair firms buying used bridge electronics across radar, ECDIS, GPS, AIS, NAVTEX, and compasses.',
+    sections: [
+      {
+        id: 'before-you-request-a-quote',
+        heading: 'What should you check before buying used marine navigation equipment?',
+        answerLead:
+          'Verify the exact brand, model number, and revision on the nameplate; confirm whether you need a complete set or a single sub-assembly; check interface voltage and sensor inputs against the manual; and request real photos plus written condition and quotation terms before paying.',
+        paragraphs: [
+          'Used and reconditioned marine navigation equipment sourced from decommissioned vessels helps ship operators keep working bridge installations running when new OEM series are discontinued or lead times delay sailing.',
+          'Most ordering errors happen not because the electronics are faulty, but because buyers skip small identification details—such as missing a suffix letter on a Furuno display model, assuming a display-only listing includes antennas, or overlooking a required junction box.',
+        ],
+        table: {
+          headers: ['Check Step', 'What to Collect or Ask', 'Mistake It Prevents'],
+          rows: [
+            ['1. Nameplate & Part Code', 'Front panel + rear serial/model sticker photo', 'Mismatching series revisions or pinouts'],
+            ['2. Scope of Supply', 'Confirm full set vs display/processor/antenna only', 'Missing cables, antennas, or junction boxes'],
+            ['3. Power & Signals', 'Verify DC/AC supply and NMEA / heading / speed interfaces per manual', 'Incompatible bridge inputs on board'],
+            ['4. Firmware / Approvals', 'Check GPS rollover notices, ECDIS chart permits, or class/flag requirements', 'Unexpected survey or date-output issues'],
+            ['5. Condition & Terms', 'Written inspection notes, real unit photos, warranty/return policy on quote', 'Unclear expectations after dispatch'],
+          ],
+        },
+      },
+      {
+        id: 'single-part-vs-complete',
+        heading: 'When is a single spare unit better than a full navigation set?',
+        answerLead:
+          'Buy a matching single unit (display, keyboard, processor, transceiver, or printer) when your existing mast cabling and mounting hardware are healthy. Buy a complete set when multiple major assemblies have failed or you are installing a replacement system from scratch.',
+        paragraphs: [
+          'Checking whether the mast cable, antenna base, and power distribution already work narrows your order to the exact failed block—lowering both purchase cost and shipboard installation time.',
+          'For example, NAVTEX buyers with healthy antennas often need only a display unit or thermal printer, and AIS buyers with working transponders frequently need only the bridge MKD display panel.',
+        ],
+      },
+      {
+        id: 'documentation-and-warranty',
+        heading: 'How to verify condition, testing, and warranty claims honestly',
+        answerLead:
+          'Rely only on written confirmation stated on the formal quotation—not verbal assumptions or generic catalog copy. Confirm what inspection steps were performed and whether any warranty or return terms apply to that exact item.',
+        paragraphs: [
+          'At Aarfa Marine in Bhavnagar, Gujarat (beside Alang Shipbreaking Yard), used and reconditioned items are quoted with actual stock confirmation, available photographs, condition notes, and written warranty or return terms on each quotation. Statutory surveys, class approvals, compass adjustments, and VDR annual performance tests always remain the vessel operator’s responsibility.',
+        ],
+        bullets: [
+          'Inspect connectors, LCD glass, keypad legends, and housing corrosion in actual photos.',
+          'Verify compatibility against the manufacturer’s installation manual before dispatch.',
+          'Share vessel name, delivery port, or local agent contact and ETA early when timing is tight.',
+          'Ask for packaging and freight confirmation before releasing payment.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Where does Aarfa Marine source its used navigation equipment?',
+        answer:
+          'Aarfa Marine is based in Bhavnagar, Gujarat, India and sources used and reconditioned marine navigation, communication, and automation equipment from the nearby Alang shipbreaking yard.',
+      },
+      {
+        question: 'What information makes a quotation faster and more accurate?',
+        answer:
+          'Send the brand, exact model number, nameplate photo, required scope (full set or sub-assembly), quantity, and delivery port.',
+      },
+      {
+        question: 'Are all used marine electronics sold with the same warranty?',
+        answer:
+          'No blanket claim applies across every listing. Inspection details, condition notes, and any applicable warranty or return terms are confirmed in writing on your quotation.',
+      },
+    ],
+    internalLinks: [
+      { label: 'Used Marine Navigation Equipment', href: '/products/navigation' },
+      { label: 'Used Furuno GP-150 GPS Set', href: '/products/used-furuno-gp-150-gps-navigator-complete-set' },
+      { label: 'Used Koden KAT-100 Class A AIS', href: '/products/used-koden-kat-100-class-a-ais-transceiver-display-unit' },
+      { label: 'Used JRC NCR-333 NAVTEX Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
+      { label: 'Used NAVTEX Receiver Comparison', href: '/blog/used-navtex-receiver-comparison' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+  },
+  {
+    slug: 'marine-navigation-supplier-indian-ports',
+    title: 'Marine Navigation Equipment Supplier for All Indian Ports',
+    seoTitle: 'Marine Navigation Supplier India Ports | Aarfa Marine',
+    metaDescription:
+      'How Aarfa Marine supplies used marine navigation equipment from Bhavnagar and Alang to vessels calling at Kandla, Hazira and Indian ports.',
+    primaryKeyword: 'marine navigation equipment supplier India',
+    category: 'Port Supply & Services',
+    image: '/images/why-choose-us.jpg',
+    publishedAt: '2026-12-23',
+    updatedAt: '2026-12-23',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'How ship managers, agents, and marine repair firms order used bridge electronics and coordinate port dispatch from Bhavnagar / Alang to Gujarat and Indian ports.',
+    sections: [
+      {
+        id: 'bhavnagar-alang-hub',
+        heading: 'How does sourcing and dispatch across Indian ports work from Bhavnagar and Alang?',
+        answerLead:
+          'Aarfa Marine operates from Bhavnagar, Gujarat—directly beside Alang Shipbreaking Yard—handling used and reconditioned marine navigation, communication, and automation inquiries for vessels and marine contractors across Gujarat ports (including Alang, Bhavnagar, Pipavav, Kandla, Hazira, Sikka, and Mundra), Mumbai, and wider Indian and international destinations.',
+        paragraphs: [
+          'Operating close to Alang allows our team to inspect physical bridge equipment recovered from commercial ships—covering Furuno, JRC, Sailor, Raytheon Anschütz, Sperry Marine, Tokyo Keiki, Koden, Samyung, and other major brands—and respond quickly with unit availability and photos.',
+          'Transit timing and engineer attendance depend on item size, whether the unit is ready on the shelf, courier or road transport schedules, local agent gate-pass formalities, and vessel berth or anchorage windows. We confirm realistic delivery options in writing on your quotation rather than promising fixed hours without checking.',
+        ],
+      },
+      {
+        id: 'gujarat-port-pages',
+        heading: 'Dedicated Gujarat port supply information',
+        answerLead:
+          'Review our dedicated pages for Kandla and Hazira to see equipment categories commonly enquired at each port and what agent or berth details speed up dispatch.',
+        paragraphs: [
+          'For Kandla (Deendayal Port Authority) on the Gulf of Kutch, bulk carriers and tankers frequently have tight turnarounds, so sending the nameplate photo and ETA before arrival helps confirm matching stock early. For Hazira near Surat on the Gulf of Khambhat, share both vessel ETA and local ship agent contacts if coordinating on-board inspection or spares hand-over.',
+        ],
+        bullets: [
+          'Gujarat ports regularly referenced in inquiries: Alang, Bhavnagar, Pipavav, Hazira, Kandla, Sikka, and Mundra.',
+          'West-coast port coordination: Mumbai and other Indian ports arranged through courier, road freight, or ship agents.',
+          'Worldwide export supply: international dispatch confirmed directly with destination port and incoterms on quotation.',
+        ],
+      },
+      {
+        id: 'what-to-send-port-inquiry',
+        heading: 'What should ship agents and superintendents send for a port-call quote?',
+        answerLead:
+          'Send five details in one message: brand and exact model/part number, nameplate photo, quantity needed, delivery port (and agent contact if applicable), and expected arrival date (ETA).',
+        paragraphs: [
+          'If you also require on-board troubleshooting or commissioning—such as radar, ECDIS, AIS, autopilot, GPS, VDR, speed log, satellite compass, NAVTEX, BNWAS, or echo sounder support—include a short fault description and any alarm code so our team can confirm engineer availability.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which Indian ports does Aarfa Marine support?',
+        answer:
+          'From our Bhavnagar base near Alang Shipyard, we handle equipment inquiries and coordination for Alang, Bhavnagar, Pipavav, Hazira, Kandla, Sikka, Mundra, Mumbai, and other Indian ports via courier, road freight, or ship agents.',
+      },
+      {
+        question: 'Do you guarantee fixed 24-hour delivery to every Indian port?',
+        answer:
+          'No fixed transit time is promised without checking stock readiness, shipment dimensions, transport availability, and port gate-pass procedures. Realistic lead times are confirmed on your written quotation.',
+      },
+      {
+        question: 'Can I request equipment photos before the parcel is dispatched to my ship agent?',
+        answer:
+          'Yes. Ask for shelf, connector, and nameplate photographs when submitting your quotation request.',
+      },
+    ],
+    internalLinks: [
+      { label: 'Kandla Port Supply & Service', href: '/marine-electronics-kandla' },
+      { label: 'Hazira Port Supply & Service', href: '/marine-electronics-hazira' },
+      { label: 'Marine Electronics Services', href: '/services' },
+      { label: 'Used Marine Navigation Equipment', href: '/products/navigation' },
+      { label: 'Used Marine Navigation Buyer Checklist', href: '/blog/used-marine-navigation-equipment-checklist' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+  },
+  {
+    slug: 'class-a-ais-guide',
+    title: 'Class A AIS Guide: Koden KAT-100 and NSR NSI-1000',
+    seoTitle: 'Class A AIS Guide: KAT-100 & NSI-1000 | Aarfa Marine',
+    metaDescription:
+      'Compare Koden KAT-100 transceiver and NSR NSI-1000 display-only Class A AIS units. Check JB-16, antennas and MMSI steps before ordering.',
+    primaryKeyword: 'Class A AIS Koden KAT-100 NSR NSI-1000',
+    category: 'AIS & Transponders',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-23',
+    updatedAt: '2026-12-23',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Practical buyer guide comparing two frequently requested used Class A AIS units: the integrated Koden KAT-100 transceiver and the NSR NSI-1000 display/MKD panel unit.',
+    sections: [
+      {
+        id: 'kat100-vs-nsi1000',
+        heading: 'What is the difference between Koden KAT-100 and NSR NSI-1000 Class A AIS listings?',
+        answerLead:
+          'The Koden KAT-100 is a compact single-chassis Class A AIS combining the transceiver and LCD display (often paired externally with a JB-16 junction box), while typical NSR NSI-1000 display listings cover only the separate MKD display/panel unit—not the transponder or antennas.',
+        paragraphs: [
+          'Understanding whether a ship carries an integrated AIS unit or a two-box transponder-plus-display installation prevents costly ordering mistakes. Confirm which box failed on board before placing an inquiry.',
+          'Always verify electrical interfaces, connectors, and MMSI/static-data setup instructions against the manufacturer’s installation manual prior to commissioning.',
+        ],
+        table: {
+          headers: ['Model', 'Architecture / Listing Scope', 'Matching Accessory / Note'],
+          rows: [
+            [
+              'Koden KAT-100',
+              'Compact Class A AIS transceiver with integrated LCD display',
+              'Koden JB-16 junction box sold separately; confirm GPS/VHF antennas on quote',
+            ],
+            [
+              'NSR NSI-1000 (Display / Panel)',
+              'Separate colour touch-screen display / MKD panel only',
+              'Transponder box, VHF/GPS antennas, and cables excluded unless quoted separately',
+            ],
+          ],
+        },
+      },
+      {
+        id: 'mmsi-and-antennas',
+        heading: 'What should buyers check about JB-16 junction boxes, antennas, and MMSI data?',
+        answerLead:
+          'Verify whether your existing junction box, VHF antenna, GPS antenna, and pilot plug are serviceable; confirm what is included on the written quotation; and arrange MMSI/static vessel data updating on board per maker procedure.',
+        paragraphs: [
+          'Used Class A AIS transponders recovered from decommissioned ships carry previous vessel identity data until cleared or reprogrammed for your vessel by a qualified technician. Display-only panels communicate with the existing transponder and must match the installed model series.',
+        ],
+        bullets: [
+          'Send a photo of the existing AIS unit nameplate and rear plug layout.',
+          'Specify clearly if you need the KAT-100 unit, JB-16 junction box, or NSR NSI-1000 display panel.',
+          'Confirm inspection details, condition notes, and written quotation terms before payment.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does the NSR NSI-1000 display listing include the AIS transponder?',
+        answer:
+          'No. Display/panel-only listings cover the MKD display unit only; the transponder, antennas, and accessories are excluded unless itemized on your quotation.',
+      },
+      {
+        question: 'Is the Koden JB-16 junction box available separately for the KAT-100?',
+        answer:
+          'Yes, subject to current stock. Share a photo of your existing KAT-100 and junction box so compatibility can be checked before dispatch.',
+      },
+      {
+        question: 'What is included with used Class A AIS orders from Aarfa Marine?',
+        answer:
+          'Scope varies by listing (display only, junction box, transceiver, or set). Exact included items, condition notes, and any warranty/return terms are confirmed in writing on your quotation.',
+      },
+    ],
+    internalLinks: [
+      { label: 'Used Koden KAT-100 Class A AIS', href: '/products/used-koden-kat-100-class-a-ais-transceiver-display-unit' },
+      { label: 'Used Koden JB-16 Junction Box', href: '/products/used-koden-jb-16-junction-box-kat-100-ais' },
+      { label: 'Used NSR NSI-1000 AIS Display Unit', href: '/products/nsr-nsi-1000-shipborne-ais-class-a-display' },
+      { label: 'All Class A AIS Units', href: '/products/navigation/ais' },
+      { label: 'How to Check a Used Class A AIS', href: '/blog/how-to-check-used-ais-before-buying' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+  },
+  {
+    slug: 'marine-magnetic-compass-guide',
+    title: 'Marine Magnetic Compass: How to Choose and Check One',
+    seoTitle: 'Marine Magnetic Compass Buying Guide | Aarfa Marine',
+    metaDescription:
+      'How to choose and check a used marine magnetic compass: bowl condition, card clarity, mounting fit, lighting and deviation adjustment.',
+    primaryKeyword: 'marine magnetic compass guide',
+    category: 'Compasses & Heading',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-23',
+    updatedAt: '2026-12-23',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Practical checks for ship owners and buyers choosing a used marine magnetic compass: card visibility, fluid condition, binnacle/gimbal fit, illumination, and post-fit adjustment.',
+    sections: [
+      {
+        id: 'what-to-check',
+        heading: 'How do you check a used marine magnetic compass before ordering?',
+        answerLead:
+          'Request clear photos of the compass bowl, card dial, gimbal ring, and mounting flange; verify there are no large air bubbles, leaks, or dial discoloration; measure physical diameter and mounting dimensions against your binnacle; and confirm illumination voltage and flag/survey requirements.',
+        paragraphs: [
+          'A magnetic compass remains a core independent heading backup alongside the gyro compass and satellite compass. Even when sourcing a used unit as a replacement or spare, mechanical fit and optical clarity matter just as much as brand name.',
+          'Always compare exact mounting dimensions and model codes with your vessel’s existing compass bowl or binnacle before confirming an order—visually similar bowls can use different gimbal pin spacing or reflector tube fittings.',
+        ],
+        table: {
+          headers: ['Inspection Point', 'What to Look For in Photos / Measurements', 'Why It Matters'],
+          rows: [
+            ['Compass Fluid & Bowl', 'Clear liquid, intact seals, no large trapped air bubble or seepage', 'Bubbles and leaks degrade damping and card stability'],
+            ['Dial Card & Lubber Line', 'Sharp degree markings, unfaded card, legible lubber line', 'Quick, accurate heading reading day and night'],
+            ['Gimbals & Mounting', 'Undamaged gimbal rings, bowl diameter, flange bolt-hole pattern', 'Ensures drop-in fit with your existing binnacle/bracket'],
+            ['Illumination', 'Confirm lamp/LED holder condition and voltage rating per manual', 'Night-watch readability on the bridge'],
+          ],
+        },
+      },
+      {
+        id: 'adjustment-and-compliance',
+        heading: 'Does a replacement magnetic compass need deviation adjustment after fitting?',
+        answerLead:
+          'Yes—after installing or replacing a vessel’s magnetic compass, have deviation checked and adjusted on board according to flag administration and classification rules by a qualified compass adjuster.',
+        paragraphs: [
+          'A used magnetic compass supplied from stock is not pre-adjusted for your vessel’s steel structure or nearby electrical equipment. Deviation cards and statutory compliance inspections must always be completed after installation on the ship.',
+        ],
+        bullets: [
+          'Send a photo of the existing compass nameplate, bowl top view, and mounting measurements.',
+          'Ask for condition notes, actual unit photographs, and written quotation terms before dispatch.',
+          'Verify whether an azimuth circle, reflector tube, or spare lamp assembly is required separately.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What details should I send when asking for a used marine magnetic compass?',
+        answer:
+          'Send the brand or model if visible, clear bowl and mounting photos, bowl/flange diameter measurements, quantity, and delivery port.',
+      },
+      {
+        question: 'Are binnacles, reflector tubes, and azimuth circles automatically included?',
+        answer:
+          'Do not assume accessories are included unless itemized on your formal quotation. Ask specifically for every part you need.',
+      },
+      {
+        question: 'Do you ship magnetic compasses across India and worldwide?',
+        answer:
+          'Yes. Aarfa Marine dispatches marine navigation equipment from Bhavnagar / Alang, Gujarat, India. Packaging details, condition notes, and quotation terms are confirmed in writing before dispatch.',
+      },
+    ],
+    internalLinks: [
+      { label: 'All Used Magnetic Compasses', href: '/products/navigation/magnetic-compass' },
+      { label: 'Used Bearing Repeaters', href: '/products/navigation/bearing-repeater' },
+      { label: 'Used Gyro Compasses', href: '/products/navigation/gyro-compass' },
+      { label: 'Gyro Compass Troubleshooting Steps', href: '/blog/gyro-compass-troubleshooting' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+    externalSources: [
+      { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
     ],
   },
 ]

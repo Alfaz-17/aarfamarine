@@ -199,9 +199,29 @@ export default function CategoryCatalogView({
             ))}
 
             <Box sx={{ mt: 4, display: 'flex', gap: 2.5, flexWrap: 'wrap' }}>
-              <Link href="/blog/how-to-buy-used-marine-radar" passHref>
+              <Link href="/blog/used-navtex-receiver-comparison" passHref>
                 <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
-                  Guide: How to Buy Used Marine Radar →
+                  Used NAVTEX Comparison →
+                </Box>
+              </Link>
+              <Link href="/blog/used-marine-navigation-equipment-checklist" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Used Navigation Buyer Checklist →
+                </Box>
+              </Link>
+              <Link href="/blog/marine-navigation-supplier-indian-ports" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Indian Ports Supply Guide →
+                </Box>
+              </Link>
+              <Link href="/blog/class-a-ais-guide" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Class A AIS Guide →
+                </Box>
+              </Link>
+              <Link href="/blog/marine-magnetic-compass-guide" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Magnetic Compass Guide →
                 </Box>
               </Link>
               <Link href="/services" passHref>

@@ -478,6 +478,40 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
               )}
             </Box>
           </Box>
+
+          {/* Crawl-friendly links to buying & comparison guides */}
+          <Box sx={{ mt: 6, p: { xs: 2.5, md: 3.5 }, bgcolor: 'common.white', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h2" sx={{ fontSize: '1.2rem', fontWeight: 800, color: 'primary.main', mb: 1.5 }}>
+              Marine Equipment Buying Guides
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2.5 }}>
+              <Link href="/blog/used-navtex-receiver-comparison" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Furuno NX-700 vs Samyung SNX-300 vs JRC NCR-333 →
+                </Box>
+              </Link>
+              <Link href="/blog/used-marine-navigation-equipment-checklist" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Buying Used Marine Navigation Equipment Checklist →
+                </Box>
+              </Link>
+              <Link href="/blog/marine-navigation-supplier-indian-ports" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Supplier Guide for Indian Ports →
+                </Box>
+              </Link>
+              <Link href="/blog/class-a-ais-guide" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Class A AIS Guide: KAT-100 &amp; NSI-1000 →
+                </Box>
+              </Link>
+              <Link href="/blog/marine-magnetic-compass-guide" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Marine Magnetic Compass Guide →
+                </Box>
+              </Link>
+            </Box>
+          </Box>
         </Container>
       </Box>
 

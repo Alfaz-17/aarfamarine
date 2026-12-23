@@ -65,12 +65,13 @@ const BlogIndexPage: NextPageWithLayout = () => {
                   }}
                 >
                   <CardMedia
-                    component="div"
+                    component="img"
+                    image={post.image}
+                    alt={`${post.title} — Aarfa Marine guide`}
+                    loading="lazy"
                     sx={{
                       height: { xs: 190, md: 200 },
-                      backgroundImage: `url(${post.image})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
+                      objectFit: 'cover',
                     }}
                   />
                   <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
