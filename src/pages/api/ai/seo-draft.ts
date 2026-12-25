@@ -7,7 +7,7 @@ import { SITE_CONFIG } from '@/lib/site-config'
 import {
   COMPETITOR_RESEARCH_SYSTEM_PROMPT,
   CompetitorResearchResult,
-  ProductSeoDraft,
+  ProductSeoDraft,an
   SEO_DRAFT_SYSTEM_PROMPT,
   SeoCatalogReference,
   buildCompetitorResearchPrompt,

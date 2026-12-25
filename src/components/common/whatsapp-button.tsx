@@ -8,6 +8,7 @@ import EmailIcon from '@mui/icons-material/Email'
 import CloseIcon from '@mui/icons-material/Close'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { trackContactClick, type ContactMethod } from '@/lib/analytics'
+import { openWelcomeInquiryPopup } from '@/components/common/welcome-popup'
 
 const WhatsAppButton: React.FC = () => {
   const [open, setOpen] = useState(false)
@@ -81,7 +82,10 @@ const WhatsAppButton: React.FC = () => {
               link_text: action.name,
             });
             setOpen(false);
-            window.open(action.url, action.target);
+            openWelcomeInquiryPopup({
+              method: action.method,
+              reason: 'Quotation',
+            });
           }}
           sx={{
             bgcolor: action.color,

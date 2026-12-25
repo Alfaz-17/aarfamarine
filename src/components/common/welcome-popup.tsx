@@ -12,10 +12,45 @@ import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 import { CheckCircle2, Send, X } from 'lucide-react'
 import {
+  isExcludedRoute,
   trackFormStart,
   trackFormSubmitAttempt,
   trackLeadGenerated,
 } from '@/lib/analytics'
+
+export type ContactTriggerMethod = 'whatsapp' | 'phone' | 'email'
+
+export interface OpenWelcomePopupOptions {
+  method?: ContactTriggerMethod
+  reason?: ReasonOption
+  productName?: string
+  source?: string
+}
+
+export const OPEN_WELCOME_POPUP_EVENT = 'aarfa:open-welcome-popup'
+
+export function openWelcomeInquiryPopup(options: OpenWelcomePopupOptions = {}): void {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent<OpenWelcomePopupOptions>(OPEN_WELCOME_POPUP_EVENT, { detail: options }))
+}
+
+const METHOD_META: Record<ContactTriggerMethod, { label: string; headline: string; subtext: string }> = {
+  whatsapp: {
+    label: 'WhatsApp',
+    headline: 'Quick WhatsApp Inquiry Form',
+    subtext: 'Leave your Name / Company and Phone or Email below — no redirect needed, our sales team will contact you directly.',
+  },
+  phone: {
+    label: 'Call',
+    headline: 'Request a Callback',
+    subtext: 'Leave your Name / Company and Phone or Email below — our Bhavnagar sales desk will get back to you promptly.',
+  },
+  email: {
+    label: 'Email',
+    headline: 'Quick Email Inquiry',
+    subtext: 'Leave your Name / Company and Email or Phone below — no mail app needed, we will reply to your inquiry directly.',
+  },
+}
 
 const STORAGE_KEY = 'aarfa_welcome_popup_state'
 const SESSION_SHOWN_KEY = 'aarfa_welcome_popup_shown'
@@ -178,6 +213,8 @@ export const WelcomePopup: FC = () => {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<ReasonOption>('Product Availability')
+  const [triggerMethod, setTriggerMethod] = useState<ContactTriggerMethod | null>(null)
+  const [openedManually, setOpenedManually] = useState(false)
   const [contactName, setContactName] = useState('')
   const [contactInfo, setContactInfo] = useState('')
   const [productName, setProductName] = useState('')
@@ -185,6 +222,73 @@ export const WelcomePopup: FC = () => {
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+
+  // Allow any WhatsApp, Call, or Email button to open this exact popup instead of redirecting
+  useEffect(() => {
+    const handleOpenEvent = (event: Event): void => {
+      const custom = event as CustomEvent<OpenWelcomePopupOptions>
+      const detail = custom.detail || {}
+      const asPath = router.asPath || '/'
+      const cleanPath = asPath.split('?')[0].split('#')[0]
+
+      setSubmitted(false)
+      setError('')
+      setOpenedManually(true)
+      setTriggerMethod(detail.method || null)
+      if (detail.reason && REASONS.includes(detail.reason)) {
+        setReason(detail.reason)
+      } else if (detail.method) {
+        setReason('Quotation')
+      }
+
+      const detected = detail.productName
+        ? { name: detail.productName.slice(0, 120), url: typeof window !== 'undefined' ? window.location.href : '' }
+        : detectCurrentProductName(cleanPath, asPath) || readLastProductContext()
+      if (detected) {
+        setProductName(detected.name)
+        setSourceProductUrl(detected.url)
+      }
+
+      setOpen(true)
+    }
+
+    const handleContactLinkClick = (event: MouseEvent): void => {
+      if (typeof window === 'undefined' || isExcludedRoute(window.location.pathname)) return
+      const target = event.target as HTMLElement | null
+      const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!anchor || anchor.getAttribute('data-direct-contact') === 'true') return
+
+      const rawHref = (anchor.getAttribute('href') || '').trim()
+      const lowerHref = rawHref.toLowerCase()
+      let method: ContactTriggerMethod | null = null
+
+      if (lowerHref.includes('wa.me/') || lowerHref.includes('api.whatsapp.com')) {
+        method = 'whatsapp'
+      } else if (lowerHref.startsWith('tel:')) {
+        method = 'phone'
+      } else if (lowerHref.startsWith('mailto:')) {
+        method = 'email'
+      }
+
+      if (!method) return
+
+      // Cancel direct redirect to WhatsApp / Phone / Email and open the inquiry popup instead.
+      // Do not stopPropagation so GA4 click tracking listeners still fire normally.
+      event.preventDefault()
+      openWelcomeInquiryPopup({
+        method,
+        reason: 'Quotation',
+        productName: anchor.getAttribute('data-product-name') || undefined,
+      })
+    }
+
+    window.addEventListener(OPEN_WELCOME_POPUP_EVENT, handleOpenEvent)
+    document.addEventListener('click', handleContactLinkClick, { capture: true })
+    return () => {
+      window.removeEventListener(OPEN_WELCOME_POPUP_EVENT, handleOpenEvent)
+      document.removeEventListener('click', handleContactLinkClick, { capture: true })
+    }
+  }, [router.asPath])
 
   useEffect(() => {
     const asPath = router.asPath || '/'
@@ -269,14 +373,21 @@ export const WelcomePopup: FC = () => {
 
   const handleClose = (): void => {
     setOpen(false)
-    if (!submitted) {
+    if (!submitted && !openedManually) {
       savePopupState('dismissed')
     }
+    setOpenedManually(false)
+    setTriggerMethod(null)
   }
+
+  const activeMeta = triggerMethod ? METHOD_META[triggerMethod] : null
+  const formSourceLabel = activeMeta
+    ? `Welcome Popup (${activeMeta.label}) - ${reason}`
+    : `Welcome Popup - ${reason}`
 
   const formContext = {
     form_id: 'welcome_popup_form',
-    form_source: 'welcome_popup',
+    form_source: triggerMethod ? `welcome_popup_${triggerMethod}` : 'welcome_popup',
     lead_type: 'general_contact' as const,
     product_name: productName.trim() || reason,
   }
@@ -317,7 +428,7 @@ export const WelcomePopup: FC = () => {
           itemName: cleanProduct || reason,
           quantity: 1,
           message: messageParts.join(' | '),
-          source: `Welcome Popup - ${reason}`,
+          source: formSourceLabel,
         }),
       })
 
@@ -377,10 +488,12 @@ export const WelcomePopup: FC = () => {
           Aarfa Marine · Bhavnagar &amp; Alang
         </Typography>
         <Typography id="welcome-popup-title" variant="h6" sx={{ fontWeight: 800, color: 'common.white', lineHeight: 1.3, pr: 3 }}>
-          Need Stock, Quote, Support or Our Catalogue?
+          {activeMeta ? activeMeta.headline : 'Need Stock, Quote, Support or Our Catalogue?'}
         </Typography>
         <Typography sx={{ color: 'rgba(255,255,255,0.78)', fontSize: '0.82rem', mt: 0.5, lineHeight: 1.5 }}>
-          Leave just 2 details below and our marine sales desk will reply directly.
+          {activeMeta
+            ? activeMeta.subtext
+            : 'Leave just 2 details below and our marine sales desk will reply directly.'}
         </Typography>
       </Box>
 
