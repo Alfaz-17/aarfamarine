@@ -485,7 +485,7 @@ export const WelcomePopup: FC = () => {
           variant="overline"
           sx={{ color: '#93C5FD', fontWeight: 700, letterSpacing: 1.4, fontSize: '0.68rem', display: 'block', mb: 0.5 }}
         >
-          Aarfa Marine · Bhavnagar &amp; Alang
+          Aarfa Marine
         </Typography>
         <Typography id="welcome-popup-title" variant="h6" sx={{ fontWeight: 800, color: 'common.white', lineHeight: 1.3, pr: 3 }}>
           {activeMeta ? activeMeta.headline : 'Need Stock, Quote, Support or Our Catalogue?'}
