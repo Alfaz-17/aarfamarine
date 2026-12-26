@@ -108,6 +108,7 @@ export default function ProductDetailView({
     ...(product.sku ? [['Part Number / SKU', String(product.sku)] as [string, string]] : []),
     ...(categoryName ? [['Category', `${mainCatName} — ${singularCategory}`] as [string, string]] : []),
     ['Condition', conditionLabel],
+    ['Warranty', '3 months (used) / 6 months (new)'],
     ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
     ['Pricing', typeof product.price === 'number' && product.price > 0 ? `$${product.price} USD` : 'Price on request (submit Request Quote form)'],
     ['Availability', availabilityLabel],
@@ -537,6 +538,13 @@ export default function ProductDetailView({
                   {overviewContent.guideLink.label}
                 </Button>
               </Link>
+              {mainCatSlug === 'navigation' && (
+                <Link href="/marine-navigation-equipment-supplier" passHref>
+                  <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                    Navigation Supplier India
+                  </Button>
+                </Link>
+              )}
             </Box>
           </Box>
 

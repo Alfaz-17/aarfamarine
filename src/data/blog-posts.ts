@@ -160,6 +160,8 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Furuno Marine Equipment', href: '/brands/furuno' },
       { label: 'JRC Marine Equipment', href: '/brands/jrc' },
       { label: 'Radar Installation & Service', href: '/services/radar' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
     ],
     externalSources: [
       { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
@@ -384,6 +386,8 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Bearing Repeaters', href: '/products/navigation/bearing-repeater' },
       { label: 'Raytheon Anschutz Spares', href: '/brands/raytheon-anschutz' },
       { label: 'Marine Electronics Services', href: '/services' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
     ],
   },
   {
@@ -804,9 +808,9 @@ export const BLOG_POSTS: BlogPost[] = [
         id: 'condition-and-quote',
         heading: 'How Aarfa Marine confirms condition and quotes used NAVTEX equipment',
         answerLead:
-          'Aarfa Marine trades in used and reconditioned NAVTEX receivers, active antennas, and printer spares sourced from Alang Shipyard in Bhavnagar, Gujarat. Inspection details, actual unit photos, condition notes, and any warranty or return terms are confirmed in writing on each quotation.',
+          'Aarfa Marine trades in used and reconditioned NAVTEX receivers, active antennas, and printer spares sourced from Alang Shipyard in Bhavnagar, Gujarat. Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty, with condition notes confirmed in writing on each quotation.',
         paragraphs: [
-          'We do not publish blanket fixed warranties or unverified stock counts online because recovered marine stock turns over regularly. Send the model number, quantity, and delivery port (or ship agent address) so our Bhavnagar sales desk can verify what is currently on the shelf.',
+          'Because recovered marine stock turns over regularly, we do not publish unverified stock counts online. Send the model number, quantity, and delivery port (or ship agent address) so our Bhavnagar sales desk can verify what is currently on the shelf.',
         ],
       },
     ],
@@ -839,6 +843,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Used Samyung SNX-300 NAVTEX Full Set', href: '/products/samyung-snx-300-navtex-receiver-san-300-antenna-full-set-used' },
       { label: 'All Used NAVTEX Receivers', href: '/products/navigation/navtex' },
       { label: 'Used NAVTEX Pre-Order Checklist', href: '/blog/used-navtex-what-to-check' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
       { label: 'Contact Aarfa Marine', href: '/contact' },
     ],
     externalSources: [
@@ -920,13 +925,14 @@ export const BLOG_POSTS: BlogPost[] = [
           'Send the brand, exact model number, nameplate photo, required scope (full set or sub-assembly), quantity, and delivery port.',
       },
       {
-        question: 'Are all used marine electronics sold with the same warranty?',
+        question: 'What warranty applies to used and new marine electronics?',
         answer:
-          'No blanket claim applies across every listing. Inspection details, condition notes, and any applicable warranty or return terms are confirmed in writing on your quotation.',
+          'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty. Specific inspection details and condition notes are confirmed in writing on your quotation.',
       },
     ],
     internalLinks: [
       { label: 'Used Marine Navigation Equipment', href: '/products/navigation' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
       { label: 'Used Furuno GP-150 GPS Set', href: '/products/used-furuno-gp-150-gps-navigator-complete-set' },
       { label: 'Used Koden KAT-100 Class A AIS', href: '/products/used-koden-kat-100-class-a-ais-transceiver-display-unit' },
       { label: 'Used JRC NCR-333 NAVTEX Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
@@ -1091,6 +1097,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Used NSR NSI-1000 AIS Display Unit', href: '/products/nsr-nsi-1000-shipborne-ais-class-a-display' },
       { label: 'All Class A AIS Units', href: '/products/navigation/ais' },
       { label: 'How to Check a Used Class A AIS', href: '/blog/how-to-check-used-ais-before-buying' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
       { label: 'Contact Aarfa Marine', href: '/contact' },
     ],
   },
@@ -1167,6 +1174,88 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'Used Bearing Repeaters', href: '/products/navigation/bearing-repeater' },
       { label: 'Used Gyro Compasses', href: '/products/navigation/gyro-compass' },
       { label: 'Gyro Compass Troubleshooting Steps', href: '/blog/gyro-compass-troubleshooting' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+    externalSources: [
+      { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
+    ],
+  },
+  {
+    slug: 'gps-vs-dgps',
+    title: 'GPS vs DGPS in Marine Navigation: What Buyers Should Know',
+    seoTitle: 'GPS vs DGPS: Marine Buying Guide | Aarfa Marine',
+    metaDescription:
+      'Understand GPS vs DGPS for ships: accuracy basics, differential beacon antennas, and how to match used Furuno, JRC and Koden units.',
+    primaryKeyword: 'GPS vs DGPS marine navigation',
+    category: 'GPS Navigation',
+    image: '/images/marine-bridge.jpg',
+    publishedAt: '2026-12-26',
+    updatedAt: '2026-12-26',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Clear guide comparing standard marine GPS and DGPS receivers, antennas, and what to confirm before ordering used Furuno, JRC, or Koden units.',
+    sections: [
+      {
+        id: 'gps-vs-dgps-basics',
+        heading: 'What is the difference between GPS and DGPS on a commercial vessel?',
+        answerLead:
+          'Standard marine GPS calculates position directly from satellite signals, while DGPS (Differential GPS) adds real-time correction signals from coastal reference beacons (when in range) to improve positional accuracy where supported by the receiver and antenna.',
+        paragraphs: [
+          'For buyers replacing a failed bridge unit, the practical rule is straightforward: match what your vessel already has fitted and what your radar, ECDIS, AIS, or autopilot expects over NMEA 0183.',
+          'Check your existing nameplate and masthead antenna before ordering—some units operate as standard GPS receivers, while others pair with dedicated differential beacon antennas and couplers.',
+        ],
+        table: {
+          headers: ['Feature', 'Marine GPS', 'Marine DGPS'],
+          rows: [
+            ['Signal Source', 'Satellite signals directly', 'Satellite signals + differential beacon corrections (where available)'],
+            ['Antenna / Hardware', 'Standard GPS antenna (e.g., GPA-019S / NGA-100)', 'DGPS-capable receiver and compatible antenna/beacon setup per maker manual'],
+            ['Bridge Interfaces', 'NMEA 0183 position, COG, SOG', 'NMEA 0183 position, COG, SOG (verify baud rate & output sentences)'],
+            ['Catalog Examples', 'Furuno GP-90 / GP-150 / GP-170, Koden KGP-915', 'JRC JLR-7700 MKII DGPS (verify included units on quote)'],
+          ],
+        },
+      },
+      {
+        id: 'matching-used-units',
+        heading: 'What should you verify before ordering a used GPS or DGPS unit?',
+        answerLead:
+          'Confirm whether you need a complete set with antenna or display unit only, verify firmware/GPS week rollover notices for older models like the Furuno GP-90, and check exact warranty and condition notes on your written quotation.',
+        paragraphs: [
+          'Aarfa Marine provides 3 months warranty on used equipment and 6 months warranty on new equipment. Share the maker, model number, nameplate photo, and vessel port so our team can confirm stock and compatibility before dispatch.',
+        ],
+        bullets: [
+          'Check whether existing mast cabling and GPS/DGPS antenna are serviceable.',
+          'Verify DC supply rating and NMEA sentence outputs against the maker manual.',
+          'Confirm display-only vs complete set scope in writing before paying.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can a used Furuno GP-150 or GP-170 replace a standard GPS display?',
+        answer:
+          'Compatibility depends on your existing antenna, power supply, and connected bridge peripherals. Share your fitted model and nameplate photo so we can confirm before quoting.',
+      },
+      {
+        question: 'What warranty applies to used and new GPS/DGPS equipment?',
+        answer:
+          'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty, with condition notes confirmed in writing on each quotation.',
+      },
+      {
+        question: 'Should I also check GPS week rollover on older receivers?',
+        answer:
+          'Yes—for legacy models such as older Furuno GP-90 units, read our GPS week rollover guide and request firmware confirmation on quotation.',
+      },
+    ],
+    internalLinks: [
+      { label: 'All GPS & DGPS Units', href: '/products/navigation/gps' },
+      { label: 'Used Furuno GP-170 Complete Set', href: '/products/used-furuno-gp-170-gps-navigator-complete-set' },
+      { label: 'Used Furuno GP-150 Complete Set', href: '/products/used-furuno-gp-150-gps-navigator-complete-set' },
+      { label: 'Used Furuno GP-90 Complete Set', href: '/products/used-furuno-gp-90-gps-navigator-complete-set' },
+      { label: 'GPS Week Rollover Guide', href: '/blog/gps-week-rollover-marine-gps-navigators' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
       { label: 'Contact Aarfa Marine', href: '/contact' },
     ],
     externalSources: [

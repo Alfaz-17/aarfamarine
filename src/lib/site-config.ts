@@ -32,7 +32,7 @@ export const SITE_CONFIG = {
     whatsapp: 'https://wa.me/919081811248',
   },
   warrantyStatement:
-    'Used and reconditioned marine equipment sourced from Alang shipyard in Bhavnagar, Gujarat. Inspection details, condition notes, and warranty or return terms are confirmed in writing on each quotation.',
+    'Warranty: 3 months on used equipment and 6 months on new equipment. Used and reconditioned marine equipment is sourced from Alang shipyard in Bhavnagar, Gujarat, with condition notes and inspection details confirmed in writing on each quotation.',
   gtmContainerId: (process.env.NEXT_PUBLIC_GTM_ID || '').trim(),
   gaMeasurementId: (process.env.NEXT_PUBLIC_GA_ID ?? 'G-C5GTC0V0S9').trim(),
   analyticsDebug: process.env.NEXT_PUBLIC_ANALYTICS_DEBUG === 'true',

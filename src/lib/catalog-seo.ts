@@ -194,8 +194,8 @@ const CATEGORY_CHECKLIST_NOTES: Record<string, { role: string; verifyPoints: str
       'Confirm whether you need the full set with GPS antenna or the display / sensor unit only.',
       'For legacy GPS units (such as older Furuno GP-90 series), request firmware verification details on GPS week rollover if needed.',
     ],
-    blogHref: '/blog/gps-week-rollover-marine-gps-navigators',
-    blogLabel: 'GPS Week Rollover & Used Marine GPS Guide',
+    blogHref: '/blog/gps-vs-dgps',
+    blogLabel: 'GPS vs DGPS: Marine Buying Guide',
   },
   navtex: {
     role: 'GMDSS NAVTEX receivers and active antennas receiving 518 kHz, 490 kHz, and 4209.5 kHz safety broadcasts.',

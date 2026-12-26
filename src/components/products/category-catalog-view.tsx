@@ -199,6 +199,11 @@ export default function CategoryCatalogView({
             ))}
 
             <Box sx={{ mt: 4, display: 'flex', gap: 2.5, flexWrap: 'wrap' }}>
+              <Link href="/marine-navigation-equipment-supplier" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Marine Navigation Supplier in India →
+                </Box>
+              </Link>
               <Link href="/blog/used-navtex-receiver-comparison" passHref>
                 <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
                   Used NAVTEX Comparison →
@@ -222,6 +227,16 @@ export default function CategoryCatalogView({
               <Link href="/blog/marine-magnetic-compass-guide" passHref>
                 <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
                   Magnetic Compass Guide →
+                </Box>
+              </Link>
+              <Link href="/blog/gps-vs-dgps" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  GPS vs DGPS Guide →
+                </Box>
+              </Link>
+              <Link href="/blog/how-to-buy-used-marine-radar" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  How to Buy Used Marine Radar →
                 </Box>
               </Link>
               <Link href="/services" passHref>
