@@ -512,17 +512,29 @@ export default function ProductDetailView({
                   All {mainCatName} Equipment
                 </Button>
               </Link>
-              {categoryName && (
+              {categoryName ? (
                 <Link href={`/products/${mainCatSlug}/${subCatSlug}`} passHref>
                   <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
                     More {categoryName}
                   </Button>
                 </Link>
+              ) : (
+                <Link href="/products" passHref>
+                  <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                    All Equipment Categories
+                  </Button>
+                </Link>
               )}
-              {matchedBrandSlug && brandName && (
+              {matchedBrandSlug && brandName ? (
                 <Link href={`/brands/${matchedBrandSlug}`} passHref>
                   <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
                     All {brandName} Spares
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/brands" passHref>
+                  <Button component="a" size="small" variant="outlined" sx={{ fontWeight: 600 }}>
+                    Browse All Marine Brands
                   </Button>
                 </Link>
               )}

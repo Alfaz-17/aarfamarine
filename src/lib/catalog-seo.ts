@@ -214,6 +214,110 @@ const CATEGORY_CHECKLIST_NOTES: Record<string, { role: string; verifyPoints: str
     blogHref: '/blog/used-navtex-what-to-check',
     blogLabel: 'Used NAVTEX & Bridge Printer Buying Guide',
   },
+  magnetron: {
+    role: 'RF magnetron assemblies for marine X-Band and S-Band radar transceivers.',
+    verifyPoints: [
+      'Confirm exact radar model, band (X-Band or S-Band), and magnetron part code from the nameplate photo.',
+      'Check mounting flange, connector orientation, and transceiver compatibility before ordering.',
+    ],
+    blogHref: '/blog/how-to-buy-used-marine-radar',
+    blogLabel: 'How to Buy Used Marine Radar',
+  },
+  'bearing repeater': {
+    role: 'Bridge-wing and steering repeaters connected to the ship’s master gyro compass.',
+    verifyPoints: [
+      'Confirm master gyro model and signal format (stepper, synchro, or NMEA 0183) before ordering.',
+      'Share front bezel and rear nameplate photos to verify an exact match.',
+    ],
+    blogHref: '/blog/gyro-compass-troubleshooting',
+    blogLabel: 'Gyro Compass & Repeater Troubleshooting Guide',
+  },
+  'satellite compass': {
+    role: 'GNSS / GPS satellite compass systems supplying heading, position, SOG, COG, and motion data to bridge equipment.',
+    verifyPoints: [
+      'Confirm whether the listing supplies the sensor unit only, display only, or a complete set with cables.',
+      'Check output interface compatibility with your fitted radar, ECDIS, AIS, and autopilot.',
+    ],
+    blogHref: '/blog/gps-vs-dgps',
+    blogLabel: 'GPS vs DGPS & Satellite Compass Guide',
+  },
+  'hatteland display': {
+    role: 'Marine bridge monitors and LCD panels commonly paired with ECDIS, radar, and integrated bridge consoles.',
+    verifyPoints: [
+      'Verify exact model code, screen size, video input connectors, and panel cutout dimensions.',
+      'Confirm AC/DC power input rating before installation.',
+    ],
+    blogHref: '/blog/buying-used-ecdis-checklist',
+    blogLabel: 'Buying Used ECDIS & Bridge Displays Checklist',
+  },
+  autopilot: {
+    role: 'Shipboard autopilot control units and course computers interfacing with steering gear and heading sensors.',
+    verifyPoints: [
+      'Share your steering system and gyro/GPS compass details to confirm signal compatibility.',
+      'Confirm whether you need the control head only, rudder feedback, or complete processor unit.',
+    ],
+    blogHref: '/blog/used-marine-navigation-equipment-checklist',
+    blogLabel: 'Buying Used Marine Navigation Equipment Checklist',
+  },
+  'echo sounder': {
+    role: 'Bridge echo sounders measuring under-keel water depth for safe navigation and port approaches.',
+    verifyPoints: [
+      'Confirm whether the transducer, matching box, or printer paper/module is included.',
+      'Verify transducer frequency compatibility with your existing hull fitting before ordering.',
+    ],
+    blogHref: '/blog/imo-solas-navigation-requirements',
+    blogLabel: 'IMO Navigation Equipment Overview',
+  },
+  speedlog: {
+    role: 'Doppler speed logs supplying speed-through-water and/or speed-over-ground outputs to radar, ECDIS, and autopilot.',
+    verifyPoints: [
+      'Verify whether you need the bridge display, processor box, junction box, or transducer assembly.',
+      'Check NMEA / pulse output format against your connected navigation equipment.',
+    ],
+    blogHref: '/blog/imo-solas-navigation-requirements',
+    blogLabel: 'IMO Navigation Equipment Overview',
+  },
+  bnwas: {
+    role: 'Bridge Navigational Watch Alarm System panels, motion sensors, and reset units.',
+    verifyPoints: [
+      'Confirm exact panel/module part number and required reset units or PIR motion sensors.',
+      'Verify DC supply and alarm relay connections with your vessel electrical diagram.',
+    ],
+    blogHref: '/blog/imo-solas-navigation-requirements',
+    blogLabel: 'IMO Navigation Equipment Overview',
+  },
+}
+
+export function resolveCategoryChecklistNote(rawCategoryName: string): {
+  role: string
+  verifyPoints: string[]
+  blogHref: string
+  blogLabel: string
+} | null {
+  const norm = String(rawCategoryName || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+  if (!norm) return null
+  if (CATEGORY_CHECKLIST_NOTES[norm]) return CATEGORY_CHECKLIST_NOTES[norm]
+  if (norm.includes('navtex')) return CATEGORY_CHECKLIST_NOTES.navtex
+  if (norm.includes('printer')) return CATEGORY_CHECKLIST_NOTES.printer
+  if (norm.includes('magnetron')) return CATEGORY_CHECKLIST_NOTES.magnetron
+  if (norm.includes('radar')) return CATEGORY_CHECKLIST_NOTES['marine radar']
+  if (norm.includes('ecdis')) return CATEGORY_CHECKLIST_NOTES['marine ecdis']
+  if (norm.includes('hatteland') || norm.includes('display')) return CATEGORY_CHECKLIST_NOTES['hatteland display']
+  if (norm.includes('vdr') || norm.includes('svdr')) return CATEGORY_CHECKLIST_NOTES['vdr svdr']
+  if (norm.includes('ais')) return CATEGORY_CHECKLIST_NOTES.ais
+  if (norm.includes('magnetic')) return CATEGORY_CHECKLIST_NOTES['magnetic compass']
+  if (norm.includes('satellite') || norm.includes('gps compass')) return CATEGORY_CHECKLIST_NOTES['satellite compass']
+  if (norm.includes('bearing') || norm.includes('repeater')) return CATEGORY_CHECKLIST_NOTES['bearing repeater']
+  if (norm.includes('gyro')) return CATEGORY_CHECKLIST_NOTES['gyro compass']
+  if (norm.includes('gps') || norm.includes('dgps')) return CATEGORY_CHECKLIST_NOTES.gps
+  if (norm.includes('autopilot')) return CATEGORY_CHECKLIST_NOTES.autopilot
+  if (norm.includes('echo sounder') || norm.includes('echosounder')) return CATEGORY_CHECKLIST_NOTES['echo sounder']
+  if (norm.includes('speedlog') || norm.includes('speed log')) return CATEGORY_CHECKLIST_NOTES.speedlog
+  if (norm.includes('bnwas')) return CATEGORY_CHECKLIST_NOTES.bnwas
+  return null
 }
 
 /**
@@ -516,7 +620,7 @@ export function buildProductDescription(product: any): string {
   const brand = inferProductBrand(product)
   const category = getSingularCategoryLabel(product?.category?.name || '')
   const mainCat = product?.category?.mainCategory?.trim() || 'Navigation'
-  const catProfile = CATEGORY_CHECKLIST_NOTES[String(product?.category?.name || '').trim().toLowerCase()]
+  const catProfile = resolveCategoryChecklistNote(product?.category?.name || '')
 
   const brandClause = brand && !title.toLowerCase().includes(brand.toLowerCase()) ? ` by ${brand}` : ''
   const roleSentence = catProfile?.role || `Designed for commercial shipboard ${mainCat.toLowerCase()} installations and marine maintenance.`
@@ -536,9 +640,8 @@ export function buildProductOverviewContent(
   verificationPoints: string[]
   guideLink: { label: string; href: string }
 } {
-  const categoryKey = String(product?.category?.name || '').trim().toLowerCase()
   const mainCat = String(product?.category?.mainCategory || 'Navigation').trim().toLowerCase()
-  const catProfile = CATEGORY_CHECKLIST_NOTES[categoryKey]
+  const catProfile = resolveCategoryChecklistNote(product?.category?.name || '')
 
   let introParagraphs: string[] = []
   const editableLong = cleanProductTextBlocks(product?.longDescription || '')

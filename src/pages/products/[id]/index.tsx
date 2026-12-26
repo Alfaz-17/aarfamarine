@@ -194,14 +194,26 @@ export const getStaticProps: GetStaticProps = async (context) => {
     ])
 
     const normalizedInferred = toSlug(inferredBrand)
-    const matchedBrand = allBrands.find((b: any) => {
-      const bSlug = toSlug(b.name)
-      return (
-        bSlug === normalizedInferred ||
-        (bSlug === 'consillium' && normalizedInferred === 'consilium') ||
-        (bSlug === 'tokyo-keiki' && normalizedInferred === 'tokimec')
-      )
-    })
+    const directBrandId = product.brand?._id ? String(product.brand._id) : null
+    const BRAND_ALIAS_GROUPS: string[][] = [
+      ['consilium', 'consillium'],
+      ['tokyo-keiki', 'tokimec'],
+      ['raytheon-anschutz', 'anschutz', 'raytheon'],
+      ['sailor', 'sailor-cobham', 'cobham', 'saillor'],
+      ['japan-marina', 'jmc'],
+      ['c-plath', 'cassens-plath'],
+      ['simrad', 'robertson'],
+    ]
+    const matchedBrand =
+      (directBrandId ? allBrands.find((b: any) => String(b._id) === directBrandId) : null) ||
+      allBrands.find((b: any) => {
+        const bSlug = toSlug(b.name)
+        if (!normalizedInferred || !bSlug) return false
+        if (bSlug === normalizedInferred) return true
+        return BRAND_ALIAS_GROUPS.some(
+          (group) => group.includes(bSlug) && group.includes(normalizedInferred)
+        )
+      })
     const matchedBrandSlug = matchedBrand ? toSlug(matchedBrand.name) : null
 
     // Prioritize compatible spare parts (sensors, antennas, printers, junction boxes, cables, ATUs) then category/brand matches
