@@ -216,13 +216,14 @@ export const getStaticProps: GetStaticProps = async (context) => {
       })
     const matchedBrandSlug = matchedBrand ? toSlug(matchedBrand.name) : null
 
-    // Prioritize compatible spare parts (sensors, antennas, printers, junction boxes, cables, ATUs) then category/brand matches
+    // Prioritize same-category products first (with images first), then compatible same-brand spare parts, then brand/catalog fallback
+    const MAX_RELATED = 4
     const relatedProducts: any[] = []
     const seenIds = new Set<string>([String(product._id)])
-    const pushUnique = (docs: any[]) => {
+    const pushUnique = (docs: any[]): void => {
       for (const doc of docs) {
         const docId = String(doc._id)
-        if (!seenIds.has(docId) && relatedProducts.length < 4) {
+        if (!seenIds.has(docId) && relatedProducts.length < MAX_RELATED) {
           seenIds.add(docId)
           relatedProducts.push(doc)
         }
@@ -232,8 +233,43 @@ export const getStaticProps: GetStaticProps = async (context) => {
     const baseCanonicalFilter: any = {
       $or: [{ canonicalSlug: { $exists: false } }, { canonicalSlug: null }, { canonicalSlug: '' }],
     }
+    const relatedSelect = 'title slug canonicalSlug description image category brand brandName availability _id'
+
+    // 1. Same category products (prefer listings that already have photos)
+    if (product.category) {
+      const sameCatWithImg = await Product.find({
+        category: product.category._id,
+        _id: { $nin: Array.from(seenIds) },
+        image: { $exists: true, $ne: '' },
+        $and: [baseCanonicalFilter],
+      })
+        .select(relatedSelect)
+        .populate('category', 'name slug mainCategory')
+        .populate('brand', 'name')
+        .sort({ featured: -1, createdAt: -1 })
+        .limit(MAX_RELATED)
+        .lean()
+      pushUnique(sameCatWithImg)
+
+      if (relatedProducts.length < MAX_RELATED) {
+        const sameCatAny = await Product.find({
+          category: product.category._id,
+          _id: { $nin: Array.from(seenIds) },
+          $and: [baseCanonicalFilter],
+        })
+          .select(relatedSelect)
+          .populate('category', 'name slug mainCategory')
+          .populate('brand', 'name')
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(MAX_RELATED - relatedProducts.length)
+          .lean()
+        pushUnique(sameCatAny)
+      }
+    }
+
+    // 2. Compatible same-brand spare parts (if fewer than 4 same-category items)
     const partRegex = 'sensor|antenna|printer|junction box|cable|power supply|transducer|atu'
-    if (inferredBrand) {
+    if (relatedProducts.length < MAX_RELATED && inferredBrand) {
       const escapedBrand = inferredBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const brandParts = await Product.find({
         _id: { $nin: Array.from(seenIds) },
@@ -249,26 +285,12 @@ export const getStaticProps: GetStaticProps = async (context) => {
           { title: { $regex: partRegex, $options: 'i' } },
         ],
       })
-        .select('title slug description image category brand brandName availability _id')
+        .select(relatedSelect)
         .populate('category', 'name slug mainCategory')
         .populate('brand', 'name')
-        .limit(2)
+        .limit(MAX_RELATED - relatedProducts.length)
         .lean()
       pushUnique(brandParts)
-    }
-
-    if (relatedProducts.length < 4 && product.category) {
-      const catItems = await Product.find({
-        category: product.category._id,
-        _id: { $nin: Array.from(seenIds) },
-        ...baseCanonicalFilter,
-      })
-        .select('title slug description image category brand brandName availability _id')
-        .populate('category', 'name slug mainCategory')
-        .populate('brand', 'name')
-        .limit(4 - relatedProducts.length)
-        .lean()
-      pushUnique(catItems)
     }
 
     const catTokens = toSlug(product.category?.name || '').split('-').filter((t) => t.length >= 3)
@@ -283,10 +305,11 @@ export const getStaticProps: GetStaticProps = async (context) => {
     })
     const matchedServiceSlug = matchedService ? toSlug(matchedService.name) : null
 
-    if (relatedProducts.length < 4) {
+    // 3. Same-brand or catalog fallback
+    if (relatedProducts.length < MAX_RELATED) {
       const fallbackFilter: any = {
         _id: { $nin: Array.from(seenIds) },
-        ...baseCanonicalFilter,
+        $and: [baseCanonicalFilter],
       }
       if (inferredBrand) {
         const escapedBrand = inferredBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -297,10 +320,10 @@ export const getStaticProps: GetStaticProps = async (context) => {
         ]
       }
       const extras = await Product.find(fallbackFilter)
-        .select('title slug description image category brand brandName availability _id')
+        .select(relatedSelect)
         .populate('category', 'name slug mainCategory')
         .populate('brand', 'name')
-        .limit(4 - relatedProducts.length)
+        .limit(MAX_RELATED - relatedProducts.length)
         .lean()
       pushUnique(extras)
     }

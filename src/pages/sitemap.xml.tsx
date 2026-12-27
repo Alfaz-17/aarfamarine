@@ -32,42 +32,42 @@ function urlNode(loc: string, changefreq: string, priority: string, lastmod?: st
 function generateSiteMap(products: any[], categories: any[], brands: any[], services: any[]) {
   const staticUrls = [
     { path: '', changefreq: 'weekly', priority: '1.0' },
-    { path: '/products', changefreq: 'daily', priority: '0.9' },
-    { path: '/brands', changefreq: 'weekly', priority: '0.85' },
-    { path: '/services', changefreq: 'monthly', priority: '0.85' },
-    { path: '/blog', changefreq: 'weekly', priority: '0.85' },
-    { path: '/about', changefreq: 'monthly', priority: '0.75' },
-    { path: '/contact', changefreq: 'monthly', priority: '0.75' },
-    { path: '/projects', changefreq: 'monthly', priority: '0.75' },
-    { path: '/gallery', changefreq: 'monthly', priority: '0.7' },
-    { path: '/new-arrivals', changefreq: 'daily', priority: '0.8' },
-    { path: '/marine-electronics-kandla', changefreq: 'monthly', priority: '0.8' },
-    { path: '/marine-electronics-hazira', changefreq: 'monthly', priority: '0.8' },
-    { path: '/marine-navigation-equipment-supplier', changefreq: 'weekly', priority: '0.9' },
+    { path: '/products', changefreq: 'daily', priority: '1.0' },
+    { path: '/brands', changefreq: 'weekly', priority: '1.0' },
+    { path: '/services', changefreq: 'monthly', priority: '1.0' },
+    { path: '/blog', changefreq: 'weekly', priority: '1.0' },
+    { path: '/about', changefreq: 'monthly', priority: '1.0' },
+    { path: '/contact', changefreq: 'monthly', priority: '1.0' },
+    { path: '/projects', changefreq: 'monthly', priority: '1.0' },
+    { path: '/gallery', changefreq: 'monthly', priority: '1.0' },
+    { path: '/new-arrivals', changefreq: 'daily', priority: '1.0' },
+    { path: '/marine-electronics-kandla', changefreq: 'monthly', priority: '1.0' },
+    { path: '/marine-electronics-hazira', changefreq: 'monthly', priority: '1.0' },
+    { path: '/marine-navigation-equipment-supplier', changefreq: 'weekly', priority: '1.0' },
   ]
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${staticUrls.map((u) => urlNode(`${EXTERNAL_DATA_URL}${u.path}`, u.changefreq, u.priority)).join('\n  ')}
-  ${MAIN_CATEGORY_SLUGS.map((slug) => urlNode(`${EXTERNAL_DATA_URL}/products/${slug}`, 'weekly', '0.9')).join('\n  ')}
+  ${MAIN_CATEGORY_SLUGS.map((slug) => urlNode(`${EXTERNAL_DATA_URL}/products/${slug}`, 'weekly', '1.0')).join('\n  ')}
   ${categories
     .map((c) => {
       const mainSlug = toSlug(c.mainCategory || 'navigation')
       const subSlug = c.slug || toSlug(c.name)
-      return urlNode(`${EXTERNAL_DATA_URL}/products/${mainSlug}/${subSlug}`, 'weekly', '0.85', formatLastMod(c.updatedAt))
+      return urlNode(`${EXTERNAL_DATA_URL}/products/${mainSlug}/${subSlug}`, 'weekly', '1.0', formatLastMod(c.updatedAt))
     })
     .join('\n  ')}
   ${brands
-    .map((b) => urlNode(`${EXTERNAL_DATA_URL}/brands/${toSlug(b.name)}`, 'weekly', '0.82', formatLastMod(b.updatedAt)))
+    .map((b) => urlNode(`${EXTERNAL_DATA_URL}/brands/${toSlug(b.name)}`, 'weekly', '1.0', formatLastMod(b.updatedAt)))
     .join('\n  ')}
   ${services
-    .map((s) => urlNode(`${EXTERNAL_DATA_URL}/services/${toSlug(s.name)}`, 'monthly', '0.8', formatLastMod(s.updatedAt)))
+    .map((s) => urlNode(`${EXTERNAL_DATA_URL}/services/${toSlug(s.name)}`, 'monthly', '1.0', formatLastMod(s.updatedAt)))
     .join('\n  ')}
-  ${BLOG_POSTS.map((post) => urlNode(`${EXTERNAL_DATA_URL}/blog/${post.slug}`, 'monthly', '0.8', post.updatedAt)).join('\n  ')}
+  ${BLOG_POSTS.map((post) => urlNode(`${EXTERNAL_DATA_URL}/blog/${post.slug}`, 'monthly', '1.0', post.updatedAt)).join('\n  ')}
   ${products
     .filter((p) => Boolean(p.slug) && (!p.canonicalSlug || p.canonicalSlug === p.slug))
     .map(({ slug, updatedAt }) =>
-      urlNode(`${EXTERNAL_DATA_URL}/products/${encodeURI(toSlug(slug) || slug)}`, 'weekly', '0.85', formatLastMod(updatedAt))
+      urlNode(`${EXTERNAL_DATA_URL}/products/${encodeURI(toSlug(slug) || slug)}`, 'weekly', '1.0', formatLastMod(updatedAt))
     )
     .join('\n  ')}
 </urlset>`

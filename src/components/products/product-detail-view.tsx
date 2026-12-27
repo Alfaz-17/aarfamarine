@@ -684,15 +684,26 @@ export default function ProductDetailView({
             </Grid>
           </Box>
 
-          {/* Related Parts & Compatible Equipment */}
+          {/* Same-Category Products & Related Parts */}
           {relatedProducts && relatedProducts.length > 0 && (
             <Box sx={{ mt: 9, pt: 6, borderTop: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h2" sx={{ fontSize: '1.6rem', fontWeight: 800, mb: 0.75, color: 'primary.main' }}>
-                Related Parts &amp; Compatible Units
-              </Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mb: 4 }}>
-                Compatible sensors, antennas, printers, cables, junction boxes &amp; sister units.
-              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'flex-end' }, flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5, mb: 4 }}>
+                <Box>
+                  <Typography variant="h2" sx={{ fontSize: '1.6rem', fontWeight: 800, mb: 0.75, color: 'primary.main' }}>
+                    {categoryName ? `More ${categoryName} & Related Parts` : 'Related Parts & Compatible Units'}
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
+                    Same-category units plus compatible sensors, antennas, printers, cables &amp; junction boxes.
+                  </Typography>
+                </Box>
+                {categoryName && (
+                  <Link href={`/products/${mainCatSlug}/${subCatSlug}`} passHref>
+                    <Button component="a" variant="outlined" size="small" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      View All {categoryName} →
+                    </Button>
+                  </Link>
+                )}
+              </Box>
               <Grid container spacing={3}>
                 {relatedProducts.map((relProduct) => (
                   <Grid item xs={12} sm={6} md={3} key={relProduct._id}>
