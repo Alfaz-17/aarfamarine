@@ -105,6 +105,39 @@ const BrandsIndexPage: NextPageWithLayout<BrandsIndexProps> = ({ brands }) => {
               )
             })}
           </Grid>
+
+          <Box sx={{ mt: 6, p: { xs: 2.5, md: 3.5 }, bgcolor: 'common.white', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h2" sx={{ fontSize: '1.2rem', fontWeight: 800, color: 'primary.main', mb: 1.5 }}>
+              Explore Equipment Categories &amp; Spare Parts Hubs
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2.5 }}>
+              <Link href="/marine-navigation-equipment-supplier" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Marine Navigation Supplier in India →
+                </Box>
+              </Link>
+              <Link href="/parts" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Marine Navigation &amp; Communication Parts →
+                </Box>
+              </Link>
+              <Link href="/products/navigation" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Navigation Equipment →
+                </Box>
+              </Link>
+              <Link href="/products/communication" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Communication Equipment →
+                </Box>
+              </Link>
+              <Link href="/products/automation" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Automation Spares →
+                </Box>
+              </Link>
+            </Box>
+          </Box>
         </Container>
       </Box>
     </>
