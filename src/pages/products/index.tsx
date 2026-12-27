@@ -490,6 +490,11 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
                   Marine Navigation Equipment Supplier in India →
                 </Box>
               </Link>
+              <Link href="/parts" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  10 Marine Navigation &amp; Communication Parts Pages →
+                </Box>
+              </Link>
               <Link href="/blog/used-navtex-receiver-comparison" passHref>
                 <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
                   Furuno NX-700 vs Samyung SNX-300 vs JRC NCR-333 →

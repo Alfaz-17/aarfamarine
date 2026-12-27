@@ -2,6 +2,7 @@ import { GetServerSideProps } from 'next'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Service } from '@/lib/models'
 import { BLOG_POSTS } from '@/data/blog-posts'
+import { PARTS_PAGES } from '@/data/parts-pages'
 import { MAIN_CATEGORY_SLUGS, SITE_CONFIG, toSlug } from '@/lib/site-config'
 
 const EXTERNAL_DATA_URL = SITE_CONFIG.siteUrl
@@ -44,6 +45,7 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
     { path: '/marine-electronics-kandla', changefreq: 'monthly', priority: '1.0' },
     { path: '/marine-electronics-hazira', changefreq: 'monthly', priority: '1.0' },
     { path: '/marine-navigation-equipment-supplier', changefreq: 'weekly', priority: '1.0' },
+    { path: '/parts', changefreq: 'weekly', priority: '1.0' },
   ]
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -64,6 +66,7 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
     .map((s) => urlNode(`${EXTERNAL_DATA_URL}/services/${toSlug(s.name)}`, 'monthly', '1.0', formatLastMod(s.updatedAt)))
     .join('\n  ')}
   ${BLOG_POSTS.map((post) => urlNode(`${EXTERNAL_DATA_URL}/blog/${post.slug}`, 'monthly', '1.0', post.updatedAt)).join('\n  ')}
+  ${PARTS_PAGES.map((part) => urlNode(`${EXTERNAL_DATA_URL}/parts/${part.slug}`, 'weekly', '1.0')).join('\n  ')}
   ${products
     .filter((p) => Boolean(p.slug) && (!p.canonicalSlug || p.canonicalSlug === p.slug))
     .map(({ slug, updatedAt }) =>

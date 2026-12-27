@@ -204,6 +204,11 @@ export default function CategoryCatalogView({
                   Marine Navigation Supplier in India →
                 </Box>
               </Link>
+              <Link href="/parts" passHref>
+                <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                  Marine Navigation &amp; Communication Parts →
+                </Box>
+              </Link>
               <Link href="/blog/used-navtex-receiver-comparison" passHref>
                 <Box component="a" sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
                   Used NAVTEX Comparison →

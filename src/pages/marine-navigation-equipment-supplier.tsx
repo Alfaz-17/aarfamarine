@@ -20,6 +20,7 @@ import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData, FAQStructuredData } from '@/components/seo/structured-data'
 import { InquiryModal } from '@/components/common/inquiry-modal'
 import { SITE_CONFIG } from '@/lib/site-config'
+import { PARTS_PAGES } from '@/data/parts-pages'
 import { trackContactClick, trackProductEnquiryClick } from '@/lib/analytics'
 
 const EQUIPMENT_GROUPS = [
@@ -185,10 +186,10 @@ const MarineNavigationSupplierPage: NextPageWithLayout = () => {
             <Grid item xs={12} md={8}>
               <Box sx={{ bgcolor: 'common.white', p: { xs: 3, md: 5 }, borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
                 <Typography variant="h2" sx={{ fontSize: { xs: '1.45rem', md: '1.9rem' }, fontWeight: 800, color: 'primary.main', mb: 2 }}>
-                  Your marine navigation supplier for all Indian ports
+                  Your marine navigation parts supplier for all Indian ports
                 </Typography>
                 <Typography sx={{ color: 'text.secondary', lineHeight: 1.85, mb: 4 }}>
-                  Aarfa Marine is a marine navigation supplier serving all ports in India. We help ship owners, ship managers and marine service teams find navigation equipment and spare parts. Send us the maker, model or part number, and tell us your vessel&apos;s port and arrival date.
+                  Aarfa Marine is a marine navigation parts supplier serving all ports in India. We help ship owners, ship managers and marine service teams find used and reconditioned marine navigation parts in India and spare assemblies worldwide. Send us the maker, model or part number, and tell us your vessel&apos;s port and arrival date.
                 </Typography>
 
                 {/* Equipment Categories + Linked Cluster Guides */}
@@ -284,6 +285,28 @@ const MarineNavigationSupplierPage: NextPageWithLayout = () => {
                       Indian Ports Supply Guide →
                     </Button>
                   </Link>
+                </Box>
+
+                {/* 10 Specialist Marine Navigation Parts Pages */}
+                <Box sx={{ p: 2.5, mb: 4, bgcolor: '#F8FAFC', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+                  <Typography variant="h2" sx={{ fontSize: '1.15rem', fontWeight: 800, color: 'primary.main', mb: 1.25 }}>
+                    Specialist Marine Navigation &amp; Communication Parts Guides
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {PARTS_PAGES.map((part) => (
+                      <Link key={part.slug} href={`/parts/${part.slug}`} passHref>
+                        <Chip
+                          component="a"
+                          clickable
+                          label={part.title}
+                          size="small"
+                          variant="outlined"
+                          color="primary"
+                          sx={{ fontWeight: 600 }}
+                        />
+                      </Link>
+                    ))}
+                  </Box>
                 </Box>
 
                 {/* Ports We Serve */}
