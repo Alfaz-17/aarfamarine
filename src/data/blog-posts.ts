@@ -170,6 +170,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'alang-reusable-marine-electronics',
     title: 'Alang Ship Breaking: What Marine Electronics Can Be Reused',
+    seoTitle: 'Alang Reusable Marine Electronics Guide | Aarfa Marine',
     metaDescription:
       'Alang ship breaking marine electronics guide: which bridge radars, ECDIS, gyro compasses, communication, and automation units can be reused.',
     primaryKeyword: 'Alang ship breaking marine electronics',
@@ -275,27 +276,38 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'furuno-vs-jrc-radar',
     title: 'Furuno vs JRC Radar: Key Differences',
+    seoTitle: 'Furuno vs JRC Marine Radar Spares Guide | Aarfa Marine',
     metaDescription:
-      'Furuno vs JRC radar guide for fleet teams sourcing used marine radar components, displays, processors, and scanner spares.',
+      'Compare Furuno (1623, 1935) and JRC (JMA-7122, JMA-9922) used marine radar spares: compatibility rules, matching parts & 3-month used warranty.',
     primaryKeyword: 'Furuno vs JRC radar',
     category: 'Brand Comparison',
     image: '/images/marine-radio.jpg',
     publishedAt: '2026-11-18',
-    updatedAt: '2026-12-11',
-    readingTime: '4 min read',
+    updatedAt: '2026-12-27',
+    readingTime: '5 min read',
     author: 'Mr. Afjal Sarvaiya',
     authorRole: 'Founder & Marine Electronics Engineer',
     excerpt:
-      'Practical considerations when sourcing replacement spares for Furuno and JRC marine radars on commercial ships.',
+      'Practical comparison for buyers sourcing used Furuno and JRC marine radar displays, processors, magnetrons, and scanner spares.',
     sections: [
       {
         id: 'furuno-vs-jrc-table',
         heading: 'What should buyers know when sourcing Furuno vs JRC radar spares?',
         answerLead:
-          'Both Furuno and JRC radars are widely installed on commercial vessels; match replacement displays, keyboards, processors, and RF components strictly to the vessel’s existing OEM series rather than mixing brands.',
+          'Both Furuno and JRC radars are widely installed on commercial vessels; match replacement displays, keyboards, processors, and RF components strictly to your vessel’s existing OEM series and radar band (X-Band or S-Band) rather than mixing brands.',
         paragraphs: [
-          'Always verify exact model and serial labels on your existing radar processor and scanner before ordering spares.',
+          'Always verify exact model and serial labels on your existing radar processor, monitor, and scanner gearbox before ordering spares. Keeping your installed brand preserves mast cabling, console cutouts, and heading/speed interfaces.',
+          'Aarfa Marine provides 3 months warranty on used equipment and 6 months warranty on new equipment, with real unit photos and scope of supply confirmed in writing on each quotation.',
         ],
+        table: {
+          headers: ['Factor', 'Furuno Radar Spares', 'JRC Radar Spares'],
+          rows: [
+            ['Example Models Listed', 'Furuno 1623, Furuno 1935 (ask for current stock)', 'JRC JMA-7122, JRC JMA-9922 (ask for current stock)'],
+            ['Cross-Brand Mixing', 'Do not pair with JRC displays or scanners', 'Do not pair with Furuno displays or scanners'],
+            ['What to Verify First', 'Exact series code, X/S-band, sub-assembly needed', 'Exact series code, X/S-band, sub-assembly needed'],
+            ['Warranty Terms', '3 months used / 6 months new', '3 months used / 6 months new'],
+          ],
+        },
       },
       {
         id: 'when-to-choose-either',
@@ -303,7 +315,7 @@ export const BLOG_POSTS: BlogPost[] = [
         answerLead:
           'Stick with JRC when maintaining an existing JRC scanner, mast cable, or console to preserve compatibility; choose Furuno when matching an existing Furuno bridge setup or equipping a compatible system.',
         paragraphs: [
-          'Matching your vessel’s installed brand series keeps bridge cabling and mechanical mounting unchanged.',
+          'Matching your vessel’s installed brand series keeps bridge cabling and mechanical mounting unchanged and avoids unnecessary yard time during port calls.',
         ],
       },
     ],
@@ -313,11 +325,19 @@ export const BLOG_POSTS: BlogPost[] = [
         answer:
           'No. Radar displays, processors, and scanners must match compatible OEM series.',
       },
+      {
+        question: 'What warranty applies to used Furuno and JRC radar spares?',
+        answer:
+          'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty.',
+      },
     ],
     internalLinks: [
+      { label: 'Marine Radar Category', href: '/products/navigation/marine-radar' },
       { label: 'Furuno Marine Spares', href: '/brands/furuno' },
       { label: 'JRC Marine Spares', href: '/brands/jrc' },
       { label: 'How to Buy Used Marine Radar', href: '/blog/how-to-buy-used-marine-radar' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
     ],
   },
   {
@@ -432,8 +452,9 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'imo-solas-navigation-requirements',
     title: 'IMO Carriage Requirements: Navigation Equipment Overview',
+    seoTitle: 'IMO SOLAS Navigation Requirements Guide | Aarfa Marine',
     metaDescription:
-      'Overview of IMO SOLAS Chapter V navigation equipment categories: Radar, ECDIS, Gyro Compass, AIS, VDR/SVDR, Speed Log, and BNWAS.',
+      'IMO SOLAS Chapter V navigation equipment guide: Radar, ECDIS, Gyro Compass, AIS, VDR/SVDR, Speed Log & BNWAS—plus matching spares.',
     primaryKeyword: 'IMO carriage requirements for ships',
     category: 'SOLAS Compliance',
     image: '/images/marine-bridge.jpg',
@@ -474,6 +495,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'how-to-choose-used-s-vdr',
     title: 'How to Choose a Used S-VDR or VDR & Spare Modules',
+    seoTitle: 'How to Choose Used VDR / S-VDR Spares | Aarfa Marine',
     metaDescription:
       'Buyer guide on choosing a used VDR or S-VDR and spare parts: matching model series, verifying DCU, DRU capsule, hard disk and PCB compatibility.',
     primaryKeyword: 'how to choose a used S-VDR',
@@ -614,6 +636,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'gps-week-rollover-marine-gps-navigators',
     title: 'GPS Week Rollover & Buying Used Marine GPS Navigators',
+    seoTitle: 'GPS Week Rollover: Used Marine GPS Guide | Aarfa Marine',
     metaDescription:
       'What buyers should check regarding GPS week number rollover, firmware, and complete set vs display-only scope on Furuno GP-90, GP-150, GP-170 & JRC GPS.',
     primaryKeyword: 'GPS week rollover marine GPS',
