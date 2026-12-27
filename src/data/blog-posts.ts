@@ -1285,6 +1285,109 @@ export const BLOG_POSTS: BlogPost[] = [
       { label: 'IMO Safety of Navigation (SOLAS Chapter V)', url: 'https://www.imo.org/en/OurWork/Safety/Pages/Navigation.aspx' },
     ],
   },
+  {
+    slug: 'sailor-tt-3027-vs-tt-3027d-vs-tt-3027lt',
+    title: 'Sailor TT-3027 vs TT-3027D vs TT-3027LT: Buyer Guide',
+    seoTitle: 'Sailor TT-3027 vs TT-3027D vs TT-3027LT | Aarfa Marine',
+    metaDescription:
+      'Compare Sailor Cobham TT-3027, TT-3027D and TT-3027LT variants before ordering used SSAS/Sat-C spares. 3-mo used warranty. Request a quote.',
+    primaryKeyword: 'Sailor TT-3027 vs TT-3027D vs TT-3027LT',
+    category: 'Communication & GMDSS',
+    image: '/images/marine-radio.jpg',
+    publishedAt: '2026-12-27',
+    updatedAt: '2026-12-27',
+    readingTime: '5 min read',
+    author: 'Mr. Afjal Sarvaiya',
+    authorRole: 'Founder & Marine Electronics Engineer',
+    excerpt:
+      'Practical guide for ship managers and buyers matching used Sailor / Cobham TT-3027, TT-3027D, and TT-3027LT satellite / SSAS units without ordering the wrong variant.',
+    sections: [
+      {
+        id: 'why-suffix-matters',
+        heading: 'Why does the exact suffix matter between Sailor TT-3027, TT-3027D, and TT-3027LT?',
+        answerLead:
+          'Even when the housings look nearly identical from a distance, the suffix letters on Sailor / Cobham TT-3027 units (TT-3027, TT-3027D, and TT-3027LT) identify different model configurations. Always match the exact full model code on your vessel’s nameplate and manual before ordering a replacement.',
+        paragraphs: [
+          'Used marine satellite and SSAS hardware is sourced from decommissioned commercial vessels, so two units described casually as "Sailor TT-3027" may differ in their intended configuration, connector interface, or included accessories.',
+          'Before requesting a price or approving shipment, send clear photos of the existing unit’s base/nameplate sticker and connector plug so our Bhavnagar team can confirm whether the stocked variant matches your installation.',
+        ],
+        table: {
+          headers: ['Listed Model', 'What to Confirm Before Ordering', 'Catalog Reference'],
+          rows: [
+            [
+              'Sailor Cobham TT-3027 SSAS',
+              'Full nameplate code, SSAS/system interface, base connector & cable scope',
+              '/products/sailor-cobham-tt-3027-ssas',
+            ],
+            [
+              'Sailor Cobham TT-3027D',
+              'Confirm "D" suffix on sticker, mounting & connector compatibility per maker manual',
+              '/products/sailor-cobham-tt-3027d',
+            ],
+            [
+              'Sailor Cobham TT-3027LT',
+              'Confirm "LT" suffix on sticker, LRIT/terminal setup & included accessories',
+              '/products/saillor-cobham-tt-3027lt',
+            ],
+            [
+              'Related Sailor Units',
+              'Check whether your vessel needs a Sat-C 3000 terminal or matching ATU instead',
+              'Sailor Sat-C 3000 / Sailor ATU',
+            ],
+          ],
+        },
+      },
+      {
+        id: 'photo-checklist',
+        heading: 'What should you check before ordering a used Sailor / Cobham unit?',
+        answerLead:
+          'Verify four items in writing on your quotation: exact model suffix from the nameplate, physical photos of the actual unit and radome/base, included vs excluded cables/brackets/terminals, and applicable warranty terms.',
+        paragraphs: [
+          'Never assume an antenna dome listing includes the transceiver deck unit, mounting bracket, SSAS alert buttons, or coaxial cabling unless each item is listed on the quotation. Re-commissioning, registration, or statutory checks on board remain the vessel operator’s responsibility.',
+          'Aarfa Marine provides 3 months warranty on used equipment and 6 months warranty on new equipment, confirming real shelf photos and condition notes in writing prior to dispatch from Bhavnagar, Gujarat.',
+        ],
+        bullets: [
+          'Send a sharp photo of the full model and serial label on the existing unit.',
+          'Send a photo of the rear/bottom connector layout and any junction box.',
+          'State clearly if you need the antenna/dome unit only, transceiver, ATU, or full kit.',
+          'Include quantity, vessel port (Indian ports or worldwide export), and arrival date (ETA).',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I swap a Sailor TT-3027, TT-3027D, and TT-3027LT interchangeably?',
+        answer:
+          'Do not assume they are interchangeable without verifying the exact suffix code, wiring, and interface specs in the manufacturer’s documentation. Share your existing unit’s nameplate photo so compatibility can be checked before ordering.',
+      },
+      {
+        question: 'What warranty applies to used Sailor / Cobham equipment from Aarfa Marine?',
+        answer:
+          'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty, with physical condition notes confirmed in writing on each quotation.',
+      },
+      {
+        question: 'Do you also stock Sailor Sat-C 3000 and Sailor ATU units?',
+        answer:
+          'Yes, subject to current Alang stock. Send your model number or nameplate photo via the Contact page to confirm availability and photos.',
+      },
+      {
+        question: 'Do you ship Sailor spares outside India (such as UAE or Bangladesh)?',
+        answer:
+          'Yes. Aarfa Marine supplies vessels across Indian ports and dispatches internationally from Bhavnagar, Gujarat. Share your destination port or address for freight details on quotation.',
+      },
+    ],
+    internalLinks: [
+      { label: 'Sailor Cobham TT-3027 SSAS', href: '/products/sailor-cobham-tt-3027-ssas' },
+      { label: 'Sailor Cobham TT-3027D', href: '/products/sailor-cobham-tt-3027d' },
+      { label: 'Sailor Cobham TT-3027LT', href: '/products/saillor-cobham-tt-3027lt' },
+      { label: 'Sailor Sat-C 3000', href: '/products/sailor-sat-c-3000' },
+      { label: 'Marine Communication Equipment', href: '/products/communication' },
+      { label: 'Marine Communication & GMDSS Parts', href: '/parts/marine-communication-gmdss-parts' },
+      { label: 'Sailor Marine Spares', href: '/brands/sailor' },
+      { label: 'Marine Navigation Supplier India', href: '/marine-navigation-equipment-supplier' },
+      { label: 'Contact Aarfa Marine', href: '/contact' },
+    ],
+  },
 ]
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {

@@ -692,6 +692,7 @@ export const PARTS_PAGES: PartsPageEntry[] = [
       { label: 'Furuno Marine Spares', href: '/brands/furuno' },
     ],
     guideLinks: [
+      { label: 'Sailor TT-3027 vs TT-3027D vs TT-3027LT', href: '/blog/sailor-tt-3027-vs-tt-3027d-vs-tt-3027lt' },
       { label: 'Used Marine Navigation Buyer Checklist', href: '/blog/used-marine-navigation-equipment-checklist' },
       { label: 'Indian Ports Supply Guide', href: '/blog/marine-navigation-supplier-indian-ports' },
     ],

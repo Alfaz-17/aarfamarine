@@ -665,7 +665,9 @@ export function buildProductOverviewContent(
   const defaultGuide =
     mainCat === 'automation'
       ? { label: 'Marine Automation Spares Buyer Checklist', href: '/blog/marine-automation-spares-checklist' }
-      : { label: 'Buying Used Marine Navigation Equipment: What to Check', href: '/blog/used-marine-navigation-equipment-checklist' }
+      : mainCat === 'communication'
+        ? { label: 'Sailor TT-3027 vs TT-3027D vs TT-3027LT Guide', href: '/blog/sailor-tt-3027-vs-tt-3027d-vs-tt-3027lt' }
+        : { label: 'Buying Used Marine Navigation Equipment: What to Check', href: '/blog/used-marine-navigation-equipment-checklist' }
 
   const verificationPoints = catProfile?.verifyPoints || [
     `Confirm the exact model code, part number, and voltage rating shown on your ship's existing ${getSingularCategoryLabel(product?.category?.name || '')} installation.`,
