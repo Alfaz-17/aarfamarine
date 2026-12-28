@@ -22,6 +22,7 @@ import { toSlug } from '@/lib/site-config'
 interface CategoryCatalogViewProps {
   seoTitle: string
   seoDescription: string
+  seoKeywords?: string[]
   canonicalUrl: string
   heroTitle: string
   heroSubtitle: string
@@ -34,11 +35,14 @@ interface CategoryCatalogViewProps {
   activeMainSlug?: string
   brands?: any[]
   faqs: FAQItem[]
+  relatedLinks?: Array<{ label: string; href: string }>
+  productLinks?: Array<{ label: string; href: string }>
 }
 
 export default function CategoryCatalogView({
   seoTitle,
   seoDescription,
+  seoKeywords,
   canonicalUrl,
   heroTitle,
   heroSubtitle,
@@ -51,10 +55,12 @@ export default function CategoryCatalogView({
   activeMainSlug,
   brands = [],
   faqs,
+  relatedLinks = [],
+  productLinks = [],
 }: CategoryCatalogViewProps) {
   return (
     <>
-      <SEO title={seoTitle} description={seoDescription} canonicalUrl={canonicalUrl} ogImage={heroImage} />
+      <SEO title={seoTitle} description={seoDescription} keywords={seoKeywords} canonicalUrl={canonicalUrl} ogImage={heroImage} />
       <BreadcrumbStructuredData items={breadcrumbs} />
       <FAQStructuredData faqs={faqs} />
 
@@ -153,6 +159,42 @@ export default function CategoryCatalogView({
                   Send Part Inquiry
                 </Button>
               </Link>
+            </Box>
+          )}
+
+          {/* Curated Related Categories, Guides & Key Products */}
+          {(relatedLinks.length > 0 || productLinks.length > 0) && (
+            <Box sx={{ mt: 5, p: { xs: 2.5, md: 3.5 }, bgcolor: 'common.white', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+              {relatedLinks.length > 0 && (
+                <>
+                  <Typography variant="h2" sx={{ fontSize: '1.15rem', fontWeight: 800, mb: 1.5, color: 'primary.main' }}>
+                    Related Categories, Parts Hubs &amp; Guides
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: productLinks.length > 0 ? 2.5 : 0 }}>
+                    {relatedLinks.map((lnk) => (
+                      <Link key={lnk.href} href={lnk.href} passHref>
+                        <Chip component="a" clickable label={lnk.label} size="small" color="primary" variant="outlined" sx={{ fontWeight: 600 }} />
+                      </Link>
+                    ))}
+                  </Box>
+                </>
+              )}
+              {productLinks.length > 0 && (
+                <Box sx={{ pt: relatedLinks.length > 0 ? 2 : 0, borderTop: relatedLinks.length > 0 ? '1px solid' : 'none', borderColor: 'divider' }}>
+                  <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: 'text.secondary', mb: 1 }}>
+                    Featured Units in This Category
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+                    {productLinks.map((lnk) => (
+                      <Link key={lnk.href} href={lnk.href} passHref>
+                        <Box component="a" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                          {lnk.label} →
+                        </Box>
+                      </Link>
+                    ))}
+                  </Box>
+                </Box>
+              )}
             </Box>
           )}
 

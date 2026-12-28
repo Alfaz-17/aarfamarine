@@ -3,6 +3,7 @@ import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Service } from '@/lib/models'
 import { BLOG_POSTS } from '@/data/blog-posts'
 import { PARTS_PAGES } from '@/data/parts-pages'
+import { CATEGORY_SEO_CONTENT } from '@/data/category-seo-content'
 import { MAIN_CATEGORY_SLUGS, SITE_CONFIG, toSlug } from '@/lib/site-config'
 
 const EXTERNAL_DATA_URL = SITE_CONFIG.siteUrl
@@ -53,13 +54,27 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${staticUrls.map((u) => urlNode(`${EXTERNAL_DATA_URL}${u.path}`, u.changefreq, u.priority)).join('\n  ')}
   ${MAIN_CATEGORY_SLUGS.map((slug) => urlNode(`${EXTERNAL_DATA_URL}/products/${slug}`, 'weekly', '1.0')).join('\n  ')}
-  ${categories
-    .map((c) => {
+  ${(() => {
+    const seen = new Set<string>()
+    const nodes: string[] = []
+    for (const c of categories) {
       const mainSlug = toSlug(c.mainCategory || 'navigation')
       const subSlug = c.slug || toSlug(c.name)
-      return urlNode(`${EXTERNAL_DATA_URL}/products/${mainSlug}/${subSlug}`, 'weekly', '1.0', formatLastMod(c.updatedAt))
-    })
-    .join('\n  ')}
+      const path = `/products/${mainSlug}/${subSlug}`
+      if (!seen.has(path)) {
+        seen.add(path)
+        nodes.push(urlNode(`${EXTERNAL_DATA_URL}${path}`, 'weekly', '1.0', formatLastMod(c.updatedAt)))
+      }
+    }
+    for (const entry of CATEGORY_SEO_CONTENT) {
+      const path = `/products/${entry.mainSlug}/${entry.subSlug}`
+      if (!seen.has(path)) {
+        seen.add(path)
+        nodes.push(urlNode(`${EXTERNAL_DATA_URL}${path}`, 'weekly', '1.0'))
+      }
+    }
+    return nodes.join('\n  ')
+  })()}
   ${brands
     .map((b) => urlNode(`${EXTERNAL_DATA_URL}/brands/${toSlug(b.name)}`, 'weekly', '1.0', formatLastMod(b.updatedAt)))
     .join('\n  ')}

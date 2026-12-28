@@ -7,6 +7,7 @@ import CategoryCatalogView from '@/components/products/category-catalog-view'
 import connectToDatabase from '@/lib/db'
 import { Product, Category, Brand, Service } from '@/lib/models'
 import { buildMainCategoryCopy, inferProductBrand } from '@/lib/catalog-seo'
+import { CATEGORY_SEO_CONTENT } from '@/data/category-seo-content'
 import {
   isMainCategorySlug,
   MAIN_CATEGORY_MAP,
@@ -123,12 +124,28 @@ export const getStaticProps: GetStaticProps = async (context) => {
         .sort({ createdAt: -1 })
         .lean()
 
+      const mergedSubCategories: any[] = JSON.parse(JSON.stringify(subCategories))
+      const seenSubSlugs = new Set(
+        mergedSubCategories.map((c: any) => (c.slug || toSlug(c.name)).toLowerCase())
+      )
+      for (const entry of CATEGORY_SEO_CONTENT) {
+        if (entry.mainSlug === lowerId && !seenSubSlugs.has(entry.subSlug)) {
+          seenSubSlugs.add(entry.subSlug)
+          mergedSubCategories.push({
+            _id: `seo-${entry.mainSlug}-${entry.subSlug}`,
+            name: entry.displayName,
+            slug: entry.subSlug,
+            mainCategory: mainCategoryName,
+          })
+        }
+      }
+
       return {
         props: {
           mode: 'mainCategory',
           mainSlug: lowerId,
           products: JSON.parse(JSON.stringify(products)),
-          subCategories: JSON.parse(JSON.stringify(subCategories)),
+          subCategories: mergedSubCategories,
           brands: JSON.parse(JSON.stringify(allBrands)),
         },
         revalidate: 86400,
