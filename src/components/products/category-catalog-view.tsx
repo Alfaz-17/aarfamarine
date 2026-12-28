@@ -15,7 +15,11 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import PageHero from '@/components/page-hero'
 import ProductCard from '@/components/product-card'
 import { SEO } from '@/components/seo/SEO'
-import { BreadcrumbStructuredData, FAQStructuredData } from '@/components/seo/structured-data'
+import {
+  BreadcrumbStructuredData,
+  CollectionPageStructuredData,
+  FAQStructuredData,
+} from '@/components/seo/structured-data'
 import type { FAQItem } from '@/lib/catalog-seo'
 import { toSlug } from '@/lib/site-config'
 
@@ -62,6 +66,18 @@ export default function CategoryCatalogView({
     <>
       <SEO title={seoTitle} description={seoDescription} keywords={seoKeywords} canonicalUrl={canonicalUrl} ogImage={heroImage} />
       <BreadcrumbStructuredData items={breadcrumbs} />
+      <CollectionPageStructuredData
+        name={h1}
+        description={seoDescription}
+        url={canonicalUrl}
+        items={products
+          .map((p) => {
+            const slug = toSlug(p.canonicalSlug || p.slug || '')
+            if (!slug) return null
+            return { name: String(p.title || 'Marine Equipment'), url: `/products/${slug}` }
+          })
+          .filter((item): item is { name: string; url: string } => Boolean(item))}
+      />
       <FAQStructuredData faqs={faqs} />
 
       <PageHero title={heroTitle} subtitle={heroSubtitle} image={heroImage} compact headingComponent="div" />
@@ -151,10 +167,10 @@ export default function CategoryCatalogView({
               <Typography variant="h5" sx={{ color: 'text.primary', fontWeight: 700, mb: 1 }}>
                 Stock Updates Daily from Alang Shipyard
               </Typography>
-              <Typography sx={{ color: 'text.secondary', mb: 3, maxWidth: 560, mx: 'auto' }}>
-                If your required model is not listed online yet, send us the part number or nameplate photo — we source spares daily across Bhavnagar and Alang.
+              <Typography sx={{ color: 'text.secondary', mb: 3, maxWidth: 620, mx: 'auto', lineHeight: 1.7 }}>
+                If your required model is not listed online yet, send us the brand, part number, or nameplate photo — we source spares daily across Bhavnagar and Alang. Warranty: 3 months on used equipment and 6 months on new equipment.
               </Typography>
-              <Link href={`/contact?message=${encodeURIComponent(`Inquiry regarding: ${h1}`)}`} passHref>
+              <Link href="/contact" passHref>
                 <Button component="a" variant="contained" sx={{ fontWeight: 700 }}>
                   Send Part Inquiry
                 </Button>

@@ -224,3 +224,49 @@ export function ArticleStructuredData({
     />
   )
 }
+
+export function CollectionPageStructuredData({
+  name,
+  description,
+  url,
+  items = [],
+}: {
+  name: string
+  description: string
+  url: string
+  items?: Array<{ name: string; url: string }>
+}): React.ReactElement {
+  const fullUrl = url.startsWith('http') ? url : `${SITE_CONFIG.siteUrl}${url}`
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url: fullUrl,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.siteUrl,
+    },
+  }
+
+  if (items.length > 0) {
+    schema.mainEntity = {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 24).map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.name,
+        url: item.url.startsWith('http') ? item.url : `${SITE_CONFIG.siteUrl}${item.url}`,
+      })),
+    }
+  }
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  )
+}

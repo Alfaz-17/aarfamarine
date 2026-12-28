@@ -413,7 +413,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'Antenna',
     title: 'Used Marine Communication Antennas | Aarfa Marine',
     metaDescription:
-      'Used satcom, NAVTEX and radio antennas from Sailor, JRC and more. Request a quote from India.',
+      'Used satcom, NAVTEX & radio antennas from Sailor, JRC and more. 3-mo used / 6-mo new warranty, worldwide dispatch from India. Request a quote.',
     keywords: ['marine antenna', 'Sailor TT-3027C', 'Sat-C antenna'],
     h1: 'Used Marine Communication Antennas',
     body: 'Antennas link shipboard radio and satellite terminals to the outside world. Our range covers Inmarsat-C, VSAT and FleetBroadband, NAVTEX and radio antennas, such as Sailor TT-3027 series units. Match the part number to your terminal before ordering.',
@@ -439,7 +439,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'ATU',
     title: 'Used MF/HF Antenna Tuning Units (ATU) | Aarfa Marine',
     metaDescription:
-      'Used marine antenna tuning units, including Furuno AT-1560 and Samyung SAT-100. Request a quote.',
+      'Used marine ATU units, including Furuno AT-1560-15 & Samyung SAT-100. 3-mo used / 6-mo new warranty, worldwide supply. Request a quote.',
     keywords: ['antenna tuning unit', 'marine ATU', 'Furuno AT-1560-15'],
     h1: 'Marine MF/HF Antenna Tuning Units',
     body: 'An ATU matches the antenna to the MF/HF transceiver so that power transfers efficiently across frequencies. We supply used units such as the Furuno AT-1560-15 and Samyung SAT-100. Send your radio model to confirm the match.',
@@ -464,7 +464,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'NAVTEX',
     title: 'Used NAVTEX Receivers & Printers | Aarfa Marine',
     metaDescription:
-      'Used NAVTEX receivers, antennas and printers from Furuno, JRC and Samyung. Request a quote.',
+      'Used NAVTEX receivers, antennas & printers: Furuno NX-700A, JRC NCR-333, Samyung SNX-300. 3-mo used / 6-mo new warranty. Request a quote.',
     keywords: ['NAVTEX receiver', 'Furuno NX-700A', 'JRC NCR-333'],
     h1: 'Used NAVTEX Receivers, Antennas and Printers',
     body: 'NAVTEX receives navigational warnings, weather forecasts and safety messages broadcast to ships. We supply receivers, display units, antennas and printers, including the Furuno NX-700A, JRC NCR-333 and Samyung SNX-300.',
@@ -490,7 +490,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'D-Fax (Weather Facsimile)',
     title: 'Used Marine Weather Fax Receivers | Aarfa Marine',
     metaDescription:
-      'Used marine weather facsimile (D-Fax) receivers and spares. Send your model number for a quote.',
+      'Used marine weather facsimile (D-Fax) receivers and spares from Alang, India. 3-mo used / 6-mo new warranty. Send model number for a quote.',
     keywords: ['marine weather fax', 'weather facsimile receiver'],
     h1: 'Marine Weather Facsimile Receivers',
     body: 'Weather fax receivers print or display meteorological charts broadcast by radio stations. We supply used receivers and spares subject to stock. Check broadcast coverage on your route and paper availability for your model.',
@@ -510,7 +510,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'VHF Radio',
     title: 'Used Marine VHF Radios | Aarfa Marine',
     metaDescription:
-      'Used marine VHF and DSC radios, handsets and spares for ships. Request availability and price.',
+      'Used marine VHF, DSC radios, handsets & GMDSS handhelds for ships. 3-mo used / 6-mo new warranty, worldwide supply. Request a quote.',
     keywords: ['used marine VHF', 'VHF DSC radio', 'GMDSS handheld'],
     h1: 'Used Marine VHF Radios and Handsets',
     body: 'VHF is the main short-range radio for ship-to-ship, ship-to-shore and distress communication. We supply fixed DSC radios, portable GMDSS handhelds, handsets and chargers subject to stock. Battery condition and approval should be checked.',
@@ -531,7 +531,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'MF/HF Radio',
     title: 'Used MF/HF Marine Radio Equipment | Aarfa Marine',
     metaDescription:
-      'Used marine MF/HF transceivers, control units and spares from Furuno, JRC, Sailor and more.',
+      'Used marine MF/HF transceivers, control units & spares from Furuno, JRC, Sailor and more. 3-mo used / 6-mo new warranty. Request a quote.',
     keywords: ['MF/HF radio', 'marine SSB', 'GMDSS transceiver'],
     h1: 'Used Marine MF/HF Radio Equipment',
     body: 'MF/HF radio provides medium and long-range voice and DSC communication beyond VHF range. We supply transceivers, control heads, power units and handsets subject to stock.',
@@ -598,7 +598,7 @@ export const CATEGORY_SEO_CONTENT: CategorySeoEntry[] = [
     displayName: 'SART',
     title: 'Marine SART Supply for Ships | Aarfa Marine',
     metaDescription:
-      'Radar SART and AIS-SART units and brackets for ships. Check battery expiry and request a quote.',
+      'Radar SART & AIS-SART units and brackets for ships. Check battery expiry, 3-mo used / 6-mo new warranty. Request a quote from India.',
     keywords: ['radar SART', 'AIS SART', 'search and rescue transponder'],
     h1: 'Search and Rescue Transponders (SART)',
     body: 'A SART helps rescuers locate a survival craft. A radar SART shows on X-band radar, while an AIS-SART reports position to AIS receivers. We supply units and brackets subject to stock. Confirm battery expiry and approval before purchase.',
