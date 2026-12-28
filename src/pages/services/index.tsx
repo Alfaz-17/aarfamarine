@@ -201,7 +201,12 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
               <Link href="/marine-electronics-kandla" passHref>
                 <Button component="a" variant="outlined" sx={{ fontWeight: 700 }}>
-                  Kandla Port Supply &amp; Service
+                  Kandla NavCom Supply &amp; Service
+                </Button>
+              </Link>
+              <Link href="/marine-navcom-supplier-sikka" passHref>
+                <Button component="a" variant="outlined" sx={{ fontWeight: 700 }}>
+                  Sikka NavCom Supply &amp; Service
                 </Button>
               </Link>
               <Link href="/marine-electronics-hazira" passHref>

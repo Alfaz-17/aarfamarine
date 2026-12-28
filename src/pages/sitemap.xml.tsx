@@ -43,6 +43,7 @@ function generateSiteMap(products: any[], categories: any[], brands: any[], serv
     { path: '/gallery', changefreq: 'monthly', priority: '1.0' },
     { path: '/new-arrivals', changefreq: 'daily', priority: '1.0' },
     { path: '/marine-electronics-kandla', changefreq: 'monthly', priority: '1.0' },
+    { path: '/marine-navcom-supplier-sikka', changefreq: 'monthly', priority: '1.0' },
     { path: '/marine-electronics-hazira', changefreq: 'monthly', priority: '1.0' },
     { path: '/marine-navigation-equipment-supplier', changefreq: 'weekly', priority: '1.0' },
     { path: '/parts', changefreq: 'weekly', priority: '1.0' },

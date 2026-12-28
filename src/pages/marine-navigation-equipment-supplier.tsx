@@ -87,7 +87,7 @@ const BRAND_LINKS = [
 const INDIAN_PORTS = [
   { name: 'Mundra' },
   { name: 'Kandla', href: '/marine-electronics-kandla' },
-  { name: 'Sikka' },
+  { name: 'Sikka', href: '/marine-navcom-supplier-sikka' },
   { name: 'Hazira', href: '/marine-electronics-hazira' },
   { name: 'Mumbai' },
   { name: 'Nhava Sheva' },
