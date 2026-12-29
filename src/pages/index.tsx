@@ -63,7 +63,7 @@ const Home: NextPageWithLayout<HomeProps> = ({ featuredProducts, brands, homePag
     <>
       <SEO
         title="Used Marine Navigation Equipment Supplier"
-        description="Used and reconditioned marine radar, GPS, AIS, gyro compass and automation equipment from Bhavnagar, India. Request a quote."
+        description="Used and reconditioned radar, GPS, AIS, gyro and automation spares from Bhavnagar near Alang, India. Send your model number for a quote."
         canonicalUrl="/"
       />
       <BreadcrumbStructuredData items={[{ name: 'Home', url: '/' }]} />

@@ -4,22 +4,46 @@ import Typography from '@mui/material/Typography'
 import Link from 'next/link'
 import Image from 'next/image'
 import CameraAltOutlinedIcon from '@mui/icons-material/CameraAltOutlined'
+import { getSingularCategoryLabel } from '@/lib/catalog-seo'
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function formatUtcDate(value: unknown): string {
+  if (!value) return ''
+  const d = new Date(String(value))
+  if (Number.isNaN(d.getTime())) return ''
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
 
 interface ProductCardProps {
   product: any
   tone?: 'dark' | 'light'
+  showArrivalMeta?: boolean
 }
 
-const ProductCard: FC<ProductCardProps> = ({ product, tone = 'dark' }) => {
+const ProductCard: FC<ProductCardProps> = ({ product, tone = 'dark', showArrivalMeta = false }) => {
   const isLight = tone === 'light'
-  let categoryText = ''
-  if (typeof product.category === 'object' && product.category) {
-    if (product.category.mainCategory) {
-      categoryText = `${product.category.mainCategory} / ${product.category.name}`
-    } else {
-      categoryText = product.category.name
-    }
-  }
+  const categoryName =
+    typeof product.category === 'object' && product.category?.name
+      ? String(product.category.name).trim()
+      : ''
+  const mainCategoryName =
+    typeof product.category === 'object' && product.category?.mainCategory
+      ? String(product.category.mainCategory).trim()
+      : ''
+  const categoryText = categoryName
+    ? mainCategoryName
+      ? `${mainCategoryName} / ${categoryName}`
+      : categoryName
+    : ''
+  const altType = categoryName ? getSingularCategoryLabel(categoryName) : 'Marine Equipment'
+  const addedDate = showArrivalMeta ? formatUtcDate(product.createdAt) : ''
+  const stockBadge =
+    product.availability === 'out-of-stock'
+      ? { label: 'Check Stock / Sourcing', bg: '#FEF3C7', color: '#92400E' }
+      : product.availability === 'on-demand'
+        ? { label: 'On Demand', bg: '#DBEAFE', color: '#1E40AF' }
+        : { label: 'In Stock', bg: '#ECFDF5', color: '#065F46' }
 
   return (
     <Link href={`/products/${product.slug || product._id}`} passHref>
@@ -118,8 +142,8 @@ const ProductCard: FC<ProductCardProps> = ({ product, tone = 'dark' }) => {
           <Image
             className="product-img"
             src={product.image || product.images[0]}
-            alt={`Buy ${product.title} - Marine Navigation Spares by Aarfa Marine`}
-            title={`High-quality reconditioned ${product.title}`}
+            alt={`Used ${product.title} - ${altType} | Aarfa Marine`}
+            title={`${product.title} (${altType})`}
             layout="fill"
             objectFit="contain"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -161,6 +185,30 @@ const ProductCard: FC<ProductCardProps> = ({ product, tone = 'dark' }) => {
           }}>
             {categoryText}
           </Typography>
+        )}
+
+        {showArrivalMeta && (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 0.75, mb: 0.75 }}>
+            <Box
+              component="span"
+              sx={{
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                px: 1,
+                py: 0.25,
+                borderRadius: 1,
+                bgcolor: stockBadge.bg,
+                color: stockBadge.color,
+              }}
+            >
+              {stockBadge.label}
+            </Box>
+            {addedDate && (
+              <Typography sx={{ fontSize: '0.72rem', color: isLight ? 'text.secondary' : 'rgba(255,255,255,0.65)', fontWeight: 500 }}>
+                Added {addedDate}
+              </Typography>
+            )}
+          </Box>
         )}
 
         <Typography

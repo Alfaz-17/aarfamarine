@@ -6,6 +6,7 @@ import { SEO } from '@/components/seo/SEO'
 import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import { toSlug } from '@/lib/site-config'
 import Box from '@mui/material/Box'
+import Chip from '@mui/material/Chip'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
@@ -272,8 +273,8 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
   return (
     <>
       <SEO
-        title="Used Marine Navigation Equipment in India"
-        description="Browse used and reconditioned radar, ECDIS, GPS, AIS, NAVTEX, echo sounders, and gyro compass units. Send a model number for price and availability."
+        title="Used Marine Radar, GPS, AIS & Gyro Spares"
+        description="Used and reconditioned marine navigation, communication & automation equipment. Send your model or part number to check condition and availability."
         canonicalUrl="/products"
       />
       <BreadcrumbStructuredData
@@ -285,7 +286,7 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
 
       <PageHero
         title="Marine Navigation Equipment and Spares"
-        subtitle="Choose a category or brand below. If your part is not listed, send us the model number and we will check stock for you."
+        subtitle="Browse used and reconditioned marine navigation, communication and automation equipment. Send your model or part number to check condition and availability."
         image="/images/marine-radio.jpg"
         compact
       />
@@ -477,6 +478,66 @@ const ProductsPage: NextPageWithLayout<ProductsPageProps> = ({ products, categor
                 </Box>
               )}
             </Box>
+          </Box>
+
+          {/* Browse Categories & Brands */}
+          <Box sx={{ mt: 6, p: { xs: 2.5, md: 3.5 }, bgcolor: 'common.white', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h2" sx={{ fontSize: '1.2rem', fontWeight: 800, color: 'primary.main', mb: 1.5 }}>
+              Browse by Equipment Category
+            </Typography>
+            <Grid container spacing={2} sx={{ mb: brands && brands.length > 0 ? 3 : 0 }}>
+              <Grid item xs={12} md={4}>
+                <Link href="/products/navigation" passHref>
+                  <Box component="a" sx={{ display: 'block', p: 2, borderRadius: 1, border: '1px solid', borderColor: 'divider', textDecoration: 'none', color: 'inherit', '&:hover': { borderColor: 'primary.main', bgcolor: '#F8FAFC' } }}>
+                    <Typography sx={{ fontWeight: 800, color: 'primary.main', mb: 0.5 }}>Marine Navigation →</Typography>
+                    <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', lineHeight: 1.6 }}>
+                      Radar, ECDIS, gyro compass, GPS, AIS, autopilots, echo sounders, speed logs, BNWAS and VDR spares.
+                    </Typography>
+                  </Box>
+                </Link>
+              </Grid>
+              <Grid item xs={12} md={4}>
+                <Link href="/products/communication" passHref>
+                  <Box component="a" sx={{ display: 'block', p: 2, borderRadius: 1, border: '1px solid', borderColor: 'divider', textDecoration: 'none', color: 'inherit', '&:hover': { borderColor: 'primary.main', bgcolor: '#F8FAFC' } }}>
+                    <Typography sx={{ fontWeight: 800, color: 'primary.main', mb: 0.5 }}>Marine Communication →</Typography>
+                    <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', lineHeight: 1.6 }}>
+                      NAVTEX receivers, marine antennas, ATUs, VHF and MF/HF radios, Inmarsat/SatCom, EPIRB and SART.
+                    </Typography>
+                  </Box>
+                </Link>
+              </Grid>
+              <Grid item xs={12} md={4}>
+                <Link href="/products/automation" passHref>
+                  <Box component="a" sx={{ display: 'block', p: 2, borderRadius: 1, border: '1px solid', borderColor: 'divider', textDecoration: 'none', color: 'inherit', '&:hover': { borderColor: 'primary.main', bgcolor: '#F8FAFC' } }}>
+                    <Typography sx={{ fontWeight: 800, color: 'primary.main', mb: 0.5 }}>Marine Automation →</Typography>
+                    <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', lineHeight: 1.6 }}>
+                      Engine alarm monitoring, fire alarms, oil mist detectors, tank gauging, boiler and AVR controls.
+                    </Typography>
+                  </Box>
+                </Link>
+              </Grid>
+            </Grid>
+
+            {brands && brands.length > 0 && (
+              <Box sx={{ pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                <Typography variant="h2" sx={{ fontSize: '1.1rem', fontWeight: 800, color: 'text.primary', mb: 1.5 }}>
+                  Browse Marine Brands
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {brands.map((brand: any) => (
+                    <Link key={brand._id} href={`/brands/${toSlug(brand.name)}`} passHref>
+                      <Chip
+                        component="a"
+                        clickable
+                        label={brand.name.trim()}
+                        size="small"
+                        sx={{ bgcolor: '#F8FAFC', border: '1px solid', borderColor: 'divider', fontWeight: 600 }}
+                      />
+                    </Link>
+                  ))}
+                </Box>
+              </Box>
+            )}
           </Box>
 
           {/* Crawl-friendly links to buying & comparison guides */}

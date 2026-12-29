@@ -51,8 +51,8 @@ const ServicesIndexPage: NextPageWithLayout<ServicesProps> = ({ services }) => {
   return (
     <>
       <SEO
-        title="Marine Electronics Installation and Service"
-        description="Installation, commissioning and support for marine navigation equipment. Send your port, vessel name, arrival date, model and fault."
+        title="Marine Navigation Service: Radar, AIS, VDR"
+        description="Installation, commissioning and support for marine radar, ECDIS, AIS, VDR & navigation equipment. Tell us your port, vessel & model."
         canonicalUrl="/services"
       />
       <BreadcrumbStructuredData

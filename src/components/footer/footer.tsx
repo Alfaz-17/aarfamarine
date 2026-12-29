@@ -97,6 +97,7 @@ const Footer: FC = () => {
                   ['Home', '/'],
                   ['Products', '/products'],
                   ['Navigation', '/products/navigation'],
+                  ['Communication', '/products/communication'],
                   ['Automation', '/products/automation'],
                   ['Brands', '/brands'],
                   ['Services', '/services'],

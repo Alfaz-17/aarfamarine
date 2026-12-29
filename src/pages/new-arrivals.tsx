@@ -54,7 +54,7 @@ const NewArrivals: NextPageWithLayout<NewArrivalsProps> = ({ products }) => {
             <Grid container spacing={4}>
               {products.map((product) => (
                 <Grid item xs={6} sm={6} md={4} key={product._id}>
-                  <ProductCard product={product} tone="light" />
+                  <ProductCard product={product} tone="light" showArrivalMeta />
                 </Grid>
               ))}
             </Grid>

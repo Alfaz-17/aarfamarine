@@ -377,9 +377,9 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
     ],
   },
   'samyung-snx-300-navtex-receiver-display-unit-only-used': {
-    seoTitle: 'Used Samyung SNX-300 Display Only | Aarfa Marine',
+    seoTitle: 'Used Samyung SNX-300 NAVTEX Display Unit | Aarfa Marine',
     metaDescription:
-      'Used Samyung SNX-300 NAVTEX display unit only (antenna excluded). 3-month warranty, worldwide supply from India. Request a quote.',
+      'Used SNX-300 NAVTEX display unit only (antenna excluded). 3-month warranty, real photos & worldwide supply from India. Request a quote.',
     h1: 'Used Samyung SNX-300 NAVTEX Receiver (Display Unit Only)',
     introParagraphs: [
       'This listing covers the used Samyung SNX-300 paperless LCD NAVTEX display unit only—ideal for replacing a faulty display when your fitted SAN-300 antenna and cable are healthy.',
@@ -407,6 +407,41 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
       },
       {
         question: 'What warranty applies?',
+        answer:
+          'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty.',
+      },
+    ],
+  },
+  'furuno-1623-marine-radar': {
+    seoTitle: 'Used Furuno 1623 Marine Radar & Spares | Aarfa Marine',
+    metaDescription:
+      'Used Furuno 1623 marine radar and spares. 3-month used warranty. Confirm display, scanner or parts needed on quotation. Request a quote.',
+    h1: 'Used Furuno 1623 Marine Radar',
+    introParagraphs: [
+      'Used Furuno 1623 marine radar and spares. Tell us whether you need the display, scanner or another part. We confirm what is included, its condition and the warranty on your quotation.',
+      'Supplied by Aarfa Marine from Bhavnagar near Alang Shipyard, Gujarat, India with a 3-month warranty on used equipment (6 months on new equipment) and worldwide dispatch.',
+    ],
+    specRows: [
+      ['Brand', 'Furuno'],
+      ['Model', '1623 Marine Radar'],
+      ['Condition', 'Used / Reconditioned'],
+      ['Warranty', '3 months (used) / 6 months (new)'],
+      ['Supply', 'Worldwide (Bhavnagar / Alang, Gujarat, India)'],
+      ['Pricing', 'Price on request (submit Request Quote form)'],
+    ],
+    faqs: [
+      {
+        question: 'Can I request the Furuno 1623 display, scanner, or individual spares?',
+        answer:
+          'Yes, subject to current stock. Tell us whether you need the display unit, scanner, cable, or another spare part when requesting a quote.',
+      },
+      {
+        question: 'How are condition and included items confirmed?',
+        answer:
+          'We confirm what is included, condition notes, real unit photos, and warranty terms in writing on your quotation before payment.',
+      },
+      {
+        question: 'What warranty applies to a used Furuno 1623?',
         answer:
           'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty.',
       },

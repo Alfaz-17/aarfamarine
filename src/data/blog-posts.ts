@@ -276,9 +276,9 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'furuno-vs-jrc-radar',
     title: 'Furuno vs JRC Radar: Key Differences',
-    seoTitle: 'Furuno vs JRC Marine Radar Spares Guide | Aarfa Marine',
+    seoTitle: 'Furuno vs JRC Marine Radar: Which to Choose? | Aarfa Marine',
     metaDescription:
-      'Compare Furuno (1623, 1935) and JRC (JMA-7122, JMA-9922) used marine radar spares: compatibility rules, matching parts & 3-month used warranty.',
+      'Compare parts availability, compatibility and used-equipment checks before you buy Furuno or JRC marine radar. 3-month used warranty.',
     primaryKeyword: 'Furuno vs JRC radar',
     category: 'Brand Comparison',
     image: '/images/marine-radio.jpg',
@@ -343,9 +343,9 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'gyro-compass-troubleshooting',
     title: 'Gyro Compass Not Working? Basic Troubleshooting Steps',
-    seoTitle: 'Gyro Compass Not Working? Basic Steps | Aarfa Marine',
+    seoTitle: 'Gyro Compass Errors: Causes, Checks & Fixes | Aarfa Marine',
     metaDescription:
-      'Safe first checks for a gyro compass fault: check alarms, power supply, heading comparison, and repeaters—plus when to call a technician.',
+      'Common gyro compass faults, safe first checks, alarms and when to call an engineer. Practical guide for ship bridge crews.',
     primaryKeyword: 'gyro compass troubleshooting',
     category: 'Navigation Troubleshooting',
     image: '/images/marine-bridge.jpg',
