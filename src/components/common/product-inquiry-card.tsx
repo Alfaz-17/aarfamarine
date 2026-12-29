@@ -10,10 +10,9 @@ import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import { Building2, Mail, Phone, Send, Minus, Plus } from 'lucide-react'
+import { Building2, Send, Minus, Plus } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/site-config'
 import {
-  trackContactClick,
   trackFormStart,
   trackFormSubmitAttempt,
   trackLeadGenerated,
@@ -320,53 +319,9 @@ export const ProductInquiryCard: React.FC<ProductInquiryCardProps> = ({
 
         <Divider sx={{ my: 2.25 }} />
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', color: 'text.secondary' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-            <Building2 size={15} />
-            <span>{SITE_CONFIG.address.city}, {SITE_CONFIG.address.region}</span>
-          </Box>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-            <Box
-              component="a"
-              href={`tel:${SITE_CONFIG.primaryPhoneRaw}`}
-              data-analytics-tracked="true"
-              onClick={() =>
-                trackContactClick('phone', {
-                  location: 'product_inquiry_card',
-                  link_url: `tel:${SITE_CONFIG.primaryPhoneRaw}`,
-                  link_text: SITE_CONFIG.primaryPhone,
-                  product_name: productTitle,
-                  product_model: productModel,
-                  product_category: productCategory,
-                  manufacturer: brandName,
-                })
-              }
-              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'primary.main', fontWeight: 600, textDecoration: 'none' }}
-            >
-              <Phone size={14} />
-              <span>{SITE_CONFIG.primaryPhone}</span>
-            </Box>
-            <Box
-              component="a"
-              href={`mailto:${SITE_CONFIG.primaryEmail}`}
-              data-analytics-tracked="true"
-              onClick={() =>
-                trackContactClick('email', {
-                  location: 'product_inquiry_card',
-                  link_url: `mailto:${SITE_CONFIG.primaryEmail}`,
-                  link_text: SITE_CONFIG.primaryEmail,
-                  product_name: productTitle,
-                  product_model: productModel,
-                  product_category: productCategory,
-                  manufacturer: brandName,
-                })
-              }
-              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'primary.main', fontWeight: 600, textDecoration: 'none' }}
-            >
-              <Mail size={14} />
-              <span>{SITE_CONFIG.primaryEmail}</span>
-            </Box>
-          </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.82rem', color: 'text.secondary' }}>
+          <Building2 size={15} />
+          <span>{SITE_CONFIG.address.city}, {SITE_CONFIG.address.region}</span>
         </Box>
       </Box>
     </Box>
