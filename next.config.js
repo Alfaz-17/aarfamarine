@@ -18,13 +18,16 @@ const nextConfig = {
         ],
       },
       {
-        // Security headers for all routes
+        // Security headers for all routes (+ block indexing on Vercel preview/staging deployments)
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          ...(process.env.VERCEL_ENV === 'preview'
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+            : []),
         ],
       },
     ];

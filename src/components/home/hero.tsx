@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { FC, useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Container from '@mui/material/Container'
@@ -67,6 +67,14 @@ const HomeHero: FC<HomeHeroProps> = ({ data }) => {
     data?.heroSubtitle ||
     'Used and reconditioned marine radar, ECDIS, gyro compass, GPS, AIS, VDR, and automation spares from Bhavnagar, near Alang. Send the model number or nameplate photo to confirm stock, condition, and price.'
   const stats = data?.heroStats || defaultExps
+  const [videoSrc, setVideoSrc] = useState<string>('')
+
+  useEffect(() => {
+    const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+    const targetSrc = isMobile ? '/videos/hero-mobile.mp4' : '/videos/hero.mp4'
+    const timer = window.setTimeout(() => setVideoSrc(targetSrc), 250)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <>
@@ -87,27 +95,30 @@ const HomeHero: FC<HomeHeroProps> = ({ data }) => {
         backgroundSize: 'cover',
         backgroundPosition: 'left center',
       }}>
-        {/* Background hero video — single compressed MP4 with poster for faster LCP */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          poster="/videos/hero-poster.jpg"
-          src="/videos/hero.mp4"
-          style={{
-            position: 'absolute',
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'left center',
-            top: 0,
-            left: 0,
-            zIndex: 1,
-            opacity: 0.8,
-          }}
-        />
+        {/* Background hero video — mounted after 250ms so poster paints LCP first; serves 1 MB file on mobile */}
+        {videoSrc && (
+          <video
+            key={videoSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            poster="/videos/hero-poster.jpg"
+            src={videoSrc}
+            style={{
+              position: 'absolute',
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'left center',
+              top: 0,
+              left: 0,
+              zIndex: 1,
+              opacity: 0.8,
+            }}
+          />
+        )}
       {/* Slight black overlay for cinematic feel and text contrast */}
       <Box sx={{ 
         position: 'absolute', 
