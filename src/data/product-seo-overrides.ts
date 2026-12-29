@@ -118,17 +118,17 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
     ],
   },
   'furuno-nx-700a-nx-700-navtex-receiver-used': {
-    seoTitle: 'Used Furuno NX-700A NAVTEX Receiver | Aarfa Marine',
+    seoTitle: 'Used Furuno NX-700 NAVTEX Receiver (NX-700A) | Aarfa Marine',
     metaDescription:
-      'Used Furuno NX-700A (NX-700) NAVTEX receiver with built-in thermal printer & 3-month warranty. Worldwide dispatch. Request a quote.',
-    h1: 'Used Furuno NX-700A / NX-700 NAVTEX Receiver',
+      'Used Furuno NX-700 / NX-700A NAVTEX receiver (thermal printer UTP-58E-FU). 3-month warranty, real photos & worldwide supply from India. Get price & stock.',
+    h1: 'Used Furuno NX-700 / NX-700A NAVTEX Receiver',
     introParagraphs: [
-      'The Furuno NX-700A is a commercial GMDSS NAVTEX receiver featuring a built-in thermal printer (UTP-58E-FU). Supplied used for vessel replacement and bridge spare needs, with production year, printer condition, and included antenna/cables confirmed on your written quotation.',
+      'The Furuno NX-700 (NX-700A) is a commercial GMDSS NAVTEX receiver featuring a built-in thermal printer (UTP-58E-FU). Supplied used for vessel replacement and bridge spare needs, with production year, printer condition, and included antenna/cables confirmed on your written quotation.',
       'Available from Aarfa Marine in Bhavnagar near Alang Shipyard, India with a 3-month warranty on used equipment (6 months on new equipment) and worldwide shipping.',
     ],
     specRows: [
       ['Brand', 'Furuno'],
-      ['Model', 'NX-700A / NX-700 NAVTEX Receiver'],
+      ['Model', 'NX-700 / NX-700A NAVTEX Receiver'],
       ['Output', 'Built-in thermal printer (UTP-58E-FU) + display'],
       ['Condition', 'Used / Reconditioned'],
       ['Warranty', '3 months (used) / 6 months (new)'],
@@ -137,9 +137,14 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
     ],
     faqs: [
       {
-        question: 'Is the Furuno NX-700A supplied with the NAVTEX antenna or as receiver only?',
+        question: 'Is the Furuno NX-700 / NX-700A supplied with the NAVTEX antenna or as receiver only?',
         answer:
           'Scope varies by stocked unit. Ask for a quote and we will confirm in writing whether the listing is receiver only or includes the antenna and cables, plus the unit year.',
+      },
+      {
+        question: 'What should I check before ordering a used Furuno NX-700 / NX-700A?',
+        answer:
+          'Confirm whether you need the full set (with antenna and cable), receiver unit only, or just the UTP-58E-FU thermal printer module. Share a photo of your existing unit nameplate so we confirm the exact variant, production year, and printer condition on your quotation.',
       },
       {
         question: 'Can I buy just the NX-700A thermal printer module?',
@@ -147,7 +152,7 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
           'Yes, subject to stock. We also list the Furuno NX-700A thermal printer module (UTP-58E-FU) separately.',
       },
       {
-        question: 'What warranty is offered on used Furuno NX-700A units?',
+        question: 'What warranty is offered on used Furuno NX-700 / NX-700A units?',
         answer:
           'Used equipment carries a 3-month warranty and new equipment carries a 6-month warranty.',
       },
@@ -189,17 +194,17 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
     ],
   },
   'jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used': {
-    seoTitle: 'Used JRC NCR-333 NAVTEX + NAW-333 Set | Aarfa Marine',
+    seoTitle: 'Used JRC NCR-333 NAVTEX Receiver + NAW-333 | Aarfa Marine',
     metaDescription:
-      'Used JRC NCR-333 NAVTEX receiver with NAW-333 active antenna full set. 3-month warranty, worldwide supply from India. Request a quote.',
+      'Used JRC NCR-333 NAVTEX receiver full set with NAW-333 active antenna & 5.7" LCD. 3-month warranty, real photos & worldwide supply. Get price & stock.',
     h1: 'Used JRC NCR-333 NAVTEX Receiver with NAW-333 Antenna (Full Set)',
     introParagraphs: [
-      'The JRC NCR-333 is a paperless 5.7-inch LCD marine NAVTEX receiver paired with the NAW-333 active NAVTEX antenna. This full set listing suits vessels needing both the bridge display unit and matching mast antenna.',
+      'The JRC NCR-333 NAVTEX receiver is a paperless 5.7-inch LCD marine unit paired with the NAW-333 active NAVTEX antenna. This full set listing suits vessels needing both the bridge display unit and matching mast antenna.',
       'Supplied used from Alang Shipyard, Bhavnagar, India with a 3-month warranty on used equipment (6 months new). Exact cable lengths, brackets, and real unit photos are confirmed on your written quotation.',
     ],
     specRows: [
       ['Brand', 'JRC'],
-      ['Model', 'NCR-333 Receiver + NAW-333 Active Antenna'],
+      ['Model', 'NCR-333 NAVTEX Receiver + NAW-333 Active Antenna'],
       ['Display', 'Paperless 5.7-inch LCD message display'],
       ['Condition', 'Used / Reconditioned'],
       ['Warranty', '3 months (used) / 6 months (new)'],
@@ -211,6 +216,11 @@ export const PRODUCT_SEO_OVERRIDES: Record<string, ProductSEOOverride> = {
         question: 'Is the NAW-333 active antenna included in this listing?',
         answer:
           'Yes, this full set pairs the NCR-333 display unit with the NAW-333 antenna. Coaxial cable and mounting brackets are confirmed in writing on your quotation.',
+      },
+      {
+        question: 'What should I check before ordering a used JRC NCR-333 NAVTEX receiver?',
+        answer:
+          'Verify whether you need the full set (NCR-333 display plus NAW-333 active antenna) or the display unit only. Share a nameplate photo of your existing setup so we confirm connectors, DC supply, and coaxial cable scope in writing on your quotation.',
       },
       {
         question: 'Can I order the NCR-333 display unit only?',

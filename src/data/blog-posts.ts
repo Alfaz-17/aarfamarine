@@ -743,7 +743,7 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
     internalLinks: [
       { label: 'All NAVTEX Receivers', href: '/products/navigation/navtex' },
-      { label: 'Used Furuno NX-700A Receiver', href: '/products/furuno-nx-700a-navtex-receiver-used-2012' },
+      { label: 'Used Furuno NX-700 / NX-700A Receiver', href: '/products/furuno-nx-700a-nx-700-navtex-receiver-used' },
       { label: 'Used Furuno NX-700A Printer', href: '/products/furuno-nx-700a-thermal-printer-used' },
       { label: 'Used JRC NCR-333 Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
       { label: 'Used Samyung SNX-300 Full Set', href: '/products/samyung-snx-300-navtex-receiver-san-300-antenna-full-set-used' },
@@ -860,7 +860,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     internalLinks: [
-      { label: 'Used Furuno NX-700A NAVTEX Receiver', href: '/products/furuno-nx-700a-navtex-receiver-used-2012' },
+      { label: 'Used Furuno NX-700 / NX-700A NAVTEX Receiver', href: '/products/furuno-nx-700a-nx-700-navtex-receiver-used' },
       { label: 'Used Furuno NX-700A Thermal Printer', href: '/products/furuno-nx-700a-thermal-printer-used' },
       { label: 'Used JRC NCR-333 NAVTEX Full Set', href: '/products/jrc-ncr-333-navtex-receiver-naw-333-antenna-full-set-used' },
       { label: 'Used Samyung SNX-300 NAVTEX Full Set', href: '/products/samyung-snx-300-navtex-receiver-san-300-antenna-full-set-used' },
