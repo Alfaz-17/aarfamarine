@@ -37,18 +37,18 @@ export function openWelcomeInquiryPopup(options: OpenWelcomePopupOptions = {}): 
 const METHOD_META: Record<ContactTriggerMethod, { label: string; headline: string; subtext: string }> = {
   whatsapp: {
     label: 'WhatsApp',
-    headline: 'Quick WhatsApp Inquiry Form',
-    subtext: 'Leave your Name / Company and Phone or Email below — no redirect needed, our sales team will contact you directly.',
+    headline: 'Need Urgent Parts? Quote Within 24 Hours',
+    subtext: 'Fill the form below (no redirect needed). Backed by 35+ supplier partnerships, our team will contact you via WhatsApp with your quote within 24 hours.',
   },
   phone: {
     label: 'Call',
-    headline: 'Request a Callback',
-    subtext: 'Leave your Name / Company and Phone or Email below — our Bhavnagar sales desk will get back to you promptly.',
+    headline: 'Need Urgent Parts? Quote Within 24 Hours',
+    subtext: 'Leave your details below for a callback. With 35+ supplier partnerships, our sales desk will quote your part within 24 hours.',
   },
   email: {
     label: 'Email',
-    headline: 'Quick Email Inquiry',
-    subtext: 'Leave your Name / Company and Email or Phone below — no mail app needed, we will reply to your inquiry directly.',
+    headline: 'Need Urgent Parts? Quote Within 24 Hours',
+    subtext: 'Fill the form below (no mail app needed). With 35+ supplier partnerships, we will email your quote within 24 hours.',
   },
 }
 
@@ -67,6 +67,7 @@ const EXCLUDED_PREFIXES = ['/admin', '/studio', '/contact', '/thank-you', '/priv
 const CATEGORY_SLUGS = new Set(['navigation', 'communication', 'automation'])
 
 const REASONS = [
+  'Urgent Parts',
   'Product Availability',
   'Quotation',
   'Technical Support',
@@ -212,7 +213,7 @@ function isAnotherDialogOpen(): boolean {
 export const WelcomePopup: FC = () => {
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [reason, setReason] = useState<ReasonOption>('Product Availability')
+  const [reason, setReason] = useState<ReasonOption>('Urgent Parts')
   const [triggerMethod, setTriggerMethod] = useState<ContactTriggerMethod | null>(null)
   const [openedManually, setOpenedManually] = useState(false)
   const [contactName, setContactName] = useState('')
@@ -485,15 +486,15 @@ export const WelcomePopup: FC = () => {
           variant="overline"
           sx={{ color: '#93C5FD', fontWeight: 700, letterSpacing: 1.4, fontSize: '0.68rem', display: 'block', mb: 0.5 }}
         >
-          Aarfa Marine
+          Aarfa Marine · 35+ Supplier Partnerships
         </Typography>
         <Typography id="welcome-popup-title" variant="h6" sx={{ fontWeight: 800, color: 'common.white', lineHeight: 1.3, pr: 3 }}>
-          {activeMeta ? activeMeta.headline : 'Need Stock, Quote, Support or Our Catalogue?'}
+          {activeMeta ? activeMeta.headline : 'Need Urgent Parts? We Quote Within 24 Hours'}
         </Typography>
         <Typography sx={{ color: 'rgba(255,255,255,0.78)', fontSize: '0.82rem', mt: 0.5, lineHeight: 1.5 }}>
           {activeMeta
             ? activeMeta.subtext
-            : 'Leave just 2 details below and our marine sales desk will reply directly.'}
+            : 'Fill the form below — backed by 35+ supplier partnerships, we source and send your quote within 24 hours.'}
         </Typography>
       </Box>
 
@@ -519,7 +520,7 @@ export const WelcomePopup: FC = () => {
               Request Received
             </Typography>
             <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', mb: 2.5, lineHeight: 1.6 }}>
-              Thank you! Our team received your <strong>{reason}</strong> request and will contact you shortly.
+              Thank you! Our team received your <strong>{reason}</strong> request and will send a quote within 24 hours.
             </Typography>
             <Button variant="contained" onClick={handleClose} fullWidth sx={{ fontWeight: 700 }}>
               Continue Browsing
@@ -590,8 +591,8 @@ export const WelcomePopup: FC = () => {
                 name="product"
                 type="text"
                 autoComplete="off"
-                label="Product Name (Optional)"
-                placeholder="e.g. Furuno GP-90, JRC Radar, or leave blank"
+                label="Part / Model Name (Optional)"
+                placeholder="e.g. Furuno GP-90, JRC Radar, or part number"
                 value={productName}
                 onChange={(e) => setProductName(e.target.value)}
               />
@@ -605,7 +606,7 @@ export const WelcomePopup: FC = () => {
                 startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Send size={16} />}
                 sx={{ fontWeight: 700, py: 1.2, mt: 0.5 }}
               >
-                {loading ? 'Sending...' : `Request ${reason}`}
+                {loading ? 'Sending...' : 'Get Quote Within 24 Hours'}
               </Button>
 
               <Button
